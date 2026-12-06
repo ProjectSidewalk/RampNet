@@ -1,0 +1,12 @@
+# D:\Git\RampNet\.venv\Scripts\python.exe C:\Users\jonf\AppData\Local\Temp\claude\s\609814586627\scratchpad\wt-274-xwalk-gemini\scripts\model_comparison\compare.py C:\Users\jonf\AppData\Local\Temp\claude\s\609814586627\scratchpad\wt-274-xwalk-gemini\benchmark\crosswalk_juneau_274 --models gemini:gemini-3.8-flash --unreviewed --prompt-body crosswalk-v1 --gemini-confidence --gemini-target-noun marked crosswalk --gemini-concurrency 6 --gemini-retry-attempts 10 --gemini-retry-max-delay 120 --gemini-labels experiment=xwalk-274,leg=f1 --gemini-raw-out C:\Users\jonf\AppData\Local\Temp\claude\s\609814586627\scratchpad\wt-274-xwalk-gemini\analysis_out\crosswalk_gemini_legs_274\raw\F1\crosswalk_juneau_274.jsonl --pano-list C:\Users\jonf\AppData\Local\Temp\claude\s\609814586627\scratchpad\wt-274-xwalk-gemini\analysis_out\crosswalk_gemini_legs_274\chunks\crosswalk_juneau_274__10.txt --detect-unjudged --cache-dir C:\Users\jonf\AppData\Local\Temp\claude\s\609814586627\scratchpad\wt-274-xwalk-gemini\.model_cache_xwalk274 --usage-log D:\Git\RampNet\analysis_out\usage_log.jsonl --stop-at 2026-12-07T05:15:00-08:00
+--pano-list C:\Users\jonf\AppData\Local\Temp\claude\s\609814586627\scratchpad\wt-274-xwalk-gemini\analysis_out\crosswalk_gemini_legs_274\chunks\crosswalk_juneau_274__10.txt: 50 pano(s)
+Bundle: C:\Users\jonf\AppData\Local\Temp\claude\s\609814586627\scratchpad\wt-274-xwalk-gemini\benchmark\crosswalk_juneau_274  (0 scored panos, 50 unjudged detect-only)  match radius 0.022  ground truth: none (unreviewed bundle)
+Detection cache: C:\Users\jonf\AppData\Local\Temp\claude\s\609814586627\scratchpad\wt-274-xwalk-gemini\.model_cache_xwalk274
+
+[gemini-3.8-flash] API usage this run: 300 calls, 405,900 in / 83,121 out tokens (80,691 thinking)  ~=$0.62 (pricing as of 2026-12-06)
+[gemini-3.8-flash] time this run: 459.9s wall  (3.4s model load, 456.3s inference over 50 pano(s), 9.13 s/pano)
+[gemini-3.8-flash] served by: gemini-3.8-flash (300 calls)
+[gemini-3.8-flash] usage logged to D:\Git\RampNet\analysis_out\usage_log.jsonl
+[gemini-3.8-flash] ledger now: 572 rows, $1,572.19, 405.3 h (of which $101.90 recovered, not measured)
+Unreviewed bundle: 50 panos per model detected and cached under C:\Users\jonf\AppData\Local\Temp\claude\s\609814586627\scratchpad\wt-274-xwalk-gemini\.model_cache_xwalk274; nothing scored.
+  gemini-3.8-flash: 0 pano failure(s)
