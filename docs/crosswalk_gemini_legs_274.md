@@ -113,6 +113,12 @@ used 1,350. No call came near an output ceiling.
   $23). The launcher now stops when ledger cost plus a $25 reserve reaches $225. Nothing
   else changed: the legs run as declared, in the declared order, and the guard decides
   where the Neon legs stop. Because Bend comes last, the Neon legs may not reach Bend.
+- **2026-12-06 08:55 PST: the plan's N2 rule applied.** Neon took 3 to 8 minutes a pano on
+  the crosswalk-rich `recall285` panos (single calls up to 650 s and 31,000 thinking
+  tokens), so both Neon legs could not finish by 04:00. `control.json` caps N2 at the
+  first 202 panos (the ground-truth-bearing ones); N1 runs on. Re-timed after N1's first
+  chunk (09:50): 48 panos in 75 minutes, 94 s and $0.29 a pano, no 429s; N2 about 3
+  minutes and $0.49 a pano; the Flash legs 9 to 20 s and $0.013 to $0.024 a pano.
 - **2026-12-06: the ground-truth-bearing count is 202, not 205.** Three `recall285` panos
   are also in the curb-ramp benchmark split.
 
