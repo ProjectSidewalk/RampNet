@@ -1,0 +1,19 @@
+Detect every marked crosswalk in this street-level image. A marked crosswalk is a place where a pedestrian crossing of a street is shown by paint or other surface markings on the roadway.
+
+Return one tight bounding box per marked crossing of one carriageway: if a crossing spans a median or traffic island, box each carriageway's markings separately; if two crossings meet at a corner, box each one.
+
+These styles count as marked crosswalks:
+- ladder or zebra (bars across the direction of walking)
+- two parallel lines (transverse lines)
+- a solid painted band
+- decorative or patterned paint
+- brick, pavers or other contrasting material set into the roadway to mark the crossing
+
+These do not count, and must not be boxed:
+- stop bars and stop lines
+- bike crossings and bike lane markings
+- unmarked crossings, even at a corner where people cross
+- parking stall stripes
+- turn arrows and other lane markings
+
+If there are no marked crosswalks, return an empty list.

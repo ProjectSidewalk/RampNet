@@ -77,6 +77,22 @@ API_ACCOUNTS = ("claude5", "claude20", "claude-team")
 # uncaught exception) or 2 (argparse), so a caller can tell "a leg is incomplete"
 # from "compare.py itself failed".
 EXIT_INCOMPLETE = 3
+# main()'s return code when every leg that stopped short stopped at --stop-at (a clean,
+# planned stop), so a launcher can tell a deadline from an outage.
+EXIT_STOPPED = 4
+
+
+def parse_stop_at(text):
+    """An ISO 8601 time WITH a UTC offset for ``--stop-at``; a naive time is refused,
+    because the launcher and the shell may not share a timezone.
+
+    >>> parse_stop_at("2026-12-07T05:15:00-08:00").isoformat()
+    '2026-12-07T05:15:00-08:00'
+    """
+    t = datetime.fromisoformat(text)
+    if t.tzinfo is None or t.utcoffset() is None:
+        raise ValueError(f"--stop-at needs a UTC offset (e.g. 2026-12-07T05:15:00-08:00): {text!r}")
+    return t
 
 
 def canonical_repo_root(start=None):
@@ -281,7 +297,7 @@ class UnrecordedSpend(Exception):
 
 def score_model(detector, records, gts, panos_dir, radius_sq, label, city, cache,
                 max_consecutive_failures=10, spend_needs_recording=False,
-                timing=None, detect_only=()):
+                timing=None, detect_only=(), stop_at=None):
     """Run one detector over every scored pano and aggregate the score.
 
     ``gts`` maps pano id -> GroundTruth (verdict-derived for city bundles,
@@ -307,7 +323,19 @@ def score_model(detector, records, gts, panos_dir, radius_sq, label, city, cache
     ``detect_only`` lists panos with no ground truth (#48's neighbourhood bundles):
     after the scored panos, each is run through the detector and cached, and never
     scored. It is skipped for a detector with no signature, which has no cache to
-    fill (the RampNet baseline replays its records)."""
+    fill (the RampNet baseline replays its records).
+
+    ``stop_at`` (an aware datetime, ``--stop-at``): no uncached pano is started at or
+    after it. The loop ends cleanly, ``timing["stopped_at"]`` records when, and the
+    caller still writes the leg's ledger row (#274)."""
+
+    def past_deadline():
+        if stop_at is not None and datetime.now(timezone.utc) >= stop_at:
+            timing["stopped_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+            print(f"[{label}] --stop-at {stop_at.isoformat()} reached; no new pano started")
+            return True
+        return False
+
     if timing is None:
         timing = {}
     # panos_called counts ATTEMPTS, not successes: a call that raised still spent
@@ -345,6 +373,8 @@ def score_model(detector, records, gts, panos_dir, radius_sq, label, city, cache
         rec = records[pid]
         key, preds = keys[pid], cached[pid]
         if preds is None:
+            if past_deadline():
+                break
             sample = PanoSample(
                 pano_id=pid,
                 image_path=os.path.join(panos_dir, f"{pid}.jpg"),
@@ -373,9 +403,11 @@ def score_model(detector, records, gts, panos_dir, radius_sq, label, city, cache
         scored.append((preds, gt))
         pano_scores.append(score_pano(preds, gt, radius_sq=radius_sq))
     aborted = bool(failures) and failures[-1][0] == "<abort>"
-    for pid in ([] if aborted else detect_only):
+    for pid in ([] if aborted or timing.get("stopped_at") else detect_only):
         if cached[pid] is not None:
             continue
+        if past_deadline():
+            break
         rec = records[pid]
         sample = PanoSample(pano_id=pid, image_path=os.path.join(panos_dir, f"{pid}.jpg"),
                             width=rec["pano"].get("width"),
@@ -562,6 +594,8 @@ def report_usage(detector, label, city, panos_scored, usage_log_path, timing=Non
         # distinguishable from a whole-split row with the same signature.
         "pano_list": pano_list,
         **usage,
+        # Only on a leg cut by --stop-at, so every other row keeps its shape (#274).
+        **({"stopped_at": timing["stopped_at"]} if timing.get("stopped_at") else {}),
         "est_cost_usd": round(cost, 4) if cost is not None else None,
         "pricing": pricing,
     }
@@ -752,6 +786,25 @@ def build_parser():
                          "detections are identical to a sequential run; only the wall "
                          "clock changes. Vertex Gemini is shared-quota, so expect 429s "
                          "above ~12 in flight across processes (the retry covers them).")
+    ap.add_argument("--gemini-target-noun", default=_D["gemini_target_noun"], metavar="TEXT",
+                    help="The class the --gemini-confidence sentence names (default: "
+                         "curb ramp, the as-run text). Changes the prompt and so the key "
+                         "(#274 crosswalk legs: 'marked crosswalk').")
+    ap.add_argument("--gemini-raw-out", metavar="FILE",
+                    help="Append one JSONL line per Gemini call (pano id, attempt id, view "
+                         "index and geometry, build, finish reason, tokens, raw text, parsed "
+                         "boxes, pano_ok). Written before the pano is cached. Run-only.")
+    ap.add_argument("--gemini-retry-attempts", type=int, metavar="N",
+                    help="SDK retry attempts per call on 408/429/5xx (default 5). Run-only.")
+    ap.add_argument("--gemini-retry-max-delay", type=float, metavar="S",
+                    help="Cap on one retry's backoff in seconds (default 30). Run-only.")
+    ap.add_argument("--gemini-labels", metavar="K=V,...",
+                    help="Vertex request labels, e.g. experiment=xwalk-274,leg=n1, so billing "
+                         "can attribute spend. Run-only.")
+    ap.add_argument("--stop-at", type=parse_stop_at, metavar="ISO",
+                    help="Start no new uncached pano at or after this time (ISO 8601 with a "
+                         "UTC offset). The leg ends cleanly and writes its ledger row; exit "
+                         f"status {EXIT_STOPPED} when that is the only reason it stopped short.")
     ap.add_argument("--gemini-debug-dump", metavar="DIR",
                     help="Write every Gemini call's raw text, finish reason, build and "
                          "token counts (plus the view as JPEG) under DIR/<model_id>/. "
@@ -1030,7 +1083,7 @@ def main():
             run = score_model(
                 detector, records, gts, panos_dir, radius_sq, label, city, cache,
                 spend_needs_recording=spend_needs_recording, timing=timing,
-                detect_only=detect_only)
+                detect_only=detect_only, stop_at=args.stop_at)
         except UnrecordedSpend:
             # Not a "this model is not runnable here" condition: it is a deliberate
             # refusal, and swallowing it would let the next paid leg in the list
@@ -1066,6 +1119,8 @@ def main():
             continue
         if run.failures and run.failures[-1][0] == "<abort>":
             incomplete.append((label, run.failures[-1][1]))
+        elif timing.get("stopped_at"):
+            incomplete.append((label, f"stopped at --stop-at ({timing['stopped_at']})"))
         report = operating_report(run.report, run.scored, radius_sq, args.op_threshold)
         rows.append((label, report))
         # The detector's cache floor travels with the run so the sweep can drop
@@ -1144,11 +1199,13 @@ def exit_status(incomplete):
     rows were already written by main()'s per-leg ``finally``."""
     if not incomplete:
         return 0
+    code = (EXIT_STOPPED if all(why.startswith("stopped at --stop-at") for _, why in incomplete)
+            else EXIT_INCOMPLETE)
     print(f"\nINCOMPLETE: {len(incomplete)} leg(s) did not run to the end; "
-          f"exiting {EXIT_INCOMPLETE}.")
+          f"exiting {code}.")
     for label, why in incomplete:
         print(f"    {label}: {why}")
-    return EXIT_INCOMPLETE
+    return code
 
 
 if __name__ == "__main__":

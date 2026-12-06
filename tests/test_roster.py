@@ -187,8 +187,8 @@ def test_a_run_that_sets_two_opt_in_knobs_resolves_to_the_leg_pinning_both():
         setattr(c, knob, value)                      # alone, on a model with no such leg
         assert roster.leg_for("gemini:gemini-3.6-flash", c) is None, knob
     assert roster.opt_in_knobs_for("gemini") == [
-        "definition", "gemini_confidence", "gemini_exemplars", "gemini_temperature",
-        "gemini_thinking_level", "prompt_body"]
+        "definition", "gemini_confidence", "gemini_exemplars", "gemini_target_noun",
+        "gemini_temperature", "gemini_thinking_level", "prompt_body"]
     assert roster.opt_in_knobs_for("vistas") == ["vistas_input_size", "vistas_revision"]
     assert "definition" in roster.opt_in_knobs_for("qwen")
     assert roster.opt_in_knobs_for("yolo") == []
