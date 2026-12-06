@@ -144,6 +144,7 @@ def _raw_det(tmp_path, models):
 
 
 def test_raw_out_marks_the_failed_attempt_and_the_retry_gets_a_new_id(tmp_path, monkeypatch):
+    pytest.importorskip("google.genai")   # detect() builds the SDK config
     _tagged_views(monkeypatch)
     models = _FlakyModels()
     det = _raw_det(tmp_path, models)
@@ -174,6 +175,7 @@ def test_raw_out_marks_the_failed_attempt_and_the_retry_gets_a_new_id(tmp_path, 
 
 
 def test_raw_out_is_lf_on_every_platform(tmp_path, monkeypatch):
+    pytest.importorskip("google.genai")   # detect() builds the SDK config
     _tagged_views(monkeypatch)
     models = _FlakyModels()
     models.failed_once = True        # nothing fails

@@ -344,13 +344,19 @@ def audit_other_files():
         rec = os.path.join(REPO, "benchmark", name, "records.jsonl")
         if name == MG or not os.path.exists(rec):
             continue
-        peaks = []
+        peaks, has_detections = [], False
         with open(rec, encoding="utf-8") as f:
             for line in f:
                 if line.strip():
                     r = json.loads(line)
+                    has_detections |= "detections" in r
                     peaks.append([(d["x_normalized"], d["y_normalized"], d.get("confidence") or 0)
                                   for d in r.get("detections", [])])
+        if not has_detections:
+            # A bundle whose records carry no detections field at all (the #274 Gemini
+            # crosswalk bundles, records = id + size only) cannot hold a seam peak; it
+            # is not part of the audit list frozen in bounds.json.
+            continue
         rows.append({"file": f"benchmark/{name}/records.jsonl",
                      "strip_floor": sum(in_strip(to_px(p)[0]) for ps in peaks for p in ps),
                      "pairs_floor": sum(len(straddling_pairs(ps, 0.0)) for ps in peaks)})
