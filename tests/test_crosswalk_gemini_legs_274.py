@@ -333,3 +333,32 @@ def test_every_leg_runs_the_planned_knobs(tmp_path):
                      "--gemini-retry-max-delay 120", ".model_cache_xwalk274", "--stop-at"):
             assert want in s, (leg, want)
         assert cmd[cmd.index("--gemini-target-noun") + 1] == "marked crosswalk"
+
+
+# --- 8. the completeness check ----------------------------------------------------
+
+def _line(pid, aid, view, ok, error=None):
+    return {"pano_id": pid, "attempt_id": aid, "view_index": view, "pano_ok": ok, "error": error}
+
+
+def test_completeness_needs_six_views_from_one_successful_attempt():
+    import crosswalk_gemini_legs_check as C
+    good = [_line("a", "a2", v, True) for v in range(6)]
+    failed = [_line("a", "a1", v, False, "boom" if v == 2 else None) for v in range(6)]
+    done, problems = C.completeness(failed + good)
+    assert done == {"a"} and problems == []
+    short = [_line("b", "b1", v, True) for v in range(5)]
+    done, problems = C.completeness(short)
+    assert "b" in done and problems and "views [0, 1, 2, 3, 4]" in problems[0]
+    twice = good + [_line("a", "a3", v, True) for v in range(6)]
+    assert any("2 successful attempts" in p for p in C.completeness(twice)[1])
+    # a failed attempt alone is not "done"
+    assert C.completeness(failed)[0] == set()
+
+
+def test_the_committed_summary_regenerates():
+    """summary.json is derived from committed files only; --check must reproduce it."""
+    import crosswalk_gemini_legs_check as C
+    if not os.path.exists(os.path.join(C.OUT, "summary.json")):
+        pytest.skip("summary.json lands when the legs finish")
+    assert C.main(["--check"]) == 0
