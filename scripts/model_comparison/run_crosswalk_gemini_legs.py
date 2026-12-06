@@ -255,8 +255,13 @@ def guard(args, usage_log):
     if now() >= args.stop_new_after:
         return f"past --stop-new-after {args.stop_new_after.isoformat()}"
     spent = experiment_cost(usage_log)
-    if spent >= args.cap_usd:
-        return f"experiment estimated cost ${spent:.2f} >= cap ${args.cap_usd:.2f}"
+    # The ledger only holds FINISHED chunks; the reserve covers this chunk and the
+    # other chains' chunks in flight, so the cap holds while they run (2026-12-06
+    # amendment, after the Neon smoke came in at about 8x the planned cost per pano).
+    reserve = getattr(args, "reserve_usd", 0.0) or 0.0
+    if spent + reserve >= args.cap_usd:
+        return (f"experiment estimated cost ${spent:.2f} + reserve ${reserve:.2f} "
+                f">= cap ${args.cap_usd:.2f}")
     return None
 
 
@@ -312,6 +317,9 @@ def main(argv=None):
                     default=parse_stop_at("2026-12-07T05:30:00-08:00"),
                     help="Backstop timeout on each compare.py child.")
     ap.add_argument("--cap-usd", type=float, default=225.0)
+    ap.add_argument("--reserve-usd", type=float, default=0.0,
+                    help="Stop when ledger cost + this reaches the cap: the projected cost "
+                         "of the chunks in flight across all chains.")
     ap.add_argument("--usage-log", default=None,
                     help="Default: compare.py's (analysis_out/usage_log.jsonl in the main checkout).")
     args = ap.parse_args(argv)

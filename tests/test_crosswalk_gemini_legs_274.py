@@ -304,6 +304,9 @@ def test_cost_guard_sums_only_this_experiments_rows(tmp_path, monkeypatch):
     assert "cap" in L.guard(args, str(log))
     args.cap_usd = 250.0
     assert L.guard(args, str(log)) is None
+    args.reserve_usd = 25.0                       # chunks in flight count against the cap
+    assert "reserve" in L.guard(args, str(log))
+    args.reserve_usd = 0.0
     args.stop_new_after = datetime.now(timezone.utc) - timedelta(seconds=1)
     assert "stop-new-after" in L.guard(args, str(log))
 
