@@ -163,3 +163,6 @@ analysis_out/seam_nms_default_248/** text eol=lf
 benchmark/prompt_opt_276/*.json        text eol=lf
 analysis_out/prompt_opt_276/**         text eol=lf
 benchmark/prompt_opt_276/neon_runs/**  -text
+# ...but never an image, should one be committed there (review 2 of PR 310).
+analysis_out/prompt_opt_276/**/*.jpg   binary
+analysis_out/prompt_opt_276/**/*.png   binary

@@ -124,8 +124,8 @@ Found after the run, in review. None changes the reading.
   N1 runner stopped at 23:22 PST (its last record in #308's `N1.jsonl`). From then on this
   study could have run 6 views in flight per arm and ran 3. Concurrency is not in the
   signature, so the detections are unaffected; only the wall clock was longer. The search now
-  excludes its own process (fixed after the run, with a test); the run used the b439225f
-  version.
+  excludes its own process, and on Linux or macOS a missing or failing `pgrep` also reads as
+  alive (both fixed after the run, with tests); the run used the b439225f version.
 - **The N1 429 rule counted from the launcher's start, not from the end of our pilot.** The
   only N1 chunk after that start had 1 of 300 calls answered 429, under the 2% trigger, so no
   sleep would have differed.
