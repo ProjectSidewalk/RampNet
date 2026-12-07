@@ -213,6 +213,11 @@ def render_md(res):
     return "\n".join(L_)
 
 
+def json_text(res):
+    """The committed JSON's exact text: indent 1, LF, one trailing newline."""
+    return json.dumps(res, indent=1) + "\n"
+
+
 def spend_table(usage_log):
     rows = L.study_rows(usage_log)
     by = {}
@@ -252,20 +257,31 @@ def main(argv=None):
     res = build(args.argon_cache_dir)
     rel = os.path.relpath(OUT_JSON, REPO_ROOT).replace("\\", "/")
     if args.check:
+        if args.argon_cache_dir:
+            # Everything is regenerable: compare both committed files byte for byte.
+            bad = [os.path.relpath(path, REPO_ROOT).replace("\\", "/")
+                   for path, text in ((OUT_JSON, json_text(res)), (OUT_MD, render_md(res)))
+                   if open(path, "rb").read() != text.encode("utf-8")]
+            if bad:
+                print("MISMATCH: %s not byte-identical to the regenerated output"
+                      % ", ".join(bad))
+                return 1
+            print("OK: %s and neon_results.md reproduce byte for byte" % rel)
+            return 0
+        # Without #288's caches the Argon rows (in both files) cannot be rebuilt, so
+        # compare the JSON's other fields by value.
         with open(OUT_JSON, encoding="utf-8") as f:
             committed = json.load(f)
-        if not args.argon_cache_dir:
-            committed["argon_same_panos"] = None
+        committed["argon_same_panos"] = None
         if committed != res:
             print("MISMATCH: %s does not reproduce from the caches" % rel)
             return 1
-        print("OK: %s reproduces from the caches" % rel)
+        print("OK: %s reproduces from the caches (Argon rows not checked)" % rel)
         return 0
     os.makedirs(H.OUT_DIR, exist_ok=True)
-    with open(OUT_JSON, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(res, f, indent=1)
-        f.write("\n")
-    with open(OUT_MD, "w", encoding="utf-8", newline="\n") as f:
+    with open(OUT_JSON, "w", encoding="utf-8", newline="") as f:
+        f.write(json_text(res))
+    with open(OUT_MD, "w", encoding="utf-8", newline="") as f:
         f.write(render_md(res))
     print(render_md(res))
     return 0
