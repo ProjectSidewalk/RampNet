@@ -537,6 +537,10 @@ TAMPERS = {
         out / "chunks" / "crosswalk_juneau_274__15.txt").write_bytes(b"x\n"),
     "a chunk list shortened": _short_chunk,
     "a width changed": _pano_set_edit(lambda d: _first_pano(d).update(width=1)),
+    "a strata count changed": _pano_set_edit(
+        lambda d: d["strata_counts"].update(recall285=81)),
+    "a model-data count changed": _pano_set_edit(
+        lambda d: d["crosswalk_model_data_counts"].update(s5=103)),
     "pano_set.json re-indented": _pano_set_edit(
         lambda d: json.dumps(d, indent=2, sort_keys=True) + "\n"),
 }

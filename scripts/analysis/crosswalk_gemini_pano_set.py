@@ -347,6 +347,22 @@ def check_committed():
         ids = [p for b, p in committed if b == bundle]
         if len(ids) != len(set(ids)) or set(ids) != set(summary[bundle]["panos"]):
             bad.append(f"{bundle}: order and pano_set.json list different panos")
+    for bundle, doc in summary.items():
+        # The per-bundle counts restate the panos; re-count them (a sha256 can only be
+        # checked against the source files, by --check).
+        panos = doc["panos"].values()
+        counts = {}
+        for v in panos:
+            for s in v["strata"]:
+                counts[s] = counts.get(s, 0) + 1
+        want = {"n_panos": len(doc["panos"]), "strata_counts": counts,
+                "strata_overlaps": sum(len(v["strata"]) - 1 for v in panos),
+                "crosswalk_model_data_counts": {
+                    m: sum(1 for v in panos if m in v["in_crosswalk_model_data"])
+                    for m in doc["crosswalk_model_data_dirs"]}}
+        for k, v in want.items():
+            if doc.get(k) != v:
+                bad.append(f"{bundle}: pano_set.json {k} does not re-count")
     if bad:
         print("CHECK-COMMITTED FAIL: " + ", ".join(bad))
         return 1
