@@ -7,7 +7,7 @@ once crosswalk ground truth exists. **Nothing is scored here.** The crosswalk be
 (branch `docs/crosswalk-benchmark-plan`) is context only; nothing here depends on its open
 decisions.
 
-Status: RESULTS_PENDING
+Status: **done, 2026-12-06 23:22 PST run end.** Both Flash legs covered all 835 panos. N2 stopped at its 202-pano cap (the ground-truth-bearing panos). N1 covered 650 of the 725 Juneau panos before the cost guard stopped it; neither Neon leg reached Bend. Every attempted pano has one complete attempt (`crosswalk_gemini_legs_check.py --check`).
 
 ## What ran
 
@@ -79,11 +79,53 @@ A chunk that exits 3 (ten consecutive failures: an outage or a quota) is resumed
 20, then every 40 minutes until the cutoff; a chunk with isolated failures is re-run at once,
 then once more in a final sweep. Cached panos are never paid twice.
 
-RUN_RECORD_PENDING
+## Run record
+
+Times are PST, 2026-12-06. Wall time is the sum of the chunk runs; the four legs ran side by
+side, from 08:35 to 23:22.
+
+| Leg | Juneau done / attempted | Bend done / attempted | Chunk runs | Wall time | s/pano | 429s | Stopped by |
+|---|--:|--:|--:|--:|--:|--:|---|
+| N1 | 650 / 650 | 0 / 0 | 13 | 14.8 h | 82 | 59 | cost guard, 23:22 ($201.58 + $25 reserve) |
+| N2 | 202 / 202 | 0 / 0 | 5 | 7.0 h | 126 | 2 | its 202-pano cap, 15:38 |
+| F1 | 725 / 725 | 110 / 110 | 18 | 2.2 h | 9.6 | 0 | done, 13:49 |
+| F2 | 725 / 725 | 110 / 110 | 19 | 3.1 h | 13.2 | 0 | done, 13:53 |
+
+- All 202 ground-truth-bearing Juneau panos are covered by all four legs, so the two prompt
+  bodies can be compared on Neon and on Flash over the same panos. N1 also covers 448 of
+  the other 523 Juneau panos; the last 75 (chunks 13 and 14) and all of Bend were not run
+  on Neon.
+- 429s: 54 of N1's 59 came in one chunk (chunk 09, from 18:11); the SDK's retries absorbed
+  every one, and no chunk exited 3. There were also six 504s across the Neon legs, retried
+  the same way.
+- One F2 pano failed once on a local socket error (`WinError 10038`); the launcher re-ran
+  the chunk at once and the pano completed. Its failed attempt stays in the raw output,
+  marked `pano_ok: false`.
+- **One N2 view was cut off.** Pano `484455263940078`, view 5 (yaw 300°), spent the full
+  65,536 thinking tokens in 569 s and returned no text (`MAX_TOKENS`). The pano counts as
+  done, but that view's empty answer is a truncation, not "no crosswalks". Every other call
+  in every leg ended `STOP`.
+- Neon N1 averaged 82 s and $0.18 a pano; N2 126 s and $0.30. The `recall285` panos at the
+  head of the order were the slowest and most expensive (N1's first chunk: 94 s and $0.29 a
+  pano).
 
 ## Cost
 
-COST_PENDING
+| Leg | Juneau | Bend | Total |
+|---|--:|--:|--:|
+| N1 | $117.53 | — | $117.53 |
+| N2 | $59.74 | — | $59.74 |
+| F1 | $9.15 | $1.45 | $10.60 |
+| F2 | $12.04 | $1.68 | $13.72 |
+| **All** | | | **$201.58** |
+
+Estimated from the ledger's token counts at the prices in `pricing.py` (Neon $3/$15 per
+million input/output tokens, 3.8 Flash as listed there), 57 ledger rows, under the $250 cap
+and the $225 guard. Thinking tokens bill as output and dominate the Neon legs: N1 used 6.56
+million thinking tokens against 5.80 million input tokens, N2 3.54 million against 1.98
+million. The smoke's two ledger rows ($0.45 Neon, $0.03 Flash) are included in N1 and F1:
+its two panos are the first two of chunk 00, so they were not paid twice. Not yet
+reconciled against the Vertex billing export (see Caveats).
 
 ## Smoke (2026-12-06 08:32 PST, 2 panos per model)
 
@@ -102,7 +144,8 @@ boxes landed on the crosswalk paint in a contact sheet of the first pano's six v
 Neon thinks far more than the plan assumed: the plan scaled Neon from Argon's measured
 tokens and projected about $0.03 a pano, and the smoke billed $0.22. Most of it came from
 the crosswalk-rich first pano (24,342 thinking tokens over six views); the empty second pano
-used 1,350. No call came near an output ceiling.
+used 1,350. No smoke call came near an output ceiling; one later N2 call hit it (Run
+record).
 
 ## Amendments (dated)
 
@@ -113,6 +156,10 @@ used 1,350. No call came near an output ceiling.
   $23). The launcher now stops when ledger cost plus a $25 reserve reaches $225. Nothing
   else changed: the legs run as declared, in the declared order, and the guard decides
   where the Neon legs stop. Because Bend comes last, the Neon legs may not reach Bend.
+  Outcome: by the time N1 stopped (23:22) it was the only chain left, so the reserve held
+  back one or two chunks that would have fit: the experiment ended at $201.58, about $23
+  under the guard and $48 under the cap. N1's last 75 Juneau panos and Bend for both Neon
+  legs are left for Jon to decide on.
 - **2026-12-06 08:55 PST: the plan's N2 rule applied.** Neon took 3 to 8 minutes a pano on
   the crosswalk-rich `recall285` panos (single calls up to 650 s and 31,000 thinking
   tokens), so both Neon legs could not finish by 04:00. `control.json` caps N2 at the

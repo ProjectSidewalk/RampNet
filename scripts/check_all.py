@@ -169,6 +169,12 @@ REGISTRY: list = [
             "analysis_out/stage1_crosswalk_detector_274/v2_labels/s5_matched/",
             "analysis_out/stage1_crosswalk_detector_274/v2_labels/scores.json"),
       note="the (b') part (bprime-score) runs only where pyproj is installed; CI skips it and says so"),
+    E("crosswalk_gemini_legs_274", (AN + "crosswalk_gemini_legs_check.py", "--check"),
+      "the #274 Gemini crosswalk legs' summary (panos done per leg and city, tokens, boxes, 429s, "
+      "ledger cost) re-derives from the committed raw output, run records and ledger rows; every "
+      "attempted pano has one complete attempt",
+      pins=("analysis_out/crosswalk_gemini_legs_274/", "analysis_out/usage_log.jsonl",
+            "benchmark/crosswalk_juneau_274/", "benchmark/crosswalk_bend_274/")),
     E("yolo_geometry_51", (AN + "yolo_geometry_51.py", "--check"),
       "YOLO control leg reproduces its scoreboard row; committed JSON matches a fresh read (#51)",
       pins=("docs/data/yolo_geometry_51/", "docs/data/yolo_geometry_51.json")),
