@@ -155,3 +155,12 @@ docs/data/hf_cards/*.md text eol=lf
 
 # #248 seam NMS default study: JSON / markdown only (no images are committed)
 analysis_out/seam_nms_default_248/** text eol=lf
+
+# #274 Gemini crosswalk legs: the raw per-view output, run records, chunk lists, pano order and
+# summary.json are written LF and compared byte for byte by crosswalk_gemini_legs_check.py
+# --check and crosswalk_gemini_pano_set.py --check; an autocrlf=true clone would otherwise check
+# them out CRLF and fail both for files that are byte-correct (review 1 of #308, finding 1). The
+# .jpg/.png under it are git-ignored, so nothing binary is matched.
+analysis_out/crosswalk_gemini_legs_274/** text eol=lf
+benchmark/crosswalk_*_274/pano_set.json  text eol=lf
+benchmark/crosswalk_*_274/records.jsonl  text eol=lf
