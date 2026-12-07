@@ -113,10 +113,13 @@ each entry is keyed by pano and its index in `dets` or `missed`. These are **not
 | other (flush commercial corner, island, gravel shoulder, …) | 5 | 4 |
 | too far or small to call from a crop | 2 | 37 |
 
-Five detections that Jon marked **correct** sit on rolled-curb panos and are real ramps: two
-with yellow tactile warnings and two grooved ramps cut into the rolled curb (pano notes
-1408697707119700, 1664036831670865, 1869081520638531), plus a trail crossing with a tactile mat.
-The ruling keeps these as curb ramps.
+Five detections that Jon marked **correct** sit on rolled-curb panos and are real ramps. At
+these spots the section was lowered further to the street than the rolled curb, and the
+lowered section carries yellow tactile warnings (two) or grooves (two); see pano notes
+1408697707119700, 1664036831670865 and 1869081520638531. The fifth is a trail crossing with a
+tactile mat. The ruling keeps these as curb ramps because of the lowered section, not the
+surface treatment. (That the section was lowered is Jon's
+read of the imagery, 2026-12-07.)
 
 ## 6. The ruling's effect, and what's left to do
 
