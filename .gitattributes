@@ -164,3 +164,6 @@ analysis_out/seam_nms_default_248/** text eol=lf
 analysis_out/crosswalk_gemini_legs_274/** text eol=lf
 benchmark/crosswalk_*_274/pano_set.json  text eol=lf
 benchmark/crosswalk_*_274/records.jsonl  text eol=lf
+# ...but never an image, should one ever be force-added past the ignore rules (review 2 of #308).
+analysis_out/crosswalk_gemini_legs_274/**/*.jpg binary
+analysis_out/crosswalk_gemini_legs_274/**/*.png binary

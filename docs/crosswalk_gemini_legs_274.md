@@ -186,9 +186,11 @@ record).
   under the guard and $48 under the cap. N1's last 75 Juneau panos and Bend for both Neon
   legs are left for Jon to decide on.
 - **2026-12-06 08:55 PST: the plan's N2 rule applied.** Neon took 3 to 8 minutes a pano on
-  the crosswalk-rich `recall285` panos (by 08:55 single calls had taken up to 494 s; the
-  first over 600 s finished at 08:58, and the longest was 651 s with 31,000 thinking
-  tokens), so both Neon legs could not finish by 04:00. The plan ties this rule to a
+  the crosswalk-rich `recall285` panos (by 08:55 single calls had taken up to 494 s, and
+  one had used 31,432 thinking tokens in 340 s; the first call over 600 s finished at
+  08:58: 651 s, with only 1,361 thinking tokens, so possibly retry time, not verified), so
+  both Neon legs could not finish by 04:00. Over the whole run 8 Neon calls took more than
+  600 s; the longest took 1,119 s (N1, 50,102 thinking tokens). The plan ties this rule to a
   re-time after the first Juneau chunk; it was applied about 55 minutes before that, on 7
   N1 and 3 N2 finished panos, and the re-time below confirmed it. `control.json` caps N2 at the
   first 202 panos (the ground-truth-bearing ones); N1 runs on. Re-timed after N1's first
