@@ -383,6 +383,7 @@ def test_raw_out_marks_the_failed_attempt_and_appends_the_retry(tmp_path, monkey
     assert len(failed) == 1 and failed[0]["view_index"] == 2
     assert len(second) == 6 and all(l["pano_ok"] is True for l in second)
     assert second[0]["finish_reason"] == "STOP" and second[0]["thoughts_tokens"] == 100
+    assert second[0]["text"].startswith('[{"box_2d"')   # the answer text is kept verbatim
     # the request labels reach every call
     assert all(c.labels == {"experiment": "prompt276-neon", "arm": "r1"} for c in models.configs)
 
@@ -825,3 +826,10 @@ def test_guards_stop_at_exactly_the_stop_new_after_time(tmp_path, monkeypatch):
     monkeypatch.setattr(L, "now", lambda: t)
     assert "stop-new-after" in L.guards(_Args(stop_new_after=t), str(tmp_path / "u.jsonl"), 20,
                                         {"since": None})
+
+
+
+def test_an_interval_bound_of_exactly_zero_does_not_exclude_zero():
+    import prompt_276_neon as A
+    assert A.read_runs(_runs((0.06, (0.0, 0.09)), (0.05, (0.02, 0.08))), floor=0.01) ==         "not confirmed"
+    assert A.read_runs(_runs((-0.06, (-0.09, 0.0)), (-0.05, (-0.08, -0.02))), floor=0.01) ==         "not confirmed"
