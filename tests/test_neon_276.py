@@ -831,5 +831,76 @@ def test_guards_stop_at_exactly_the_stop_new_after_time(tmp_path, monkeypatch):
 
 def test_an_interval_bound_of_exactly_zero_does_not_exclude_zero():
     import prompt_276_neon as A
-    assert A.read_runs(_runs((0.06, (0.0, 0.09)), (0.05, (0.02, 0.08))), floor=0.01) ==         "not confirmed"
-    assert A.read_runs(_runs((-0.06, (-0.09, 0.0)), (-0.05, (-0.08, -0.02))), floor=0.01) ==         "not confirmed"
+    help_ = _runs((0.06, (0.0, 0.09)), (0.05, (0.02, 0.08)))
+    harm = _runs((-0.06, (-0.09, 0.0)), (-0.05, (-0.08, -0.02)))
+    assert A.read_runs(help_, floor=0.01) == "not confirmed"
+    assert A.read_runs(harm, floor=0.01) == "not confirmed"
+
+
+# --- review 2 answers: run_pair's 403 reading, and a stopped leg through main() ---------
+
+@pytest.mark.parametrize("output,forbidden", [
+    ("google.genai.errors.ClientError: 403 PERMISSION_DENIED. {'error': ...}\n", True),
+    ("[gemini-4-neon] 20 panos, 0 failures\n", False)])
+def test_run_pair_reads_a_403_from_the_arm_logs(tmp_path, monkeypatch, output, forbidden):
+    """run_chunk's 403 stop depends on run_pair setting ``forbidden`` from each arm's log;
+    the run_chunk tests replace run_pair, so this is the only test of that reading."""
+    import run_neon_276 as L
+    monkeypatch.setattr(L, "OUT", tmp_path)
+    started = []
+
+    class FakePopen:
+        def __init__(self, cmd, stdout=None, stderr=None, cwd=None):
+            started.append(cmd)
+            stdout.write(output)
+
+        def wait(self, timeout=None):
+            return 1 if forbidden else 0
+
+        def kill(self):
+            pass
+    monkeypatch.setattr(L.subprocess, "Popen", FakePopen)
+    now = datetime.now(timezone.utc)
+    args = _Args(stop_at=now + timedelta(minutes=30), kill_at=now + timedelta(hours=1),
+                 bundle_root=str(tmp_path))
+    recs = L.run_pair("L1", "c01", ["p"], args, str(tmp_path / "u.jsonl"), 3, 1)
+    assert len(started) == len(L.ARMS)
+    assert {a: r["forbidden"] for a, r in recs.items()} == {a: forbidden for a in L.ARMS}
+    assert all(r["missing_after"] == 1 for r in recs.values())
+
+
+def test_main_marks_a_stopped_leg_incomplete_and_exits_stopped(tmp_path, monkeypatch, capsys):
+    """Copied from #308's tests/test_crosswalk_gemini_legs_274.py (its section 10), so the
+    copied compare.py is covered here whichever PR merges first: the deadline passes during
+    the first scored pano, exactly one pano is called, the ledger row carries stopped_at, the
+    leg is reported incomplete and main() exits EXIT_STOPPED."""
+    t0 = datetime(2026, 12, 7, 3, 0, tzinfo=timezone.utc)
+    clock = {"now": t0}
+
+    class _Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return clock["now"]
+
+    class _SlowFirst(_CountingDetector):
+        def detect(self, sample):          # the first pano outlasts the deadline
+            if self.calls == 0:
+                clock["now"] = t0 + timedelta(hours=1)
+            return super().detect(sample)
+
+    monkeypatch.setattr(compare, "datetime", _Clock)
+    det = _SlowFirst()
+    # main() reads the checkout's .env into os.environ; keep that out of later tests
+    monkeypatch.setattr(compare, "load_dotenv_for_run", lambda *a, **k: None)
+    monkeypatch.setattr(compare, "build_detector",
+                        lambda provider, model_id, records, args: ("leg", det))
+    log = tmp_path / "usage_log.jsonl"
+    monkeypatch.setattr(sys, "argv", ["compare.py", os.path.join(REPO_ROOT, "benchmark", "richmond"),
+                                      "--models", "rampnet", "--no-cache", "--usage-log", str(log),
+                                      "--stop-at", (t0 + timedelta(minutes=30)).isoformat()])
+    assert compare.main() == compare.EXIT_STOPPED
+    assert det.calls == 1
+    rows = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+    assert len(rows) == 1 and rows[0]["stopped_at"] and rows[0]["panos_called"] == 1
+    out = capsys.readouterr().out
+    assert "stopped at --stop-at" in out and "INCOMPLETE" in out
