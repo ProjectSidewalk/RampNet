@@ -11,7 +11,8 @@ Before every chunk:
 
 - no new chunk at or after ``--stop-new-after`` (the plan's 04:00 PST on 2026-12-07);
 - no new chunk once the experiment's summed estimated cost (every ledger row whose
-  bundle is one of the two crosswalk bundles) reaches ``--cap-usd`` ($225);
+  bundle is one of the two crosswalk bundles) plus ``--reserve-usd`` ($25, for the chunks
+  still running in every chain) reaches ``--cap-usd`` ($225);
 - ``control.json`` beside the chunks, re-read each time, may cap a leg's panos
   (``{"N2": {"max_panos": 202}}``), which is how the plan's N2 rule is applied without
   restarting the chain.
@@ -191,12 +192,21 @@ def run_chunk(leg, chunk, list_file, args, usage_log, attempt):
         "missing_after": len(missing),
         "permission_error": ("PERMISSION_DENIED" in text or " 403 " in text),
         "ledger_row": bool(row),
+        # The guard's settings, so a record says what the chain ran under (added after
+        # the 2026-12-06 run, whose records lack it; review 1 of #308, finding 4).
+        "guard": guard_settings(args),
     }
     (OUT / "runs").mkdir(parents=True, exist_ok=True)
     with open(OUT / "runs" / f"{leg}.jsonl", "a", encoding="utf-8", newline="") as f:
         f.write(json.dumps(rec, sort_keys=True) + "\n")
     print(json.dumps(rec, sort_keys=True), flush=True)
     return rec
+
+
+def guard_settings(args):
+    return {"cap_usd": args.cap_usd, "reserve_usd": getattr(args, "reserve_usd", 0.0) or 0.0,
+            "stop_new_after": args.stop_new_after.isoformat(),
+            "stop_at": args.stop_at.isoformat(), "kill_at": args.kill_at.isoformat()}
 
 
 def chain(args):
@@ -213,6 +223,7 @@ def chain(args):
             raise SystemExit(f"unknown leg {leg!r}; one of {', '.join(LEGS)}")
     print(f"chain {legs}: {len(chunks)} chunks, ledger {usage_log}, stop new chunks at "
           f"{args.stop_new_after.isoformat()}, cap ${args.cap_usd}", flush=True)
+    print("guard " + json.dumps(guard_settings(args), sort_keys=True), flush=True)
     stopped = set()
     # Pass 2 is a sweep: a chunk left with isolated failures in pass 1 is re-run once.
     for sweep in (1, 2):
@@ -304,7 +315,7 @@ def run_until_done(leg, chunk, list_file, args, usage_log, reruns_allowed=IMMEDI
         time.sleep(wait)
 
 
-def main(argv=None):
+def build_parser():
     from compare import parse_stop_at
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--legs", required=True, help="N1, N2, or a comma list to alternate (F1,F2).")
@@ -317,13 +328,17 @@ def main(argv=None):
                     default=parse_stop_at("2026-12-07T05:30:00-08:00"),
                     help="Backstop timeout on each compare.py child.")
     ap.add_argument("--cap-usd", type=float, default=225.0)
-    ap.add_argument("--reserve-usd", type=float, default=0.0,
+    ap.add_argument("--reserve-usd", type=float, default=25.0,
                     help="Stop when ledger cost + this reaches the cap: the projected cost "
-                         "of the chunks in flight across all chains.")
+                         "of the chunks in flight across all chains. 25 is what every chain "
+                         "of the 2026-12-06 run was launched with (the default was 0 then).")
     ap.add_argument("--usage-log", default=None,
                     help="Default: compare.py's (analysis_out/usage_log.jsonl in the main checkout).")
-    args = ap.parse_args(argv)
-    return chain(args)
+    return ap
+
+
+def main(argv=None):
+    return chain(build_parser().parse_args(argv))
 
 
 if __name__ == "__main__":

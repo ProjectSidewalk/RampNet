@@ -1,13 +1,19 @@
 # Gemini crosswalk legs on Juneau and Bend (#274), cached for later scoring
 
-Part of #274. The plan is the comment on #274 of 2026-12-06 (7460616723). This run asks
-Gemini for marked crosswalks on every Juneau pano already on local disk and on the 110 Bend
-benchmark panos, and keeps everything it answered, so the detections can be scored later
-once crosswalk ground truth exists. **Nothing is scored here.** The crosswalk benchmark plan
+Part of #274. The plan is the comment on #274 of 2026-12-06 (7460616723). This run asked
+Gemini for marked crosswalks on the Juneau panos already on local disk (725) and on the 110
+Bend benchmark panos, and keeps everything it answered. The Flash legs covered all 835; the
+Neon legs stopped early (650 and 202 Juneau panos, no Bend; Run record). The detections are
+kept so they can be scored once crosswalk ground truth exists. **Nothing is scored here.**
+The crosswalk benchmark plan
 (branch `docs/crosswalk-benchmark-plan`) is context only; nothing here depends on its open
 decisions.
 
-Status: **done, 2026-12-06 23:22 PST run end.** Both Flash legs covered all 835 panos. N2 stopped at its 202-pano cap (the ground-truth-bearing panos). N1 covered 650 of the 725 Juneau panos before the cost guard stopped it; neither Neon leg reached Bend. Every attempted pano has one complete attempt (`crosswalk_gemini_legs_check.py --check`).
+Status: **run finished 2026-12-06 23:22 PST; not scored.** Both Flash legs covered all
+835 panos. N2 stopped at its 202-pano cap (the panos that carry or will carry ground truth).
+N1 covered 650 of the 725 Juneau panos before the cost guard stopped it; neither Neon leg
+reached Bend. Every attempted pano has exactly one complete attempt
+(`crosswalk_gemini_legs_check.py --check`).
 
 ## What ran
 
@@ -46,18 +52,24 @@ no earlier cache key moved.
 
 | Bundle | Source | Panos | Strata (a pano can carry more than one) |
 |---|---|--:|---|
-| `benchmark/crosswalk_juneau_274/` | Mapillary, 8000×4000 | 725 | `recall285` 80, `benchmark` 125, `confirm` 120, `s5mine` 300, `s5eval` 120; 20 overlaps |
-| `benchmark/crosswalk_bend_274/` | GSV, 16384×8192 | 110 | `benchmark` 110 |
+| `benchmark/crosswalk_juneau_274/` | Mapillary, 8000×4000 (656), 5760×2880 (44), 4096×2048 (25) | 725 | `recall285` 80, `benchmark` 125, `confirm` 120, `s5mine` 300, `s5eval` 120; 20 overlaps |
+| `benchmark/crosswalk_bend_274/` | GSV, 16384×8192 (101), 13312×6656 (9) | 110 | `benchmark` 110 |
 
 - Only `recall285` was drawn near crossings (Jon's crosswalk marks from #285). The mined
   strata (`confirm`, `s5mine`, `s5eval`) were selected with the crosswalk_s4 detector, and
   the benchmark splits were sampled around curb-ramp detections, so Bend is mostly a
   negatives and GSV-rig set.
-- 102 of the 300 `s5mine` panos are in crosswalk_s5's training data; no Juneau pano is in
-  s4's. `pano_set.json` records this per pano (`in_crosswalk_model_data`).
+- 102 of the 300 `s5mine` panos are in crosswalk_s5's training data (4 of them among the
+  first 202 below); no Juneau pano is in s4's. `pano_set.json` records this per pano
+  (`in_crosswalk_model_data`).
 - Order in every leg: the 80 `recall285` panos, then the benchmark split, then a seeded
   shuffle of the rest of Juneau, then a seeded shuffle of Bend. The first **202** Juneau
-  panos carry ground truth (80 + 125, with 3 panos in both; the plan said 205).
+  panos are the ground-truth-bearing ones (80 + 125, with 3 panos in both; the plan said
+  205). Only the 80 `recall285` panos carry crosswalk marks today; the 125 `benchmark` ones
+  carry curb-ramp verdicts and are the ones a crosswalk benchmark would label next.
+- Where the files come from: the `benchmark` panos are the RampNet benchmark panos (on the
+  Hub). The `recall285`, `confirm`, `s5mine` and `s5eval` files are in Jon's local crosswalk
+  working store, which has no public copy; the sha256 pins say exactly which bytes ran.
 - Each pano was copied into `panos/` (git-ignored, never linked) and is pinned by sha256 in
   `pano_set.json`. `records.jsonl` holds only the id, width, height and a provenance
   pointer.
@@ -69,15 +81,18 @@ no earlier cache key moved.
 processes: N1, N2 (same chunk order, so a cut leaves paired coverage) and one Flash chain
 alternating F1 and F2 chunks. Before every chunk it stops on any of:
 
-- the time: no new chunk at or after 04:00 PST on 2026-12-07; `compare.py --stop-at
-  05:15` starts no pano after that, and a 05:30 timeout on the child is only a backstop;
+- the time: no new chunk starts at or after 04:00 PST on 2026-12-07. A chunk already
+  running at 04:00 may keep starting panos until 05:15 (`compare.py --stop-at`), and a
+  05:30 timeout on the child is only a backstop. In the event neither time mattered: the
+  last chunk started at 22:25 on 2026-12-06 and the run ended at 23:22;
 - the money: the summed estimated cost of every ledger row for the two bundles, plus a
-  $25 reserve for chunks still running, reaching $225;
+  reserve for chunks still running (`--reserve-usd`, 25 in this run; Amendments),
+  reaching $225;
 - a permission error (403), which stops the chain for a credential check.
 
 A chunk that exits 3 (ten consecutive failures: an outage or a quota) is resumed after 10,
 20, then every 40 minutes until the cutoff; a chunk with isolated failures is re-run at once,
-then once more in a final sweep. Cached panos are never paid twice.
+up to twice, then once more in a final sweep. Cached panos are never paid twice.
 
 ## Run record
 
@@ -86,7 +101,7 @@ side, from 08:35 to 23:22.
 
 | Leg | Juneau done / attempted | Bend done / attempted | Chunk runs | Wall time | s/pano | 429s | Stopped by |
 |---|--:|--:|--:|--:|--:|--:|---|
-| N1 | 650 / 650 | 0 / 0 | 13 | 14.8 h | 82 | 59 | cost guard, 23:22 ($201.58 + $25 reserve) |
+| N1 | 650 / 650 | 0 / 0 | 13 | 14.8 h | 82 | 59 | cost guard, 23:22 ($201.58 + the $25 reserve) |
 | N2 | 202 / 202 | 0 / 0 | 5 | 7.0 h | 126 | 2 | its 202-pano cap, 15:38 |
 | F1 | 725 / 725 | 110 / 110 | 18 | 2.2 h | 9.6 | 0 | done, 13:49 |
 | F2 | 725 / 725 | 110 / 110 | 19 | 3.1 h | 13.2 | 0 | done, 13:53 |
@@ -143,7 +158,7 @@ boxes landed on the crosswalk paint in a contact sheet of the first pano's six v
 
 Neon thinks far more than the plan assumed: the plan scaled Neon from Argon's measured
 tokens and projected about $0.03 a pano, and the smoke billed $0.22. Most of it came from
-the crosswalk-rich first pano (24,342 thinking tokens over six views); the empty second pano
+the crosswalk-rich first pano (24,282 thinking tokens over six views); the empty second pano
 used 1,350. No smoke call came near an output ceiling; one later N2 call hit it (Run
 record).
 
@@ -153,7 +168,17 @@ record).
   Neon at about $0.22 a pano, so two Neon legs over all 835 panos project to about $376,
   well past the $225 guard. The plan's guard reads only finished chunks from the ledger, so
   with three chains running it could overshoot by the chunks still in flight (up to about
-  $23). The launcher now stops when ledger cost plus a $25 reserve reaches $225. Nothing
+  $23). The launcher got `--reserve-usd`: stop when ledger cost plus the reserve reaches
+  $225. Its default was 0 at the time, and each of the three chains was launched with
+  `--reserve-usd 25` (the command lines are from the session's shell history; the launcher
+  did not record its own arguments then). What the committed files show: N1's chain output
+  (`chains/chain_N1.log`, the launcher's stdout, line endings normalised to LF) ends with
+  `[N1] stop: experiment estimated cost $201.58 + reserve $25.00 >= cap $225.00`; and the
+  ledger alone bounds the reserve N1 ran under to between $23.42 and $30.88 (chunk 12
+  started at a ledger of $194.12, and the guard stopped N1 after it at $201.58). The N2 and
+  Flash chains never reached the cost guard, so nothing records their reserve. Since
+  2026-12-07 the default is 25 and every run record carries the guard's settings
+  (`guard`), but the 2026-12-06 records predate that. Nothing
   else changed: the legs run as declared, in the declared order, and the guard decides
   where the Neon legs stop. Because Bend comes last, the Neon legs may not reach Bend.
   Outcome: by the time N1 stopped (23:22) it was the only chain left, so the reserve held
@@ -161,8 +186,11 @@ record).
   under the guard and $48 under the cap. N1's last 75 Juneau panos and Bend for both Neon
   legs are left for Jon to decide on.
 - **2026-12-06 08:55 PST: the plan's N2 rule applied.** Neon took 3 to 8 minutes a pano on
-  the crosswalk-rich `recall285` panos (single calls up to 650 s and 31,000 thinking
-  tokens), so both Neon legs could not finish by 04:00. `control.json` caps N2 at the
+  the crosswalk-rich `recall285` panos (by 08:55 single calls had taken up to 494 s; the
+  first over 600 s finished at 08:58, and the longest was 651 s with 31,000 thinking
+  tokens), so both Neon legs could not finish by 04:00. The plan ties this rule to a
+  re-time after the first Juneau chunk; it was applied about 55 minutes before that, on 7
+  N1 and 3 N2 finished panos, and the re-time below confirmed it. `control.json` caps N2 at the
   first 202 panos (the ground-truth-bearing ones); N1 runs on. Re-timed after N1's first
   chunk (09:50): 48 panos in 75 minutes, 94 s and $0.29 a pano, no 429s; N2 about 3
   minutes and $0.49 a pano; the Flash legs 9 to 20 s and $0.013 to $0.024 a pano.
@@ -191,6 +219,8 @@ record).
 | leg order, chunks | `analysis_out/crosswalk_gemini_legs_274/pano_order.json`, `chunks/` | same |
 | every call (raw text, boxes, tokens, finish reason, pano_ok) | `analysis_out/crosswalk_gemini_legs_274/raw/<leg>/<bundle>.jsonl` | `compare.py --gemini-raw-out` |
 | each chunk attempt (exit, wall time, 429s, cost) | `analysis_out/crosswalk_gemini_legs_274/runs/<leg>.jsonl`, `logs/` | `run_crosswalk_gemini_legs.py` |
+| each chain's stdout (start banner, stop line) | `analysis_out/crosswalk_gemini_legs_274/chains/` | same |
+| run-record figures (wall time, s/pano, stop times) | `runs/<leg>.jsonl`, summed by hand | not regenerated |
 | per-leg totals in this doc | `analysis_out/crosswalk_gemini_legs_274/summary.json` | `scripts/analysis/crosswalk_gemini_legs_check.py` |
 | cost per run | `analysis_out/usage_log.jsonl` (rows with bundle `crosswalk_*_274`) | `compare.py` |
 | prices | `scripts/model_comparison/pricing.py` | read 2026-12-06 |
@@ -201,13 +231,17 @@ From a clean clone, with the Juneau and Bend panos in place (the pano sets pin e
 sha256; the sources are the crosswalk working store and the benchmark panos on the Hub):
 
 ```bash
+# 0. without the panos: the committed pano sets, records, order and chunks agree
+python scripts/analysis/crosswalk_gemini_pano_set.py --check-committed
 # 1. rebuild the pano sets and check them against the committed files
 python scripts/analysis/crosswalk_gemini_pano_set.py --check \
     --scratch <crosswalk store> --panos-root <dir holding juneau/panos and bend/panos>
 # 2. re-derive the summary and the completeness check from the committed raw output
 python scripts/analysis/crosswalk_gemini_legs_check.py --check
-# 3. re-run a leg (paid; Vertex credentials in .env)
-python scripts/model_comparison/run_crosswalk_gemini_legs.py --legs N1 \
+# 3. re-run a leg (paid; Vertex credentials in .env). The time arguments default to the
+#    2026-12-06 run's, so pass new ones; --reserve-usd 25 is now the default, shown here
+#    because the run passed it explicitly.
+python scripts/model_comparison/run_crosswalk_gemini_legs.py --legs N1 --reserve-usd 25 \
     --stop-new-after <ISO time with offset> --stop-at <...> --kill-at <...>
 ```
 

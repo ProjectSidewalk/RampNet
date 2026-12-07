@@ -160,6 +160,37 @@ def leg_order(sets, benchmark_order):
             + [(BEND, p) for p in bend])
 
 
+def records_text(bundle, panos, bundle_order):
+    """The bundle's records.jsonl: one line per pano in leg order, from its pano_set entry
+    (id, width, height, strata). What compare.py actually ran on."""
+    return "".join(
+        json.dumps({"pano": {"panorama_id": pid, "width": panos[pid]["width"],
+                             "height": panos[pid]["height"]},
+                    "provenance": {"pano_set": f"benchmark/{bundle}/pano_set.json",
+                                   "strata": panos[pid]["strata"]}}, sort_keys=True) + "\n"
+        for pid in bundle_order)
+
+
+def chunk_list(order):
+    chunks = []
+    for bundle in (JUNEAU, BEND):
+        ids = [p for b, p in order if b == bundle]
+        for i in range(0, len(ids), CHUNK):
+            chunks.append({"name": f"{bundle}__{i // CHUNK:02d}", "bundle": bundle,
+                           "start": i, "ids": ids[i:i + CHUNK]})
+    return chunks
+
+
+def order_document(order, chunks, n_gt):
+    return {
+        "seed": SEED, "chunk_size": CHUNK,
+        "ground_truth_bearing_juneau": n_gt,
+        "order": [{"bundle": b, "pano_id": p} for b, p in order],
+        "chunks": [{k: c[k] for k in ("name", "bundle", "start")} | {"n": len(c["ids"])}
+                   for c in chunks],
+    }
+
+
 def build(args, write=True):
     sets = collect(args.scratch, args.panos_root)
     layout = source_layout(args.scratch, args.panos_root)
@@ -180,7 +211,6 @@ def build(args, write=True):
             os.makedirs(pdir, exist_ok=True)
         panos = {}
         bundle_order = [p for b, p in order if b == bundle]
-        records = []
         for pid in bundle_order:
             e = entries[pid]
             # Every copy of one pano must be the same bytes; otherwise the strata disagree
@@ -209,9 +239,6 @@ def build(args, write=True):
                            for s in e["src"]},
                 "in_crosswalk_model_data": {m: v for m, v in in_train.items() if v},
             }
-            records.append({"pano": {"panorama_id": pid, "width": w, "height": h},
-                            "provenance": {"pano_set": f"benchmark/{bundle}/pano_set.json",
-                                           "strata": e["strata"]}})
         strata_counts = {}
         for v in panos.values():
             for s in v["strata"]:
@@ -233,21 +260,9 @@ def build(args, write=True):
         if write:
             write_json(os.path.join(bdir, "pano_set.json"), doc)
             with open(os.path.join(bdir, "records.jsonl"), "w", encoding="utf-8", newline="") as f:
-                for r in records:
-                    f.write(json.dumps(r, sort_keys=True) + "\n")
-    chunks = []
-    for bundle in (JUNEAU, BEND):
-        ids = [p for b, p in order if b == bundle]
-        for i in range(0, len(ids), CHUNK):
-            chunks.append({"name": f"{bundle}__{i // CHUNK:02d}", "bundle": bundle,
-                           "start": i, "ids": ids[i:i + CHUNK]})
-    order_doc = {
-        "seed": SEED, "chunk_size": CHUNK,
-        "ground_truth_bearing_juneau": n_gt,
-        "order": [{"bundle": b, "pano_id": p} for b, p in order],
-        "chunks": [{k: c[k] for k in ("name", "bundle", "start")} | {"n": len(c["ids"])}
-                   for c in chunks],
-    }
+                f.write(records_text(bundle, panos, bundle_order))
+    chunks = chunk_list(order)
+    order_doc = order_document(order, chunks, n_gt)
     if write:
         os.makedirs(os.path.join(OUT_DIR, "chunks"), exist_ok=True)
         write_json(os.path.join(OUT_DIR, "pano_order.json"), order_doc)
@@ -263,38 +278,91 @@ def write_json(path, obj):
         f.write(json.dumps(obj, indent=1, sort_keys=True) + "\n")
 
 
-def check(args):
-    """Rebuild in memory and compare byte for byte with the committed files."""
-    summary, order_doc, chunks = build(args, write=False)
+def _read_bytes(path):
+    if not os.path.exists(path):
+        return None
+    with open(path, "rb") as f:
+        return f.read()
+
+
+def compare_derived(summary, order_doc, chunks):
+    """Names of committed files that differ from the given derivation: both pano_set.json
+    and records.jsonl, pano_order.json, and every chunk list."""
     bad = []
+    order = [(o["bundle"], o["pano_id"]) for o in order_doc["order"]]
     for bundle, doc in summary.items():
-        want = json.dumps(doc, indent=1, sort_keys=True) + "\n"
-        with open(os.path.join(REPO, "benchmark", bundle, "pano_set.json"), "rb") as f:
-            if f.read() != want.encode("utf-8"):
-                bad.append(f"benchmark/{bundle}/pano_set.json")
-    with open(os.path.join(OUT_DIR, "pano_order.json"), "rb") as f:
-        if f.read() != (json.dumps(order_doc, indent=1, sort_keys=True) + "\n").encode("utf-8"):
-            bad.append("pano_order.json")
+        bdir = os.path.join(REPO, "benchmark", bundle)
+        want = (json.dumps(doc, indent=1, sort_keys=True) + "\n").encode("utf-8")
+        if _read_bytes(os.path.join(bdir, "pano_set.json")) != want:
+            bad.append(f"benchmark/{bundle}/pano_set.json")
+        recs = records_text(bundle, doc["panos"], [p for b, p in order if b == bundle])
+        if _read_bytes(os.path.join(bdir, "records.jsonl")) != recs.encode("utf-8"):
+            bad.append(f"benchmark/{bundle}/records.jsonl")
+    want = (json.dumps(order_doc, indent=1, sort_keys=True) + "\n").encode("utf-8")
+    if _read_bytes(os.path.join(OUT_DIR, "pano_order.json")) != want:
+        bad.append("pano_order.json")
     for c in chunks:
-        with open(os.path.join(OUT_DIR, "chunks", c["name"] + ".txt"), "rb") as f:
-            if f.read() != "".join(p + "\n" for p in c["ids"]).encode("utf-8"):
-                bad.append(c["name"])
+        if (_read_bytes(os.path.join(OUT_DIR, "chunks", c["name"] + ".txt"))
+                != "".join(p + "\n" for p in c["ids"]).encode("utf-8")):
+            bad.append(c["name"])
+    return bad
+
+
+def check(args):
+    """Rebuild in memory from the sources and compare byte for byte with the committed
+    files."""
+    bad = compare_derived(*build(args, write=False))
     print("CHECK " + ("FAIL: " + ", ".join(bad) if bad else "PASS"))
+    return 1 if bad else 0
+
+
+def check_committed():
+    """No sources needed: the committed files agree with each other. Each bundle's
+    pano_set.json lists exactly the panos pano_order.json gives it, once each; the
+    ground-truth-bearing Juneau panos come first and number what the order says; and
+    records.jsonl, the chunk lists and the order's chunk table re-derive byte for byte
+    from pano_set.json and the order."""
+    with open(os.path.join(OUT_DIR, "pano_order.json"), encoding="utf-8") as f:
+        order_doc = json.load(f)
+    order = [(o["bundle"], o["pano_id"]) for o in order_doc["order"]]
+    summary, bad = {}, []
+    for bundle in (JUNEAU, BEND):
+        with open(os.path.join(REPO, "benchmark", bundle, "pano_set.json"), encoding="utf-8") as f:
+            summary[bundle] = json.load(f)
+        ids = [p for b, p in order if b == bundle]
+        if len(ids) != len(set(ids)) or set(ids) != set(summary[bundle]["panos"]):
+            bad.append(f"{bundle}: order and pano_set.json list different panos")
+    juneau = [p for b, p in order if b == JUNEAU]
+    gt = [any(s in GT_STRATA for s in summary[JUNEAU]["panos"][p]["strata"]) for p in juneau]
+    n_gt = sum(gt)
+    if gt != [True] * n_gt + [False] * (len(gt) - n_gt):
+        bad.append("ground-truth-bearing Juneau panos are not first in the order")
+    chunks = chunk_list(order)
+    if not bad:
+        bad += compare_derived(summary, order_document(order, chunks, n_gt), chunks)
+    print("CHECK-COMMITTED " + ("FAIL: " + ", ".join(bad) if bad else "PASS"))
     return 1 if bad else 0
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--scratch", required=True,
+    ap.add_argument("--scratch",
                     help="The crosswalk working store (recall285/, crosswalk274-confirm/, s5-mine/).")
-    ap.add_argument("--panos-root", required=True,
+    ap.add_argument("--panos-root",
                     help="A benchmark/ directory holding juneau/panos and bend/panos.")
     ap.add_argument("--train-root", action="append", default=None,
                     help="NAME=DIR of a crosswalk model's train/val/test image dirs; repeatable. "
                          "Default: s4 and s5 under --scratch.")
     ap.add_argument("--check", action="store_true",
                     help="Rebuild in memory and compare with the committed files; write nothing.")
+    ap.add_argument("--check-committed", action="store_true",
+                    help="Without the sources: check that the committed pano sets, records, "
+                         "order and chunk lists agree. Runs in CI.")
     args = ap.parse_args(argv)
+    if args.check_committed:
+        return check_committed()
+    if not (args.scratch and args.panos_root):
+        ap.error("--scratch and --panos-root are required except with --check-committed")
     if args.train_root is None:
         args.train_root = [f"s4={os.path.join(args.scratch, 'crosswalk274-root_v4')}",
                            f"s5={os.path.join(args.scratch, 'crosswalk274-root_v5')}"]

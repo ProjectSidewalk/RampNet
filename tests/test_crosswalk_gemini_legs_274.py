@@ -424,3 +424,118 @@ def test_the_committed_summary_regenerates():
     if not os.path.exists(os.path.join(C.OUT, "summary.json")):
         pytest.skip("summary.json lands when the legs finish")
     assert C.main(["--check"]) == 0
+
+
+def test_the_reserve_default_is_the_one_the_run_used_and_records_carry_the_guard():
+    import run_crosswalk_gemini_legs as L
+    args = L.build_parser().parse_args(["--legs", "N1"])
+    assert args.reserve_usd == 25.0 and args.cap_usd == 225.0
+    g = L.guard_settings(args)
+    assert g["reserve_usd"] == 25.0 and g["cap_usd"] == 225.0
+    assert g["stop_new_after"] == "2026-12-07T04:00:00-08:00"
+    assert g["stop_at"] == "2026-12-07T05:15:00-08:00"
+    assert g["kill_at"] == "2026-12-07T05:30:00-08:00"
+
+
+def test_the_guards_stop_at_the_boundary(tmp_path, monkeypatch):
+    L = _launcher(tmp_path, monkeypatch)
+    log = tmp_path / "usage.jsonl"
+    log.write_text(json.dumps({"bundle": "crosswalk_juneau_274", "est_cost_usd": 200.0}) + "\n",
+                   encoding="utf-8")
+    t0 = datetime(2026, 12, 7, 3, 0, tzinfo=timezone(timedelta(hours=-8)))
+    monkeypatch.setattr(L, "now", lambda: t0)
+    args = type("A", (), {"stop_new_after": t0 + timedelta(hours=1), "cap_usd": 225.0,
+                          "reserve_usd": 25.0})()
+    assert "reserve" in L.guard(args, str(log))       # 200 + 25 == 225 stops
+    args.reserve_usd = 24.99
+    assert L.guard(args, str(log)) is None
+    args.stop_new_after = t0                          # exactly at the cutoff stops
+    assert "stop-new-after" in L.guard(args, str(log))
+
+
+# --- 9. the committed pano sets agree (no sources needed) ---------------------------
+
+def _copy_committed(tmp_path):
+    import shutil
+    for b in ("crosswalk_juneau_274", "crosswalk_bend_274"):
+        d = tmp_path / "benchmark" / b
+        d.mkdir(parents=True)
+        for name in ("pano_set.json", "records.jsonl"):
+            shutil.copy(os.path.join(REPO_ROOT, "benchmark", b, name), d / name)
+    out = tmp_path / "out"
+    shutil.copytree(os.path.join(REPO_ROOT, "analysis_out", "crosswalk_gemini_legs_274", "chunks"),
+                    out / "chunks")
+    shutil.copy(os.path.join(REPO_ROOT, "analysis_out", "crosswalk_gemini_legs_274",
+                             "pano_order.json"), out / "pano_order.json")
+    return out
+
+
+def test_committed_pano_sets_records_order_and_chunks_agree(tmp_path, monkeypatch):
+    import crosswalk_gemini_pano_set as P
+    assert P.check_committed() == 0
+    # records.jsonl is what compare.py ran on: two swapped lines must fail
+    out = _copy_committed(tmp_path)
+    monkeypatch.setattr(P, "REPO", str(tmp_path))
+    monkeypatch.setattr(P, "OUT_DIR", str(out))
+    assert P.check_committed() == 0
+    rec = tmp_path / "benchmark" / "crosswalk_bend_274" / "records.jsonl"
+    lines = rec.read_bytes().split(b"\n")
+    lines[0], lines[1] = lines[1], lines[0]
+    rec.write_bytes(b"\n".join(lines))
+    assert P.check_committed() == 1
+
+
+# --- 10. --stop-at through main() and the exit status ------------------------------
+
+def test_main_honours_stop_at_on_the_scored_path_and_exits_stopped(tmp_path, monkeypatch, capsys):
+    """Through main() on a scored bundle (the scored loop, not detect-only): the deadline
+    passes during the first pano, so exactly one pano is called, the ledger row carries
+    stopped_at, the leg is marked incomplete and main() exits EXIT_STOPPED."""
+    import time as _time
+
+    deadline = datetime.now(timezone.utc) + timedelta(seconds=5)
+
+    class _SlowFirst(_CountingDetector):
+        def detect(self, sample):          # the first pano outlasts the deadline
+            while self.calls == 0 and datetime.now(timezone.utc) <= deadline:
+                _time.sleep(0.05)
+            return super().detect(sample)
+
+    det = _SlowFirst()
+    # main() reads the checkout's .env into os.environ; keep that out of later tests
+    monkeypatch.setattr(compare, "load_dotenv_for_run", lambda *a, **k: None)
+    monkeypatch.setattr(compare, "build_detector",
+                        lambda provider, model_id, records, args: ("leg", det))
+    log = tmp_path / "usage_log.jsonl"
+    soon = deadline.isoformat()
+    monkeypatch.setattr(sys, "argv", ["compare.py", os.path.join(REPO_ROOT, "benchmark", "richmond"),
+                                      "--models", "rampnet", "--no-cache",
+                                      "--usage-log", str(log), "--stop-at", soon])
+    assert compare.main() == compare.EXIT_STOPPED
+    assert det.calls == 1
+    rows = [json.loads(l) for l in log.read_text(encoding="utf-8").splitlines()]
+    assert len(rows) == 1 and rows[0]["stopped_at"] and rows[0]["panos_called"] == 1
+    out = capsys.readouterr().out
+    assert "stopped at --stop-at" in out and "INCOMPLETE" in out
+
+
+def test_exit_status_is_stopped_only_when_every_short_leg_was_a_stop():
+    stop = ("a", "stopped at --stop-at (2026-12-07T13:15:00+00:00)")
+    assert compare.exit_status([]) == 0
+    assert compare.exit_status([stop]) == compare.EXIT_STOPPED
+    assert compare.exit_status([stop, ("b", "not runnable (ImportError)")]) == compare.EXIT_INCOMPLETE
+    assert compare.exit_status([("b", "10 consecutive failures; stopped early")]) == compare.EXIT_INCOMPLETE
+
+
+def test_the_cache_readers_mirror_the_target_noun_flag():
+    """export_model_cache, dump_detections and null_recall rebuild a leg's detector from
+    their own flags; without --gemini-target-noun they cannot find a crosswalk leg's
+    cache (docs/running_model_comparison.md: every key-feeding flag, same default)."""
+    import export_model_cache
+    parser = export_model_cache.build_parser()
+    assert parser.parse_args([]).gemini_target_noun is None
+    assert parser.parse_args(["--gemini-target-noun", NOUN]).gemini_target_noun == NOUN
+    for rel in ("scripts/model_comparison/dump_detections.py", "scripts/analysis/null_recall.py"):
+        with open(os.path.join(REPO_ROOT, rel), encoding="utf-8") as f:
+            assert ('add_argument("--gemini-target-noun", default=_D["gemini_target_noun"]'
+                    in f.read()), rel

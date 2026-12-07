@@ -175,6 +175,15 @@ REGISTRY: list = [
       "attempted pano has one complete attempt",
       pins=("analysis_out/crosswalk_gemini_legs_274/", "analysis_out/usage_log.jsonl",
             "benchmark/crosswalk_juneau_274/", "benchmark/crosswalk_bend_274/")),
+    E("crosswalk_gemini_pano_set_274",
+      (AN + "crosswalk_gemini_pano_set.py", "--check-committed"),
+      "the #274 Gemini crosswalk legs' two pano sets, their records.jsonl (what compare.py ran "
+      "on), the leg order and the chunk lists agree with each other byte for byte",
+      pins=("benchmark/crosswalk_juneau_274/", "benchmark/crosswalk_bend_274/",
+            "analysis_out/crosswalk_gemini_legs_274/pano_order.json",
+            "analysis_out/crosswalk_gemini_legs_274/chunks/"),
+      note="the full rebuild (--check) also needs the source panos, and the crosswalk working "
+           "store has no public copy, so it is not registered here"),
     E("yolo_geometry_51", (AN + "yolo_geometry_51.py", "--check"),
       "YOLO control leg reproduces its scoreboard row; committed JSON matches a fresh read (#51)",
       pins=("docs/data/yolo_geometry_51/", "docs/data/yolo_geometry_51.json")),

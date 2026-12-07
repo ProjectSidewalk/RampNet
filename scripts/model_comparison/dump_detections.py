@@ -191,6 +191,8 @@ def main():
     ap.add_argument("--gemini-confidence", action="store_const", const=True,
                     default=_D["gemini_confidence"])
     ap.add_argument("--gemini-exemplars", default=_D["gemini_exemplars"])
+    # #274: feeds the key through the confidence sentence, so it mirrors compare.py.
+    ap.add_argument("--gemini-target-noun", default=_D["gemini_target_noun"], metavar="TEXT")
     ap.add_argument("--gemini-thinking-level", default=_D["gemini_thinking_level"],
                     choices=["minimal", "low", "medium", "high"])
     ap.add_argument("--claude-model", default=_D["claude_model"])
