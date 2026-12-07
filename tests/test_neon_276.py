@@ -610,19 +610,17 @@ def test_run_chunk_stops_on_403_and_the_clock(monkeypatch, rec, why):
     assert why in L.run_chunk("L1", "x", ["p"], None, "u", {})
 
 
-def test_launcher_constants_and_defaults_are_the_pre_registered_ones():
+def test_launcher_constants_and_defaults_are_the_pre_registered_ones(monkeypatch):
     """docs/vlm_prompt_276_neon.md, Guards: these values were fixed before the first call."""
-    import re
-    from pathlib import Path
     import run_neon_276 as L
     assert (L.RATE_FULL, L.RATE_MAX, L.SAFETY, L.THROTTLE_FRAC) == (0.10, 0.15, 1.25, 0.02)
     assert (L.SLEEP_S, L.MAX_SLEEPS, L.PRIOR_RATE) == (1200, 2, 0.40)
-    src = Path(L.__file__).read_text(encoding="utf-8")
-    flat = re.sub(r"\s+", " ", src)
-    for opt, when in (("stop-new-after", "03:00"), ("stop-at", "03:30"), ("kill-at", "04:00")):
-        assert ('ap.add_argument("--%s", type=parse_stop_at, default=parse_stop_at('
-                '"2026-12-07T%s:00-08:00"))' % (opt, when)) in flat
-    assert '"--cap-usd", type=float, default=95.0' in src
+    monkeypatch.setattr(L, "chain", lambda args: args)        # parse only, run nothing
+    args = L.main([])
+    assert args.stop_new_after == compare.parse_stop_at("2026-12-07T03:00:00-08:00")
+    assert args.stop_at == compare.parse_stop_at("2026-12-07T03:30:00-08:00")
+    assert args.kill_at == compare.parse_stop_at("2026-12-07T04:00:00-08:00")
+    assert args.cap_usd == 95.0 and args.n1_runs is None
 
 
 def test_n1_alive_reads_an_unknown_answer_as_alive(monkeypatch):
@@ -648,6 +646,9 @@ def test_guards_cost_uses_the_higher_of_the_ledger_and_pilot_rates(tmp_path):
     log.write_text(json.dumps(dict(_row("prompt276-neon", 80.0), panos_called=400)) + "\n",
                    encoding="utf-8")                               # $0.20 an arm-pano
     assert L.guards(_Args(), str(log), 20, {"since": None, "pilot_rate": 0.10}) is None
+    # the ledger's 0.20 is the higher rate: 80 + 10 = 90 > 87 (the pilot's 0.10 gives 85)
+    assert "> cap" in L.guards(_Args(cap_usd=87.0), str(log), 20,
+                               {"since": None, "pilot_rate": 0.10})
     why = L.guards(_Args(), str(log), 20, {"since": None, "pilot_rate": 0.40})   # 80 + 20 > 95
     assert why and "> cap" in why
     empty = tmp_path / "none.jsonl"                                # no rows yet: PRIOR_RATE
@@ -683,3 +684,144 @@ def test_check_byte_compares_both_files_without_the_argon_caches(tmp_path, monke
     monkeypatch.setattr(A, "OUT_MD", str(files["md"]))
     monkeypatch.setattr(A, "build", lambda dirs=(): copy.deepcopy(neon_built))
     assert A.main(["--check"]) == (0 if ok else 1)
+
+
+
+# --- review 2: n1_alive on every platform, the detect-only deadline, launcher gaps -------
+
+def _capture_run(monkeypatch, L, result):
+    seen = []
+
+    def fake(cmd, **kw):
+        seen.append(cmd)
+        if isinstance(result, Exception):
+            raise result
+        return subprocess.CompletedProcess(cmd, result[0], stdout=result[1], stderr="")
+    monkeypatch.setattr(L.subprocess, "run", fake)
+    return seen
+
+
+def test_n1_alive_windows_search_excludes_itself(monkeypatch):
+    import run_neon_276 as L
+    monkeypatch.setattr(L.os, "name", "nt")
+    seen = _capture_run(monkeypatch, L, (0, "0\n"))
+    assert L.n1_alive("tag123") is False
+    ps = seen[0][-1]
+    assert "$_.ProcessId -ne $PID" in ps and "*tag123*" in ps
+    _capture_run(monkeypatch, L, (0, "1\n"))
+    assert L.n1_alive("tag123") is True
+    _capture_run(monkeypatch, L, OSError("no powershell"))
+    assert L.n1_alive("tag123") is True
+
+
+@pytest.mark.parametrize("result,alive", [((0, "4242\n"), True), ((1, ""), False),
+                                          ((2, ""), True), (OSError("no pgrep"), True)])
+def test_n1_alive_posix_reads_an_unknown_answer_as_alive(monkeypatch, result, alive):
+    import run_neon_276 as L
+    monkeypatch.setattr(L.os, "name", "posix")
+    seen = _capture_run(monkeypatch, L, result)
+    assert L.n1_alive("tag123") is alive
+    assert seen[0][:4] == ["pgrep", "-f", "--", "tag123"]
+
+
+def test_stop_at_reached_inside_the_detect_only_loop(tmp_path, monkeypatch, capsys):
+    from rampnet.detection_eval import GroundTruth
+    t0 = datetime(2026, 12, 7, 11, 0, tzinfo=timezone.utc)
+    clock = [0]
+
+    class FakeDT(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return t0 + timedelta(seconds=clock[0])
+    monkeypatch.setattr(compare, "datetime", FakeDT)
+
+    class Ticking(_CountingDetector):
+        def detect(self, sample):
+            clock[0] += 1                                  # each pano takes one second
+            return super().detect(sample)
+
+    records = {p: {"pano": {"panorama_id": p, "width": 8, "height": 4}} for p in "abcd"}
+    gts = {p: GroundTruth(gt_points=[], ignore_points=[], fn_confirmed=True) for p in "ab"}
+    cache = compare.DetectionCache(str(tmp_path / "cache"))
+    # the deadline falls after a, b (scored) and c (detect-only): d must not start
+    det = Ticking()
+    timing = {}
+    compare.score_model(det, records, gts, str(tmp_path), 0.01, "fake", "city", cache,
+                        timing=timing, detect_only=list("cd"),
+                        stop_at=t0 + timedelta(seconds=2.5))
+    assert det.calls == 3 and timing["stopped_at"]
+    # stopped in the scored loop: the detect-only loop starts nothing and says so once
+    clock[0] = 0
+    capsys.readouterr()
+    det2 = Ticking()
+    compare.score_model(det2, records, gts, str(tmp_path), 0.01, "fake", "city2", cache,
+                        timing={}, detect_only=list("cd"), stop_at=t0 + timedelta(seconds=0.5))
+    assert det2.calls == 1
+    assert capsys.readouterr().out.count("reached; no new pano started") == 1
+
+
+def test_run_chunk_stops_when_a_guard_says_so(monkeypatch):
+    import run_neon_276 as L
+    monkeypatch.setattr(L, "guards", lambda *a, **k: "spent $90 + projected $10 > cap $95")
+    monkeypatch.setattr(L, "run_pair", lambda *a: pytest.fail("run_pair after a guard stop"))
+    assert "> cap" in L.run_chunk("L1", "x", ["p"], None, "u", {})
+
+
+def test_run_chunk_retries_missing_panos_and_resets_the_sleep_counter(monkeypatch):
+    import run_neon_276 as L
+    calls = []
+    monkeypatch.setattr(L, "guards", lambda *a, **k: None)
+    monkeypatch.setattr(L, "n1_alive", lambda *a, **k: False)
+    outcomes = [{"zs": _rec(missing_after=2), "r1": _rec()},
+                {"zs": _rec(), "r1": _rec()}]
+    monkeypatch.setattr(L, "run_pair", lambda u, n, ids, args, log, c, att:
+                        calls.append(att) or outcomes[len(calls) - 1])
+    state = {"sleeps": 1}
+    assert L.run_chunk("L1", "x", ["p"], None, "u", state) is None
+    assert calls == [1, 2] and state["sleeps"] == 0
+    monkeypatch.setattr(L, "run_pair", lambda *a: {"zs": _rec(missing_after=1), "r1": _rec()})
+    assert "incomplete after three attempts" in L.run_chunk("L1", "x", ["p"], None, "u", {})
+
+
+def test_guards_sleep_on_a_new_n1_chunk_over_2_percent_and_only_once(tmp_path, monkeypatch):
+    import run_neon_276 as L
+    slept = []
+    monkeypatch.setattr(L.time, "sleep", lambda s: slept.append(s))
+    since = datetime(2026, 12, 7, 5, 0, tzinfo=timezone.utc)
+    n1 = tmp_path / "N1.jsonl"
+    n1.write_text(json.dumps({"start": "2026-12-07T05:10:00+00:00", "calls": 100,
+                              "http_status_counts": {"200": 97, "429": 3}}) + "\n" +
+                  json.dumps({"start": "2026-12-07T04:50:00+00:00", "calls": 100,
+                              "http_status_counts": {"429": 50}}) + "\n", encoding="utf-8")
+    state = {"since": since}
+    args = _Args(n1_runs=str(n1))
+    assert L.guards(args, str(tmp_path / "u.jsonl"), 20, state) is None
+    assert slept == [L.SLEEP_S]
+    assert L.guards(args, str(tmp_path / "u.jsonl"), 20, state) is None
+    assert slept == [L.SLEEP_S]                    # the same N1 chunk does not count twice
+
+
+def test_pilot_stats_count_every_failure(tmp_path, monkeypatch):
+    import run_neon_276 as L
+    monkeypatch.setattr(L, "OUT", tmp_path)
+    _write_raw(L.raw_path("pilot", "zs", "sao_paulo"), [
+        {"pano_id": "p", "pano_ok": True, "finish_reason": "MAX_TOKENS", "text": "[{"}])
+    _write_raw(L.raw_path("pilot", "r1", "sao_paulo"), [
+        {"pano_id": "q", "pano_ok": True, "finish_reason": "STOP", "text": "[]"}])
+    row = dict(_row("prompt276-neon", 1.0), panos_called=4, calls=12)
+    row["run_options"]["labels"]["run"] = "pilot"
+    row["run_options"]["http_status_counts"] = {"200": 10, "429": 2}
+    row["run_options"]["malformed_boxes"] = 3
+    log = tmp_path / "u.jsonl"
+    log.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    s = L.pilot_stats(str(log), ["p", "q"])
+    assert (s["max_tokens"], s["unparsed"], s["http_429"], s["malformed"]) == (1, 1, 2, 3)
+    assert s["failed_panos"] == 2                  # q missing from zs, p from r1
+
+
+def test_guards_stop_at_exactly_the_stop_new_after_time(tmp_path, monkeypatch):
+    import run_neon_276 as L
+    t = datetime(2026, 12, 7, 11, 0, tzinfo=timezone.utc)
+    monkeypatch.setattr(L, "now", lambda: t)
+    assert "stop-new-after" in L.guards(_Args(stop_new_after=t), str(tmp_path / "u.jsonl"), 20,
+                                        {"since": None})

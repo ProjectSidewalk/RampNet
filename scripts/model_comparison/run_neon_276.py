@@ -171,17 +171,29 @@ def n1_throttled(records, since):
 
 def n1_alive(pattern=N1_PATTERN):
     """Is #308's chunk runner (any process whose command line contains ``pattern``) still
-    running on this machine?
+    running on this machine? An unknown answer reads as alive, the conservative choice.
+
+    ``pattern`` must be a trusted literal (the default, or a test's hex tag): it is put
+    unescaped into a PowerShell ``-like`` string and, on POSIX, into a ``pgrep`` regex. Only
+    the search's own helper process is excluded, so a caller whose own command line contains
+    the pattern is counted; the launcher's does not.
 
     FIXED BUG (review 1 of PR 310): until the commit that added this note, the Windows
     branch counted the PowerShell process doing the search, whose own command line contains
     the pattern, so it always returned True. The 2026-12-06 run used that version
     (b439225f), so every chunk ran at 3 views in flight per arm although #308's N1 runner
     stopped at 23:22 PST (docs/vlm_prompt_276_neon.md, Deviations). The search now excludes
-    its own process ($PID); pgrep never matches itself.
+    its own process ($PID); pgrep never matches itself. Since review 2 the POSIX branch also
+    reads a missing or failing pgrep as alive (exit 1 is pgrep's "no match").
     """
     if os.name != "nt":
-        out = subprocess.run(["pgrep", "-f", pattern], capture_output=True, text=True)
+        try:
+            out = subprocess.run(["pgrep", "-f", "--", pattern], capture_output=True,
+                                 text=True, timeout=60)
+        except (OSError, subprocess.TimeoutExpired):
+            return True
+        if out.returncode not in (0, 1):
+            return True
         return bool(out.stdout.strip())
     ps = ("(Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $PID -and "
           "$_.CommandLine -like '*%s*' } | Measure-Object).Count" % pattern)
@@ -190,7 +202,7 @@ def n1_alive(pattern=N1_PATTERN):
                              capture_output=True, text=True, timeout=60)
         return int((out.stdout or "0").strip() or 0) > 0
     except (OSError, ValueError, subprocess.TimeoutExpired):
-        return True        # unknown: assume alive, the conservative choice
+        return True
 
 
 def pilot_decision(s):
