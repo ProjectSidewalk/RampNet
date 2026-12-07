@@ -174,12 +174,14 @@ From a clean clone, with no cloud access:
 
 ```bash
 python scripts/analysis/prompt_opt_276_splits.py --check      # the pano sets
-python scripts/analysis/prompt_276_neon.py --check            # every Neon number
+python scripts/analysis/prompt_276_neon.py --check            # every Neon number, both files
 python scripts/analysis/prompt_276_neon_figures.py            # the figure
 python scripts/analysis/prompt_276_neon.py --spend            # this study's ledger rows
 ```
 
-The Argon rows need #288's local caches:
+Without #288's caches, `--check` takes the committed Argon rows as given and byte-compares
+everything else in `neon_results.json` and `neon_results.md`. Re-scoring the Argon rows needs
+those caches:
 `python scripts/analysis/prompt_276_neon.py --check --argon-cache-dir <.model_cache>
 --argon-cache-dir <.model_cache_argon_rep1> --argon-cache-dir <.model_cache_argon_rep2>`.
 `scripts/check_all.py` runs all three checks (`prompt_276_neon_argon` with

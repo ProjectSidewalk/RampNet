@@ -500,8 +500,9 @@ REGISTRY: list = [
       note="the replicate detections live only in the local replicate caches"),
     E("prompt_276_neon", (AN + "prompt_276_neon.py", "--check"),
       "the #276 Neon re-run (r1 vs zs, laurens_mapillary, three runs, raw output) re-scores "
-      "from the committed Neon caches",
-      pins=("analysis_out/prompt_opt_276/neon_results.json", "benchmark/prompt_opt_276/",
+      "from the committed Neon caches; both result files byte for byte, Argon rows as committed",
+      pins=("analysis_out/prompt_opt_276/neon_results.json",
+            "analysis_out/prompt_opt_276/neon_results.md", "benchmark/prompt_opt_276/",
             "benchmark/laurens_mapillary/records.jsonl", "benchmark/laurens_mapillary/verdicts.json",
             "benchmark/bayonne/records.jsonl", "benchmark/bayonne/verdicts.json")),
     E("prompt_276_neon_argon",

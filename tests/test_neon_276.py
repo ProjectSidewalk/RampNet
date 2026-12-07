@@ -11,6 +11,7 @@ import os
 import subprocess
 import sys
 import types as pytypes
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -651,3 +652,34 @@ def test_guards_cost_uses_the_higher_of_the_ledger_and_pilot_rates(tmp_path):
     assert why and "> cap" in why
     empty = tmp_path / "none.jsonl"                                # no rows yet: PRIOR_RATE
     assert "> cap" in L.guards(_Args(cap_usd=19.0), str(empty), 20, {"since": None})
+
+
+# --- review 2: the scorer's --check, as CI runs it (no Argon caches) --------------------
+
+@pytest.fixture(scope="module")
+def neon_built():
+    import prompt_276_neon as A
+    return A.build()
+
+
+@pytest.mark.parametrize("tamper,ok", [
+    (None, True),
+    (("md", lambda b: b.replace(b"not confirmed", b"confirmed", 1)), False),
+    (("json", lambda b: b.replace(b"\n", b"\r\n")), False),
+    (("json", lambda b: b.rstrip(b"\n")), False),
+    (("md", lambda b: b + b"\n"), False),
+])
+def test_check_byte_compares_both_files_without_the_argon_caches(tmp_path, monkeypatch,
+                                                                 neon_built, tamper, ok):
+    import copy
+    import prompt_276_neon as A
+    files = {"json": tmp_path / "neon_results.json", "md": tmp_path / "neon_results.md"}
+    files["json"].write_bytes(Path(A.OUT_JSON).read_bytes())
+    files["md"].write_bytes(Path(A.OUT_MD).read_bytes())
+    if tamper:
+        which, f = tamper
+        files[which].write_bytes(f(files[which].read_bytes()))
+    monkeypatch.setattr(A, "OUT_JSON", str(files["json"]))
+    monkeypatch.setattr(A, "OUT_MD", str(files["md"]))
+    monkeypatch.setattr(A, "build", lambda dirs=(): copy.deepcopy(neon_built))
+    assert A.main(["--check"]) == (0 if ok else 1)

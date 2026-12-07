@@ -257,26 +257,22 @@ def main(argv=None):
     res = build(args.argon_cache_dir)
     rel = os.path.relpath(OUT_JSON, REPO_ROOT).replace("\\", "/")
     if args.check:
-        if args.argon_cache_dir:
-            # Everything is regenerable: compare both committed files byte for byte.
-            bad = [os.path.relpath(path, REPO_ROOT).replace("\\", "/")
-                   for path, text in ((OUT_JSON, json_text(res)), (OUT_MD, render_md(res)))
-                   if open(path, "rb").read() != text.encode("utf-8")]
-            if bad:
-                print("MISMATCH: %s not byte-identical to the regenerated output"
-                      % ", ".join(bad))
-                return 1
-            print("OK: %s and neon_results.md reproduce byte for byte" % rel)
-            return 0
-        # Without #288's caches the Argon rows (in both files) cannot be rebuilt, so
-        # compare the JSON's other fields by value.
-        with open(OUT_JSON, encoding="utf-8") as f:
-            committed = json.load(f)
-        committed["argon_same_panos"] = None
-        if committed != res:
-            print("MISMATCH: %s does not reproduce from the caches" % rel)
+        argon_note = ""
+        if not args.argon_cache_dir:
+            # Without #288's caches the Argon rows cannot be rebuilt: take the committed
+            # block as given, so everything else in both files is still checked byte for byte.
+            with open(OUT_JSON, encoding="utf-8") as f:
+                res["argon_same_panos"] = json.load(f).get("argon_same_panos")
+            argon_note = " (Argon rows taken as committed)"
+        bad = []
+        for path, text in ((OUT_JSON, json_text(res)), (OUT_MD, render_md(res))):
+            with open(path, "rb") as f:
+                if f.read() != text.encode("utf-8"):
+                    bad.append(os.path.relpath(path, REPO_ROOT).replace("\\", "/"))
+        if bad:
+            print("MISMATCH: %s not byte-identical to the regenerated output" % ", ".join(bad))
             return 1
-        print("OK: %s reproduces from the caches (Argon rows not checked)" % rel)
+        print("OK: %s and neon_results.md reproduce byte for byte%s" % (rel, argon_note))
         return 0
     os.makedirs(H.OUT_DIR, exist_ok=True)
     with open(OUT_JSON, "w", encoding="utf-8", newline="") as f:
