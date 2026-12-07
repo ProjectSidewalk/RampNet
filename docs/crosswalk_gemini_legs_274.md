@@ -229,24 +229,43 @@ record).
 
 ## Replication
 
-From a clean clone, with the Juneau and Bend panos in place (the pano sets pin each file by
-sha256; the sources are the crosswalk working store and the benchmark panos on the Hub):
+From a clean clone. Steps 0 and 2 need only the committed files. Steps 1 and 3 need the
+source panos: the benchmark panos from the Hub and the crosswalk working store, which has
+no public copy (the pano sets pin each file by sha256).
 
 ```bash
 # 0. without the panos: the committed pano sets, records, order and chunks agree
 python scripts/analysis/crosswalk_gemini_pano_set.py --check-committed
-# 1. rebuild the pano sets and check them against the committed files
+# 1. rebuild the pano sets from the sources and check them against the committed files
 python scripts/analysis/crosswalk_gemini_pano_set.py --check \
     --scratch <crosswalk store> --panos-root <dir holding juneau/panos and bend/panos>
 # 2. re-derive the summary and the completeness check from the committed raw output
 python scripts/analysis/crosswalk_gemini_legs_check.py --check
-# 3. re-run a leg (paid; Vertex credentials in .env). The time arguments default to the
-#    2026-12-06 run's, so pass new ones; --reserve-usd 25 is now the default, shown here
-#    because the run passed it explicitly.
-python scripts/model_comparison/run_crosswalk_gemini_legs.py --legs N1 --reserve-usd 25 \
+# 3. resume the unfinished Neon panos (paid; Vertex credentials in .env). First the write
+#    mode of the pano-set script copies the panos into benchmark/crosswalk_*_274/panos/,
+#    which compare.py reads; it also rewrites the committed pano sets, records, order and
+#    chunk lists, byte-identical when the sources are the same (step 1 shows that).
+python scripts/analysis/crosswalk_gemini_pano_set.py \
+    --scratch <crosswalk store> --panos-root <dir holding juneau/panos and bend/panos>
+python scripts/model_comparison/run_crosswalk_gemini_legs.py --legs N1 --cap-usd <above 226.58> \
     --stop-new-after <ISO time with offset> --stop-at <...> --kill-at <...>
 ```
 
-Step 2 needs no cache and no cloud access. Step 3 at temperature 0.0 is not guaranteed to
-return the same boxes (Gemini has answered differently on re-runs before), which is why the
-raw output is the record.
+Step 3 is a **resume, not a re-run**. On a clone of this branch:
+
+- The cost guard reads the committed ledger. Its 57 rows already sum to $201.58, and
+  $201.58 plus the $25 reserve reaches the default $225 `--cap-usd`, so with the defaults
+  the launcher stops before the first chunk. It needs a higher `--cap-usd`.
+- The launcher skips every pano that already has a successful attempt in the committed
+  `raw/` files. So `--legs N1` starts at chunk 13 and fills only N1's last 75 Juneau panos
+  (chunks 13 and 14) and then Bend. `--legs F1,F2` has nothing left to run. `--legs N2` stops at
+  once, because the committed `control.json` caps N2 at 202 panos; to extend N2, raise or
+  remove that cap.
+- It appends to the committed `raw/`, `runs/`, `logs/` and ledger
+  (`analysis_out/usage_log.jsonl`). After that, step 2 reports `summary.json: DIFFERS` until
+  `crosswalk_gemini_legs_check.py` is run without `--check` to regenerate it.
+
+A clean re-run from scratch, to see whether Gemini returns the same boxes, is not possible
+with this launcher. It would need its own output, cache and ledger paths; that is a
+follow-up. Temperature 0.0 is not guaranteed to repeat (Gemini has answered differently on
+re-runs before), which is why the raw output is the record.
