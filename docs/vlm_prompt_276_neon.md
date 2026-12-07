@@ -100,17 +100,35 @@ registration; new Argon, Flash or Qwen calls.
 - Over the three runs Neon cost $0.155 to $0.176 an arm-pano and took 32 to 89 s a pano at
   3 views in flight. Every chunk ran at 3 views in flight per arm; no 429 sleep was triggered,
   and no chunk needed a second attempt.
+- Every arm-pano of all three runs completed; no run was cut by the clock or the cost guard.
+  The logged total ($94.34) is under the $95 guard. Before the last chunk pair the guard
+  projected $88.03 + 2 x 14 x $0.158 x 1.25 = $93.57; the pair cost $6.31, $0.77 more than
+  projected, because r1 spent $0.26 an arm-pano on it.
+
+### Deviations from the pre-registration
+
+Found after the run, in review. None changes the reading.
+
+- **The cost guard projected the chunk's actual size, not 20 panos.** The Guards text above
+  says "2 arms x 20 panos"; the launcher committed at b439225f passes the chunk's own length,
+  which is 14 for the last chunk of each laurens run (94 = 4 x 20 + 14). Replaying
+  `neon_runs/runs.jsonl`, this mattered once: before the last L3 pair, spent $88.0336 at
+  $0.1583 an arm-pano, so the projection was $93.575 with 14 panos (the pair started) and
+  $95.95 with 20 (over $95: the pair would not have started, and L3 would have stopped at 80
+  panos). Earlier 14-pano chunks were well under the cap either way. With L3 cut, the primary
+  would have had runs 1 and 2 only (+0.015 and +0.012, both intervals including 0), still
+  **not confirmed**.
 - **The N1 liveness check was wrong, on the conservative side.** `n1_alive()` searches
   process command lines for `run_crosswalk_gemini_legs.py`, and the PowerShell command doing
   the search contains that string, so it always found itself and reported N1 alive. #308's
-  N1 runner actually stopped at 23:22 PST, on its own cost guard. From then on this study
-  could have run 6 views in flight per arm and ran 3. Concurrency is not in the signature, so
-  the detections are unaffected; only the wall clock was longer. The script is left as it
-  ran; a reuse should exclude the searching process.
-- Every arm-pano of all three runs completed; no run was cut by the clock or the cost guard.
-  The logged total ($94.34) is under the $95 guard. Before the last chunk pair the guard
-  projected $88.03 + 2 x 14 x $0.158 x 1.25 = $93.57; the pair cost $6.31, because r1 spent
-  $0.26 an arm-pano on it.
+  N1 runner stopped at 23:22 PST (its last record in #308's `N1.jsonl`). From then on this
+  study could have run 6 views in flight per arm and ran 3. Concurrency is not in the
+  signature, so the detections are unaffected; only the wall clock was longer. The search now
+  excludes its own process (fixed after the run, with a test); the run used the b439225f
+  version.
+- **The N1 429 rule counted from the launcher's start, not from the end of our pilot.** The
+  only N1 chunk after that start had 1 of 300 calls answered 429, under the 2% trigger, so no
+  sleep would have differed.
 
 ### Primary (pre-registered)
 
@@ -133,7 +151,9 @@ Precision and recall, raw output:
 | 2 | 0.914 | 0.771 | 0.937 | 0.775 |
 | 3 | 0.922 | 0.759 | 0.915 | 0.775 |
 
-Where r1 helps, it is mostly recall (+0.004 to +0.024), as on Argon in #288.
+r1's recall is higher in every run (+0.024, +0.004, +0.016); its precision is mixed (+0.002,
++0.023, -0.007). Run 2's gain is mostly precision (5 fewer false positives); runs 1 and 3 gain
+on recall.
 
 ### Neon against Argon on the same panos (descriptive)
 
@@ -186,3 +206,7 @@ its own `neon_runs/` copy) to start over.
 | Detections | `benchmark/prompt_opt_276/neon_runs/cache/<run>/` |
 | Every call's answer text, finish reason and tokens | `benchmark/prompt_opt_276/neon_runs/raw/<run>/<arm>/<split>.jsonl` |
 | Pano sets and chunk order | `benchmark/prompt_opt_276/neon_sets.json`, `neon_runs/chunks/` |
+
+The committed records are kept exactly as the run wrote them. The ledger rows' `raw_out` and
+the logs carry absolute paths from the machine that ran them, and the logs mix that
+console's code page with UTF-8; neither is read by any check.
