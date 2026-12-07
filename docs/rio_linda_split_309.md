@@ -1,11 +1,11 @@
 # Rio Linda (#309): a new rig, and rolled curbs
 
-**Status (2026-12-07): reviewed, not registered.** `benchmark/rio_linda/` holds 125 panoramas,
+**Status (2026-12-07): reviewed, rolled-curb ruling applied (§6), not registered.** `benchmark/rio_linda/` holds 125 panoramas,
 their detections and Jon's `verdicts.json` (single rater). The review found a class the rubric
 didn't cover, **rolled curbs**. Jon ruled after the review that they are **not curb ramps**
-(`benchmark/RUBRICS.md` §1, Class rulings). The verdicts predate the ruling, so they have to be
-brought into line with it (§6) before the split is scored for the board or registered in
-`BENCHMARK_SPLITS`. The bundle is in PR [#309](https://github.com/ProjectSidewalk/RampNet/pull/309).
+(`benchmark/RUBRICS.md` §1, Class rulings). The ruling was applied to the verdicts from Jon's own
+per-pano reasons (§6): unbiased precision is **0.739** and recall **0.667**. The split is not yet
+registered in `BENCHMARK_SPLITS`. The bundle is in PR [#309](https://github.com/ProjectSidewalk/RampNet/pull/309).
 The labeler run is in [sidewalk-auto-labeler PR 204](https://github.com/ProjectSidewalk/sidewalk-auto-labeler/pull/204).
 
 ## 1. What the split is for
@@ -121,28 +121,45 @@ tactile mat. The ruling keeps these as curb ramps because of the lowered section
 surface treatment. (That the section was lowered is Jon's
 read of the imagery, 2026-12-07.)
 
-## 6. The ruling's effect, and what's left to do
+## 6. The ruling applied (2026-12-07)
 
-Provisional unbiased precision, recall unchanged at 0.667:
+Jon then added a per-pano reason for every unsure point (verdicts revision 2, commit
+`0dae05e2`). That revision also set one top-stratum unsure detection to false (a concrete
+patch around a light post), and added two unsure missed marks. With those reasons, the ruling
+was applied **without re-rating**. Claude, at Jon's direction, set to false the **20 unsure
+detections on the 17 panos whose notes give a rolled or sloped curb as the reason**. They are
+listed in `verdicts.json` `review_notes`. Where Jon's notes and Claude's crop reads
+(`rolled_curb_causes.json`) differed, the notes decided.
 
-| unsure detections counted as | precision | 95% CI |
+`python scripts/score_validation.py benchmark/rio_linda`:
+
+| subset | precision (95% CI) | recall (95% CI) |
 |---|---|---|
-| abstaining (the review as made) | 0.863 | 0.783–0.916 |
-| **the 16 rolled-curb ones false, the other 5 abstaining** | **0.746** | 0.660–0.816 |
-| all 21 false | 0.715 | 0.630–0.788 |
+| **unbiased (120 panos)** | **0.739** (0.654–0.810) | **0.667** (0.583–0.741) |
+| all 125 | 0.757 (0.681–0.820) | 0.677 (0.601–0.744) |
 
-These use Claude's cause reads. To make the split official:
+Reviewer-rated confidence: **medium**, because this was Jon's first time judging rolled curbs.
+Four detections still abstain:
 
-1. **Jon re-rates the 25 unsure detections** under the ruling: rolled curb → false, everything
-   else as he judges. `rolled_curb_causes.json` lists them with Claude's read.
-2. **Jon removes the missed marks on rolled corners** (15 by Claude's read). They aren't missed
-   ramps under the ruling. Then he rechecks the 37 "too far" marks.
-3. **Jon writes the `review_notes` block** (confidence, caveats), which the scorer prints above
-   the numbers.
-4. Score, then decide registration. Expect lower precision than other US cities for a reason the
-   model can't see from one view: a rolled corner and a ramp look alike from the street.
+- **1328536452364197**: a rolled curb too far away to tell whether the section was lowered;
+  Jon kept it unsure.
+- **1444864300380976**: the sidewalk dips on both sides of a driveway to meet it. FHWA calls
+  this a *parallel ramped driveway crossing* (§5.5, Fig. 5-8: "very similar to a parallel curb
+  ramp"). Whether a detection on one counts as a curb ramp is **not yet ruled**.
+- 1274902528031265 (too far, bad angle) and 1499128751614442 (a concrete patch around a light
+  post).
+
+Unsure missed marks on rolled corners were left in place: they abstain either way, and the
+rolled corners were only partly marked.
+
+**What's open.**
+
+1. Registration in `BENCHMARK_SPLITS` is Jon's call. Rio Linda will read lower than other US
+   cities for a reason one view doesn't fix: a rolled corner and a ramp look alike from the
+   street.
+2. A ruling on parallel ramped driveway crossings.
 
 **Downstream.** In Rio Linda, a RampNet CurbRamp label on a rolled corner is a false label,
-and the crowd would label that corner NoCurbRamp. Submission to `rio-linda-ca` is on hold until
-the re-rate gives a precision to decide on. The training implication (rolled curbs as hard
-negatives) is open.
+and the crowd would label that corner NoCurbRamp. Submission to `rio-linda-ca` is on hold, now
+with a precision of 0.739 at 0.55 to decide on. Whether rolled curbs become hard negatives in
+training is open.
