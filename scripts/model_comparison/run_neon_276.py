@@ -169,13 +169,22 @@ def n1_throttled(records, since):
     return bool(n1_offenders(records, since))
 
 
-def n1_alive():
-    """Is #308's chunk runner still running on this machine?"""
+def n1_alive(pattern=N1_PATTERN):
+    """Is #308's chunk runner (any process whose command line contains ``pattern``) still
+    running on this machine?
+
+    FIXED BUG (review 1 of PR 310): until the commit that added this note, the Windows
+    branch counted the PowerShell process doing the search, whose own command line contains
+    the pattern, so it always returned True. The 2026-12-06 run used that version
+    (b439225f), so every chunk ran at 3 views in flight per arm although #308's N1 runner
+    stopped at 23:22 PST (docs/vlm_prompt_276_neon.md, Deviations). The search now excludes
+    its own process ($PID); pgrep never matches itself.
+    """
     if os.name != "nt":
-        out = subprocess.run(["pgrep", "-f", N1_PATTERN], capture_output=True, text=True)
+        out = subprocess.run(["pgrep", "-f", pattern], capture_output=True, text=True)
         return bool(out.stdout.strip())
-    ps = ("(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*%s*' } | "
-          "Measure-Object).Count" % N1_PATTERN)
+    ps = ("(Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $PID -and "
+          "$_.CommandLine -like '*%s*' } | Measure-Object).Count" % pattern)
     try:
         out = subprocess.run(["powershell", "-NoProfile", "-Command", ps],
                              capture_output=True, text=True, timeout=60)

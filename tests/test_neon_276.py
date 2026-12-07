@@ -241,3 +241,335 @@ def test_a_split_is_complete_only_when_both_arms_cover_it():
     assert A.complete({"zs": {"a", "b", "c"}, "r1": {"a", "b", "c"}}, pids)
     assert not A.complete({"zs": {"a", "b", "c"}, "r1": {"a", "b"}}, pids)
     assert A.paired({"zs": {"a", "b", "c"}, "r1": {"a", "c"}}, pids) == ["a", "c"]
+
+
+# --- review 1 of PR 310: the rest of #308's knob tests, so main is covered in either ----
+# --- merge order (adapted from tests/test_crosswalk_gemini_legs_274.py at 89197189) ------
+
+import threading  # noqa: E402
+
+from detectors import PanoSample  # noqa: E402
+
+NOUN = "marked crosswalk"
+
+
+def test_target_noun_without_confidence_is_refused():
+    with pytest.raises(ValueError):
+        GeminiDetector(model_id="gemini-4-neon", target_noun=NOUN)
+
+
+def test_argon_and_neon_price_rows_are_the_copied_ones():
+    from pricing import PRICING
+    assert (PRICING["gemini-4-neon"]["input_per_m"], PRICING["gemini-4-neon"]["output_per_m"]) == (3.0, 15.0)
+    assert (PRICING["gemini-4-argon"]["input_per_m"], PRICING["gemini-4-argon"]["output_per_m"]) == (4.0, 20.0)
+
+
+class _FR:
+    name = "STOP"
+
+
+class _Usage:
+    prompt_token_count = 1300
+    candidates_token_count = 20
+    thoughts_token_count = 100
+    total_token_count = 1420
+
+
+class _FlakyModels:
+    """One scored box per call, except that the FIRST call for the yaw-120 view raises."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.failed_once = False
+        self.configs = []
+
+    def generate_content(self, model, contents, config):
+        image = contents[0]
+        with self.lock:
+            self.configs.append(config)
+            fail = image.info.get("yaw") == 120 and not self.failed_once
+            if fail:
+                self.failed_once = True
+        if fail:
+            raise RuntimeError("429 RESOURCE_EXHAUSTED (fake)")
+        cand = type("C", (), {"finish_reason": _FR()})()
+        return type("R", (), {
+            "candidates": [cand], "parsed": None, "usage_metadata": _Usage(),
+            "model_version": "gemini-4-neon-001",
+            "text": '[{"box_2d": [400, 200, 600, 400], "label": "curb ramp", "score": 80}]'})()
+
+
+def _tagged_views(monkeypatch):
+    import equirect_tiling
+    real = equirect_tiling.equirect_to_perspective
+
+    def tagged(pano, view):
+        im = real(pano, view)
+        im.info["yaw"] = int(round(view.yaw_deg))
+        return im
+    monkeypatch.setattr(equirect_tiling, "equirect_to_perspective", tagged)
+
+
+def _pano(tmp_path, name="p1"):
+    from PIL import Image
+    path = tmp_path / f"{name}.jpg"
+    Image.new("RGB", (256, 128), (90, 90, 90)).save(path)
+    return PanoSample(name, str(path), 256, 128, {})
+
+
+def _raw_det(tmp_path, models):
+    det = GeminiDetector(model_id="gemini-4-neon", confidence=True, prompt_body=R1,
+                         target_noun=NOUN, concurrency=6,
+                         raw_out=str(tmp_path / "raw" / "leg" / "city.jsonl"),
+                         labels={"experiment": "prompt276-neon", "arm": "r1"})
+    det._client = type("Client", (), {"models": models})()
+    return det
+
+
+def test_raw_out_marks_the_failed_attempt_and_appends_the_retry(tmp_path, monkeypatch):
+    pytest.importorskip("google.genai")
+    _tagged_views(monkeypatch)
+    models = _FlakyModels()
+    det = _raw_det(tmp_path, models)
+    sample = _pano(tmp_path)
+    with pytest.raises(RuntimeError):
+        det.detect(sample)
+    assert det.detect(sample)
+    lines = [json.loads(l) for l in (tmp_path / "raw" / "leg" / "city.jsonl").read_bytes()
+             .decode("utf-8").split("\n") if l]
+    attempts = {}
+    for l in lines:
+        attempts.setdefault(l["attempt_id"], []).append(l)
+    assert len(attempts) == 2                      # appended, and a new id per attempt
+    first, second = [attempts[a] for a in dict.fromkeys(l["attempt_id"] for l in lines)]
+    assert len(first) == 6 and all(l["pano_ok"] is False for l in first)
+    failed = [l for l in first if l["error"]]
+    assert len(failed) == 1 and failed[0]["view_index"] == 2
+    assert len(second) == 6 and all(l["pano_ok"] is True for l in second)
+    assert second[0]["finish_reason"] == "STOP" and second[0]["thoughts_tokens"] == 100
+    # the request labels reach every call
+    assert all(c.labels == {"experiment": "prompt276-neon", "arm": "r1"} for c in models.configs)
+
+
+def test_raw_out_is_lf_on_every_platform(tmp_path, monkeypatch):
+    pytest.importorskip("google.genai")
+    _tagged_views(monkeypatch)
+    models = _FlakyModels()
+    models.failed_once = True
+    _raw_det(tmp_path, models).detect(_pano(tmp_path))
+    data = (tmp_path / "raw" / "leg" / "city.jsonl").read_bytes()
+    assert b"\r\n" not in data and data.endswith(b"\n")
+
+
+class _CountingDetector:
+    name = "gemini"
+    model_id = "fake"
+
+    def __init__(self):
+        self.calls = 0
+        self.usage = {"calls": 0, "input_tokens": 0, "output_tokens": 0}
+
+    def signature(self):
+        return {"fake": 1}
+
+    def prepare(self):
+        pass
+
+    def detect(self, sample):
+        self.calls += 1
+        self.usage["calls"] += 1
+        return [(0.5, 0.5, 0.9)]
+
+
+def test_stop_at_starts_no_new_pano_in_either_loop_and_the_row_records_it(tmp_path):
+    from rampnet.detection_eval import GroundTruth
+    records = {p: {"pano": {"panorama_id": p, "width": 8, "height": 4}} for p in "abcd"}
+    # a, b are scored panos; c, d detect-only: --stop-at must hold in both loops
+    gts = {p: GroundTruth(gt_points=[], ignore_points=[], fn_confirmed=True) for p in "ab"}
+    cache = compare.DetectionCache(str(tmp_path / "cache"))
+    det = _CountingDetector()
+    timing = {}
+    past = datetime.now(timezone.utc) - timedelta(seconds=1)
+    run = compare.score_model(det, records, gts, str(tmp_path), 0.01, "fake", "city", cache,
+                              timing=timing, detect_only=list("cd"), stop_at=past)
+    assert det.calls == 0 and timing["stopped_at"]
+    compare.report_usage(det, "fake", "city", len(run.scored), str(tmp_path / "u.jsonl"),
+                         timing={**timing, "panos_called": 1})
+    row = json.loads((tmp_path / "u.jsonl").read_text().splitlines()[-1])
+    assert row["stopped_at"] == timing["stopped_at"]
+    det2 = _CountingDetector()
+    compare.score_model(det2, records, gts, str(tmp_path), 0.01, "fake", "city2", cache,
+                        timing={}, detect_only=list("cd"),
+                        stop_at=datetime.now(timezone.utc) + timedelta(hours=1))
+    assert det2.calls == len(gts) + 2
+
+
+def test_exit_status_tells_a_deadline_from_an_outage():
+    assert compare.exit_status([]) == 0
+    assert compare.exit_status([("g", "stopped at --stop-at (t)")]) == compare.EXIT_STOPPED == 4
+    assert compare.exit_status([("g", "stopped at --stop-at (t)"),
+                                ("h", "10 consecutive failures")]) == compare.EXIT_INCOMPLETE == 3
+
+
+# --- review 1: the interval and floor clauses of the reading ---------------------------
+
+def test_a_gain_above_the_floor_with_an_interval_across_zero_is_not_confirmed():
+    import prompt_276_neon as A
+    runs = _runs((0.06, (0.03, 0.09)), (0.05, (-0.01, 0.11)))
+    assert A.read_runs(runs, floor=0.02) == "not confirmed"
+    harm = _runs((-0.06, (-0.09, -0.03)), (-0.05, (-0.11, 0.01)))
+    assert A.read_runs(harm, floor=0.02) == "not confirmed"
+
+
+def test_every_run_must_agree_in_sign():
+    import prompt_276_neon as A
+    assert A.read_runs(_runs((0.06, (0.03, 0.09)), (-0.05, (-0.08, -0.02))), floor=0.0) == \
+        "not confirmed"
+
+
+def test_the_smallest_difference_must_exceed_the_floor_strictly():
+    import prompt_276_neon as A
+    gain = _runs((0.06, (0.03, 0.09)), (0.05, (0.02, 0.08)))
+    assert A.read_runs(gain, floor=0.05) == "not confirmed"
+    loss = _runs((-0.06, (-0.09, -0.03)), (-0.05, (-0.08, -0.02)))
+    assert A.read_runs(loss, floor=0.05) == "not confirmed"
+    assert A.read_runs(loss, floor=0.049) == "r1 hurts Neon"
+
+
+# --- review 1: launcher control flow ----------------------------------------------------
+
+def test_n1_alive_does_not_find_itself_and_finds_a_real_process():
+    import uuid
+    import run_neon_276 as L
+    tag = "neon276probe" + uuid.uuid4().hex[:10]
+    assert L.n1_alive(tag) is False
+    p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", tag])
+    try:
+        assert L.n1_alive(tag) is True
+    finally:
+        p.kill()
+        p.wait()
+
+
+def test_pilot_gate_boundaries_and_malformed_boxes():
+    import run_neon_276 as L
+    ok = {"calls": 120, "max_tokens": 0, "http_429": 0, "malformed": 0, "unparsed": 0,
+          "failed_panos": 0, "forbidden": False}
+    assert L.pilot_decision(dict(ok, rate=0.10))[0] == "full"
+    assert L.pilot_decision(dict(ok, rate=0.15))[0] == "laurens"
+    assert L.pilot_decision(dict(ok, rate=0.05, malformed=1))[0] == "stop"
+    assert L.pilot_decision(dict(ok, rate=None))[0] == "stop"
+
+
+def test_cost_guard_allows_exactly_the_cap_and_rate_is_per_pano(tmp_path):
+    import run_neon_276 as L
+    assert L.cost_guard(spent=85.0, n_panos=20, rate=0.20, cap=95.0) is None    # 85 + 10 == 95
+    log = tmp_path / "u.jsonl"
+    rows = [dict(_row("prompt276-neon", 2.0), panos_called=10),
+            dict(_row("prompt276-neon", 4.0), panos_called=30)]
+    log.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    assert L.measured_rate(str(log)) == pytest.approx(0.15)
+
+
+def test_compare_args_pin_the_retry_budget_labels_and_per_arm_raw_out(tmp_path):
+    import run_neon_276 as L
+    stop = compare.parse_stop_at("2026-12-07T03:30:00-08:00")
+    cmds = {a: L.compare_args(a, "laurens_mapillary", "2", tmp_path / "c.txt", 6, stop,
+                              "u.jsonl", str(tmp_path)) for a in L.ARMS}
+    for arm, cmd in cmds.items():
+        assert cmd[cmd.index("--gemini-retry-attempts") + 1] == "10"
+        assert cmd[cmd.index("--gemini-retry-max-delay") + 1] == "120"
+        assert cmd[cmd.index("--gemini-labels") + 1] == f"experiment=prompt276-neon,arm={arm},run=2"
+    raws = {cmd[cmd.index("--gemini-raw-out") + 1] for cmd in cmds.values()}
+    assert len(raws) == 2
+
+
+def _write_raw(path, lines):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(l) + "\n" for l in lines), encoding="utf-8")
+
+
+def test_done_panos_and_raw_stats_read_the_raw_output(tmp_path, monkeypatch):
+    import run_neon_276 as L
+    monkeypatch.setattr(L, "OUT", tmp_path)
+    _write_raw(L.raw_path("1", "zs", "s"), [
+        {"pano_id": "a", "pano_ok": True, "finish_reason": "STOP", "text": "[]"},
+        {"pano_id": "b", "pano_ok": False, "finish_reason": "MAX_TOKENS", "text": "[{\"box"},
+        {"pano_id": "c", "pano_ok": True, "finish_reason": "MAX_TOKENS", "text": ""}])
+    assert L.done_panos("1", "zs", "s") == {"a", "c"}
+    assert L.raw_stats("1", "zs", "s", {"a", "b", "c"}) == (2, 1)
+    assert L.raw_stats("1", "zs", "s", {"a"}) == (0, 0)
+
+
+def test_pilot_stats_read_only_the_pilot_rows(tmp_path, monkeypatch):
+    import run_neon_276 as L
+    monkeypatch.setattr(L, "OUT", tmp_path)
+    for arm in L.ARMS:
+        _write_raw(L.raw_path("pilot", arm, "sao_paulo"),
+                   [{"pano_id": "p", "pano_ok": True, "finish_reason": "STOP", "text": "[]"}])
+    log = tmp_path / "u.jsonl"
+    rows = [dict(_row("prompt276-neon", 1.0), panos_called=10, calls=60),
+            dict(_row("prompt276-neon", 50.0), panos_called=10, calls=60)]
+    rows[0]["run_options"]["labels"]["run"] = "pilot"
+    rows[1]["run_options"]["labels"]["run"] = "1"
+    log.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    s = L.pilot_stats(str(log), ["p"])
+    assert s["calls"] == 60 and s["rate"] == pytest.approx(0.1) and s["failed_panos"] == 0
+
+
+class _Args:
+    def __init__(self, **kw):
+        self.stop_new_after = datetime.now(timezone.utc) + timedelta(hours=1)
+        self.cap_usd = 95.0
+        self.n1_runs = None
+        self.__dict__.update(kw)
+
+
+def test_guards_stop_on_the_clock(tmp_path):
+    import run_neon_276 as L
+    args = _Args(stop_new_after=datetime.now(timezone.utc) - timedelta(seconds=1))
+    assert "stop-new-after" in L.guards(args, str(tmp_path / "u.jsonl"), 20, {"since": None})
+
+
+def test_guards_sleep_on_429s_and_stop_on_the_third_trigger(tmp_path, monkeypatch):
+    import run_neon_276 as L
+    slept = []
+    monkeypatch.setattr(L.time, "sleep", lambda s: slept.append(s))
+    hot = {"zs": {"http_status_counts": {"200": 100, "429": 3}, "calls": 100}}
+    state = {"since": None, "last": dict(hot)}
+    assert L.guards(_Args(), str(tmp_path / "u.jsonl"), 20, state) is None
+    assert slept == [L.SLEEP_S] and state["sleeps"] == 1
+    state["last"] = dict(hot)
+    assert L.guards(_Args(), str(tmp_path / "u.jsonl"), 20, state) is None
+    state["last"] = dict(hot)
+    assert "two 20-minute sleeps" in L.guards(_Args(), str(tmp_path / "u.jsonl"), 20, state)
+    assert len(slept) == 2
+
+
+def _rec(**kw):
+    r = {"forbidden": False, "exit": 0, "missing_after": 0,
+         "http_status_counts": {"200": 1}, "calls": 1}
+    r.update(kw)
+    return r
+
+
+@pytest.mark.parametrize("alive,conc", [(True, 3), (False, 6)])
+def test_run_chunk_concurrency_follows_n1(monkeypatch, alive, conc):
+    import run_neon_276 as L
+    seen = []
+    monkeypatch.setattr(L, "guards", lambda *a, **k: None)
+    monkeypatch.setattr(L, "n1_alive", lambda *a, **k: alive)
+    monkeypatch.setattr(L, "run_pair", lambda u, n, ids, args, log, c, att:
+                        seen.append(c) or {a: _rec() for a in L.ARMS})
+    assert L.run_chunk("L1", "x", ["p"], None, "u", {}) is None
+    assert seen == [conc]
+
+
+@pytest.mark.parametrize("rec,why", [(dict(forbidden=True), "403"), (dict(exit=4), "clock"),
+                                     (dict(exit=124), "clock")])
+def test_run_chunk_stops_on_403_and_the_clock(monkeypatch, rec, why):
+    import run_neon_276 as L
+    monkeypatch.setattr(L, "guards", lambda *a, **k: None)
+    monkeypatch.setattr(L, "n1_alive", lambda *a, **k: False)
+    monkeypatch.setattr(L, "run_pair", lambda *a: {"zs": _rec(**rec), "r1": _rec()})
+    assert why in L.run_chunk("L1", "x", ["p"], None, "u", {})
