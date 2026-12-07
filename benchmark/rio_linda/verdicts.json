@@ -2,7 +2,7 @@
   "run_key": "rio_linda",
   "run_name": "rio_linda",
   "source": "benchmark\\rio_linda\\records.jsonl",
-  "exported_at": "2026-12-07T13:56:03.796Z",
+  "exported_at": "2026-12-07T14:53:17.244Z",
   "panos": {
     "1430381022162389": {
       "group": "random",
@@ -29,7 +29,8 @@
           "y": 0.525999783284961
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "Unsure is too far in distance"
     },
     "1336013095213097": {
       "group": "random",
@@ -102,7 +103,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "This unsure is because the sidewalk just continues onto the street (since it's roughly level here)"
     },
     "1190951312802166": {
       "group": "random",
@@ -163,7 +165,8 @@
         "unsure"
       ],
       "missed": [],
-      "no_missed": true
+      "no_missed": true,
+      "note": "This appears to be a new section of concrete put in around the light post"
     },
     "1805367646846094": {
       "group": "random",
@@ -186,7 +189,8 @@
           "y": 0.5865728537094329
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "The unsures are too far from the camera to be certain"
     },
     "2505856619890932": {
       "group": "random",
@@ -227,7 +231,8 @@
           "y": 0.5206300353912289
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "This unsure is due to water or something else on the sidewalk that makes it hard to see. It's also far away"
     },
     "1564215844816362": {
       "group": "random",
@@ -241,7 +246,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "Rolled curbs here"
     },
     "776511805499005": {
       "group": "random",
@@ -271,7 +277,7 @@
       ],
       "missed": [],
       "no_missed": true,
-      "note": "They have sloepd curbs here as they normal curb but doesn't really qualify as a curb ramp imo"
+      "note": "They have sloped/rolled curbs here as they normal curb but doesn't really qualify as a curb ramp imo"
     },
     "1275255767859418": {
       "group": "empty",
@@ -296,9 +302,20 @@
           "x": 0.46039730969798703,
           "y": 0.5138133948996392,
           "unsure": true
+        },
+        {
+          "x": 0.4229062195048662,
+          "y": 0.530063238144781,
+          "unsure": true
+        },
+        {
+          "x": 0.5378681577492338,
+          "y": 0.5121067406429843,
+          "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "You just really can't see this intersection well. It's too far in the distance"
     },
     "1950655058866985": {
       "group": "empty",
@@ -365,7 +382,7 @@
       ],
       "missed": [],
       "no_missed": true,
-      "note": "They have these slanted curbs again here"
+      "note": "They have these slanted/rolled curbs again here"
     },
     "931994049287724": {
       "group": "random",
@@ -413,7 +430,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "The unsures are too far from the camera to be certain"
     },
     "2728148447565861": {
       "group": "random",
@@ -429,7 +447,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "The unsure is too far from the camera to be certain"
     },
     "1444864300380976": {
       "group": "random",
@@ -444,7 +463,7 @@
         }
       ],
       "no_missed": false,
-      "note": "Should we call these sloped slabs down to the driveway curb ramps?"
+      "note": "Should we call these sloped slabs down to the driveway curb ramps? Relates to Figure 5-2 and Figure 5-3 here: https://www.fhwa.dot.gov/environment/bicycle_pedestrian/publications/sidewalk2/sidewalks205.cfm"
     },
     "1581798789736720": {
       "group": "random",
@@ -490,7 +509,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "Unsure is too far from camera to be certain"
     },
     "2437175733372908": {
       "group": "random",
@@ -514,7 +534,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "All unsures are due to rolled curb ramp and too far from camera to be certain (and see if they slope further down with groove marks)"
     },
     "1170211938330787": {
       "group": "random",
@@ -528,7 +549,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "Unsure is too far from camera"
     },
     "1239894970899543": {
       "group": "random",
@@ -608,7 +630,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "Bad angles and too far to tell"
     },
     "1408697707119700": {
       "group": "top",
@@ -641,7 +664,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "Unsure is too far from camera to tell"
     },
     "1077629677880367": {
       "group": "top",
@@ -679,7 +703,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "Rolled curbs here plus some water/debris make this hard to tell"
     },
     "943420801533835": {
       "group": "empty",
@@ -708,7 +733,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "Rolled curbs here"
     },
     "885216811089050": {
       "group": "random",
@@ -749,7 +775,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "Unsure is too far in distance to tell"
     },
     "932094389159976": {
       "group": "random",
@@ -921,7 +948,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "Unsures are too far in distance"
     },
     "892699663123706": {
       "group": "random",
@@ -995,7 +1023,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "Rolled curbs and too far to tell if they slope down with grooves"
     },
     "1962201938024255": {
       "group": "random",
@@ -1015,7 +1044,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "Unsures are too far in distance"
     },
     "779661511817779": {
       "group": "random",
@@ -1039,7 +1069,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "Unsures are too far in distance"
     },
     "1670916487228193": {
       "group": "random",
@@ -1058,7 +1089,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "Rolled curbs neighborhood and unsures are too far in distance to tell"
     },
     "893156676944884": {
       "group": "random",
@@ -1162,7 +1194,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "Unsures are too far in the distance to tell"
     },
     "884262907912999": {
       "group": "random",
@@ -1199,7 +1232,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "Unsure is too far in distance to tell for sure"
     },
     "1402525731553956": {
       "group": "top",
@@ -1302,7 +1336,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "Unsures are too far in distance"
     },
     "863649376671754": {
       "group": "random",
@@ -1346,7 +1381,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "Could be just a rolled curb"
     },
     "3144511375731847": {
       "group": "random",
@@ -1361,7 +1397,7 @@
       "group": "top",
       "dets": [
         true,
-        "unsure",
+        false,
         true,
         true
       ],
@@ -1371,7 +1407,8 @@
           "y": 0.5389292582474607
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "The false positive is one of those new concrete patches where they put in a light, I think"
     },
     "713296165070757": {
       "group": "random",
@@ -1436,7 +1473,8 @@
           "y": 0.527756825430904
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "Unsure is too far in distance"
     },
     "1213667447386363": {
       "group": "random",
@@ -1466,7 +1504,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "Unsure is too far in distance"
     },
     "1633357684824987": {
       "group": "random",
@@ -1552,7 +1591,8 @@
           "unsure": true
         }
       ],
-      "no_missed": false
+      "no_missed": false,
+      "note": "Unsure is too far in distance"
     },
     "1609193943733487": {
       "group": "random",
@@ -1589,7 +1629,8 @@
         "unsure"
       ],
       "missed": [],
-      "no_missed": true
+      "no_missed": true,
+      "note": "Rolled curb + too far in distance"
     },
     "866559096357473": {
       "group": "empty",
