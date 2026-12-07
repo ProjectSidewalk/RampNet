@@ -573,3 +573,35 @@ def test_run_chunk_stops_on_403_and_the_clock(monkeypatch, rec, why):
     monkeypatch.setattr(L, "n1_alive", lambda *a, **k: False)
     monkeypatch.setattr(L, "run_pair", lambda *a: {"zs": _rec(**rec), "r1": _rec()})
     assert why in L.run_chunk("L1", "x", ["p"], None, "u", {})
+
+
+def test_launcher_constants_and_defaults_are_the_pre_registered_ones():
+    """docs/vlm_prompt_276_neon.md, Guards: these values were fixed before the first call."""
+    import re
+    from pathlib import Path
+    import run_neon_276 as L
+    assert (L.RATE_FULL, L.RATE_MAX, L.SAFETY, L.THROTTLE_FRAC) == (0.10, 0.15, 1.25, 0.02)
+    assert (L.SLEEP_S, L.MAX_SLEEPS, L.PRIOR_RATE) == (1200, 2, 0.40)
+    src = Path(L.__file__).read_text(encoding="utf-8")
+    flat = re.sub(r"\s+", " ", src)
+    for opt, when in (("stop-new-after", "03:00"), ("stop-at", "03:30"), ("kill-at", "04:00")):
+        assert ('ap.add_argument("--%s", type=parse_stop_at, default=parse_stop_at('
+                '"2026-12-07T%s:00-08:00"))' % (opt, when)) in flat
+    assert '"--cap-usd", type=float, default=95.0' in src
+
+
+def test_n1_alive_reads_an_unknown_answer_as_alive(monkeypatch):
+    import run_neon_276 as L
+    if os.name != "nt":
+        pytest.skip("the conservative fallback is on the Windows branch, where the run happened")
+
+    def boom(*a, **k):
+        raise OSError("no shell")
+    monkeypatch.setattr(L.subprocess, "run", boom)
+    assert L.n1_alive("anything") is True
+
+
+def test_frac_429_is_over_all_calls():
+    import run_neon_276 as L
+    assert L.frac_429({"200": 97, "429": 3}, 100) == pytest.approx(0.03)
+    assert L.frac_429({}, 0) == 0.0
