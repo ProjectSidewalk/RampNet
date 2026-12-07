@@ -142,6 +142,7 @@ class _FlakyModels:
         image = contents[0]
         with self.lock:
             self.calls += 1
+            self.labels = getattr(config, "labels", None)
             fail = image.info.get("yaw") == 120 and not self.failed_once
             if fail:
                 self.failed_once = True
@@ -176,7 +177,8 @@ def _pano(tmp_path, name="p1"):
 def _raw_det(tmp_path, models):
     det = GeminiDetector(model_id="gemini-4-neon", confidence=True, prompt_body="crosswalk-v1",
                          target_noun=NOUN, concurrency=6,
-                         raw_out=str(tmp_path / "raw" / "leg" / "city.jsonl"))
+                         raw_out=str(tmp_path / "raw" / "leg" / "city.jsonl"),
+                         labels={"experiment": "xwalk-274", "leg": "N1"})
     det._client = type("Client", (), {"models": models})()
     return det
 
@@ -220,6 +222,8 @@ def test_raw_out_is_lf_on_every_platform(tmp_path, monkeypatch, genai_sdk):
     det.detect(_pano(tmp_path))
     data = (tmp_path / "raw" / "leg" / "city.jsonl").read_bytes()
     assert b"\r\n" not in data and data.endswith(b"\n")
+    # the Vertex billing labels go on every request's config
+    assert models.labels == {"experiment": "xwalk-274", "leg": "N1"}
 
 
 def test_raw_out_and_retry_knobs_stay_out_of_the_signature(tmp_path):
@@ -393,6 +397,8 @@ def test_completeness_needs_six_views_from_one_successful_attempt():
     # a failed attempt alone is not "done", and a pano never completed is a problem
     done, problems = C.completeness(failed)
     assert done == set() and problems == ["a: attempted 1x, never completed"]
+    again = [_line("a", "a9", v, False) for v in range(6)]
+    assert C.completeness(failed + again)[1] == ["a: attempted 2x, never completed"]
     # an error line inside a successful attempt, and mixed pano_ok flags, are problems
     errored = [_line("c", "c1", v, True, "boom" if v == 3 else None) for v in range(6)]
     assert any("errors 1" in p for p in C.completeness(errored)[1])
@@ -462,6 +468,9 @@ def _copy_committed(tmp_path):
         d.mkdir(parents=True)
         for name in ("pano_set.json", "records.jsonl"):
             shutil.copy(os.path.join(REPO_ROOT, "benchmark", b, name), d / name)
+    (tmp_path / "benchmark" / "juneau").mkdir()
+    shutil.copy(os.path.join(REPO_ROOT, "benchmark", "juneau", "records.jsonl"),
+                tmp_path / "benchmark" / "juneau" / "records.jsonl")
     out = tmp_path / "out"
     shutil.copytree(os.path.join(REPO_ROOT, "analysis_out", "crosswalk_gemini_legs_274", "chunks"),
                     out / "chunks")
@@ -470,19 +479,110 @@ def _copy_committed(tmp_path):
     return out
 
 
-def test_committed_pano_sets_records_order_and_chunks_agree(tmp_path, monkeypatch):
-    import crosswalk_gemini_pano_set as P
-    assert P.check_committed() == 0
-    # records.jsonl is what compare.py ran on: two swapped lines must fail
-    out = _copy_committed(tmp_path)
-    monkeypatch.setattr(P, "REPO", str(tmp_path))
-    monkeypatch.setattr(P, "OUT_DIR", str(out))
-    assert P.check_committed() == 0
+def _order_edit(fn):
+    def tamper(tmp_path, out):
+        p = out / "pano_order.json"
+        doc = json.loads(p.read_text(encoding="utf-8"))
+        fn(doc)
+        p.write_bytes((json.dumps(doc, indent=1, sort_keys=True) + "\n").encode("utf-8"))
+    return tamper
+
+
+def _bend_first(doc):
+    i = next(k for k, e in enumerate(doc["order"]) if e["bundle"] == "crosswalk_bend_274")
+    doc["order"].insert(0, doc["order"].pop(i))
+
+
+def _swap_rest(doc):
+    doc["order"][300], doc["order"][301] = doc["order"][301], doc["order"][300]
+
+
+def _swap_records(tmp_path, out):
     rec = tmp_path / "benchmark" / "crosswalk_bend_274" / "records.jsonl"
     lines = rec.read_bytes().split(b"\n")
     lines[0], lines[1] = lines[1], lines[0]
     rec.write_bytes(b"\n".join(lines))
-    assert P.check_committed() == 1
+
+
+def _short_chunk(tmp_path, out):
+    c = out / "chunks" / "crosswalk_juneau_274__00.txt"
+    c.write_bytes(b"".join(c.read_bytes().splitlines(keepends=True)[:-1]))
+
+
+def _pano_set_edit(fn):
+    def tamper(tmp_path, out):
+        p = tmp_path / "benchmark" / "crosswalk_juneau_274" / "pano_set.json"
+        doc = json.loads(p.read_text(encoding="utf-8"))
+        text = fn(doc)
+        p.write_bytes((text if text is not None
+                       else json.dumps(doc, indent=1, sort_keys=True) + "\n").encode("utf-8"))
+    return tamper
+
+
+def _first_pano(doc):
+    return doc["panos"][sorted(doc["panos"])[0]]
+
+
+TAMPERS = {
+    "records lines swapped": _swap_records,
+    "unknown bundle in the order": _order_edit(
+        lambda d: d["order"].append({"bundle": "crosswalk_x_274", "pano_id": "zz"})),
+    "Bend ahead of Juneau": _order_edit(_bend_first),
+    "two shuffled Juneau panos swapped": _order_edit(_swap_rest),
+    "an order id missing from pano_set.json": _order_edit(
+        lambda d: d["order"][300].update(pano_id="not_a_pano")),
+    "ground-truth count changed": _order_edit(
+        lambda d: d.update(ground_truth_bearing_juneau=205)),
+    "a stale chunk list": lambda tmp_path, out: (
+        out / "chunks" / "crosswalk_juneau_274__15.txt").write_bytes(b"x\n"),
+    "a chunk list shortened": _short_chunk,
+    "a width changed": _pano_set_edit(lambda d: _first_pano(d).update(width=1)),
+    "pano_set.json re-indented": _pano_set_edit(
+        lambda d: json.dumps(d, indent=2, sort_keys=True) + "\n"),
+}
+
+
+def test_committed_pano_sets_records_order_and_chunks_agree(tmp_path, monkeypatch, capsys):
+    import crosswalk_gemini_pano_set as P
+    assert P.main(["--check-committed"]) == 0
+    out = _copy_committed(tmp_path)
+    monkeypatch.setattr(P, "REPO", str(tmp_path))
+    monkeypatch.setattr(P, "OUT_DIR", str(out))
+    assert P.main(["--check-committed"]) == 0
+
+
+@pytest.mark.parametrize("name", sorted(TAMPERS))
+def test_check_committed_fails_on_a_tampered_copy(name, tmp_path, monkeypatch, capsys):
+    """Each tamper must fail through the CLI with a FAIL line, never an exception. The
+    order is checked against an independent derivation, not against itself (review 2 of
+    #308, finding 4)."""
+    import crosswalk_gemini_pano_set as P
+    out = _copy_committed(tmp_path)
+    monkeypatch.setattr(P, "REPO", str(tmp_path))
+    monkeypatch.setattr(P, "OUT_DIR", str(out))
+    TAMPERS[name](tmp_path, out)
+    capsys.readouterr()
+    assert P.main(["--check-committed"]) == 1
+    assert "CHECK-COMMITTED FAIL" in capsys.readouterr().out
+
+
+def test_check_and_check_committed_are_exclusive():
+    import crosswalk_gemini_pano_set as P
+    with pytest.raises(SystemExit):
+        P.main(["--check", "--check-committed", "--scratch", "x", "--panos-root", "y"])
+
+
+def test_check_all_runs_both_crosswalk_checks():
+    """The CI entries are pinned: deleting one, or dropping --check-committed, fails here."""
+    sys.path.insert(0, os.path.join(REPO_ROOT, "scripts"))
+    import check_all
+    entries = check_all.by_name()
+    assert entries["crosswalk_gemini_pano_set_274"].steps == (
+        ("scripts/analysis/crosswalk_gemini_pano_set.py", "--check-committed"),)
+    assert entries["crosswalk_gemini_legs_274"].steps == (
+        ("scripts/analysis/crosswalk_gemini_legs_check.py", "--check"),)
+    for name in ("crosswalk_gemini_pano_set_274", "crosswalk_gemini_legs_274"):
+        assert entries[name].requires == ()     # committed inputs only, so CI runs it
 
 
 # --- 10. --stop-at through main() and the exit status ------------------------------
@@ -490,27 +590,32 @@ def test_committed_pano_sets_records_order_and_chunks_agree(tmp_path, monkeypatc
 def test_main_honours_stop_at_on_the_scored_path_and_exits_stopped(tmp_path, monkeypatch, capsys):
     """Through main() on a scored bundle (the scored loop, not detect-only): the deadline
     passes during the first pano, so exactly one pano is called, the ledger row carries
-    stopped_at, the leg is marked incomplete and main() exits EXIT_STOPPED."""
-    import time as _time
+    stopped_at, the leg is marked incomplete and main() exits EXIT_STOPPED. The clock is
+    compare's own, patched, so nothing waits on the wall clock."""
+    t0 = datetime(2026, 12, 7, 3, 0, tzinfo=timezone.utc)
+    clock = {"now": t0}
 
-    deadline = datetime.now(timezone.utc) + timedelta(seconds=5)
+    class _Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return clock["now"]
 
     class _SlowFirst(_CountingDetector):
         def detect(self, sample):          # the first pano outlasts the deadline
-            while self.calls == 0 and datetime.now(timezone.utc) <= deadline:
-                _time.sleep(0.05)
+            if self.calls == 0:
+                clock["now"] = t0 + timedelta(hours=1)
             return super().detect(sample)
 
+    monkeypatch.setattr(compare, "datetime", _Clock)
     det = _SlowFirst()
     # main() reads the checkout's .env into os.environ; keep that out of later tests
     monkeypatch.setattr(compare, "load_dotenv_for_run", lambda *a, **k: None)
     monkeypatch.setattr(compare, "build_detector",
                         lambda provider, model_id, records, args: ("leg", det))
     log = tmp_path / "usage_log.jsonl"
-    soon = deadline.isoformat()
     monkeypatch.setattr(sys, "argv", ["compare.py", os.path.join(REPO_ROOT, "benchmark", "richmond"),
-                                      "--models", "rampnet", "--no-cache",
-                                      "--usage-log", str(log), "--stop-at", soon])
+                                      "--models", "rampnet", "--no-cache", "--usage-log", str(log),
+                                      "--stop-at", (t0 + timedelta(minutes=30)).isoformat()])
     assert compare.main() == compare.EXIT_STOPPED
     assert det.calls == 1
     rows = [json.loads(l) for l in log.read_text(encoding="utf-8").splitlines()]
@@ -548,3 +653,45 @@ def test_the_cache_readers_mirror_the_target_noun_flag():
         with open(os.path.join(REPO_ROOT, rel), encoding="utf-8") as f:
             assert ('add_argument("--gemini-target-noun", default=_D["gemini_target_noun"]'
                     in f.read()), rel
+
+
+# --- 11. the run record and the chain banner carry the guard; summarize end to end ----
+
+def test_a_run_record_and_the_chain_banner_carry_the_guard(tmp_path, monkeypatch, capsys):
+    """review 2 of #308, finding 2: the field and the banner, not just guard_settings()."""
+    L = _launcher(tmp_path, monkeypatch)
+    monkeypatch.setattr(L, "REPO", tmp_path)
+    monkeypatch.setattr(L.subprocess, "run", lambda *a, **k: type("R", (), {"returncode": 0})())
+    monkeypatch.setattr(L, "done_panos", lambda leg, bundle: set())
+    args = L.build_parser().parse_args(["--legs", "N1", "--usage-log", str(tmp_path / "u.jsonl")])
+    chunk = {"name": "crosswalk_juneau_274__04", "bundle": "crosswalk_juneau_274"}
+    L.run_chunk("N1", chunk, tmp_path / "chunks" / "crosswalk_juneau_274__04.txt", args,
+                str(tmp_path / "u.jsonl"), 1)
+    rec = json.loads((tmp_path / "runs" / "N1.jsonl").read_text(encoding="utf-8").splitlines()[-1])
+    assert rec["guard"] == L.guard_settings(args) and rec["guard"]["reserve_usd"] == 25.0
+    (tmp_path / "pano_order.json").write_text(json.dumps({"chunks": []}), encoding="utf-8")
+    capsys.readouterr()
+    assert L.chain(args) == 0
+    banner = [l for l in capsys.readouterr().out.splitlines() if l.startswith("guard ")]
+    assert banner and json.loads(banner[0][len("guard "):]) == L.guard_settings(args)
+
+
+def test_a_never_completed_pano_in_the_raw_output_fails_check(tmp_path, monkeypatch, capsys):
+    """End to end through summarize(), on a copy of the committed outputs: six failed lines
+    for a new pano make --check exit 1 (review 2 of #308, nit 6)."""
+    import shutil
+    import crosswalk_gemini_legs_check as C
+    out = tmp_path / "out"
+    shutil.copytree(C.OUT, out)
+    monkeypatch.setattr(C, "OUT", str(out))
+    assert C.main(["--check"]) == 0
+    raw = out / "raw" / "F1" / "crosswalk_bend_274.jsonl"
+    with open(raw, "ab") as f:
+        for v in range(6):
+            line = dict(_line("new_pano", "x1", v, False, "boom" if v == 0 else None),
+                        thoughts_tokens=0, prompt_tokens=0, candidates_tokens=0,
+                        finish_reason=None, boxes=[], model_version=None, call_s=0.0)
+            f.write((json.dumps(line, sort_keys=True) + "\n").encode("utf-8"))
+    capsys.readouterr()
+    assert C.main(["--check"]) == 1
+    assert "new_pano: attempted 1x, never completed" in capsys.readouterr().out

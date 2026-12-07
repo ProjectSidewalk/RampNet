@@ -25,6 +25,7 @@ Usage::
         --scratch D:/Git/sal-scratch-keep --panos-root D:/Git/RampNet/benchmark
     python scripts/analysis/crosswalk_gemini_pano_set.py --check \\
         --scratch D:/Git/sal-scratch-keep --panos-root D:/Git/RampNet/benchmark
+    python scripts/analysis/crosswalk_gemini_pano_set.py --check-committed   # no sources; CI
 """
 import argparse
 import glob
@@ -305,6 +306,12 @@ def compare_derived(summary, order_doc, chunks):
         if (_read_bytes(os.path.join(OUT_DIR, "chunks", c["name"] + ".txt"))
                 != "".join(p + "\n" for p in c["ids"]).encode("utf-8")):
             bad.append(c["name"])
+    # A stray chunk list is not run (the launcher reads names from pano_order.json), but it
+    # would mislead a reader, so the directory must hold exactly the derived lists.
+    cdir = os.path.join(OUT_DIR, "chunks")
+    extra = sorted(set(f for f in (os.listdir(cdir) if os.path.isdir(cdir) else [])
+                       if f.endswith(".txt")) - {c["name"] + ".txt" for c in chunks})
+    bad += [f"chunks/{f} (not derived)" for f in extra]
     return bad
 
 
@@ -317,29 +324,45 @@ def check(args):
 
 
 def check_committed():
-    """No sources needed: the committed files agree with each other. Each bundle's
-    pano_set.json lists exactly the panos pano_order.json gives it, once each; the
-    ground-truth-bearing Juneau panos come first and number what the order says; and
-    records.jsonl, the chunk lists and the order's chunk table re-derive byte for byte
-    from pano_set.json and the order."""
+    """No sources needed: the committed files agree with an independent derivation.
+
+    The order is re-derived with ``leg_order`` from the pano sets, the committed curb-ramp
+    benchmark records (``benchmark/juneau/records.jsonl``) and the seed. The one input taken
+    from ``pano_order.json`` itself is the draw order of the 80 ``recall285`` panos, whose
+    draw records live only in the working store. So an entry outside the two bundles, Bend
+    ahead of Juneau, a moved or missing pano, or a pano missing from ``pano_set.json`` all
+    fail. Then records.jsonl, the chunk lists (and no extra ones), the order's chunk table and
+    ``ground_truth_bearing_juneau`` must re-derive byte for byte."""
     with open(os.path.join(OUT_DIR, "pano_order.json"), encoding="utf-8") as f:
         order_doc = json.load(f)
-    order = [(o["bundle"], o["pano_id"]) for o in order_doc["order"]]
+    committed = [(o["bundle"], o["pano_id"]) for o in order_doc["order"]]
     summary, bad = {}, []
     for bundle in (JUNEAU, BEND):
         with open(os.path.join(REPO, "benchmark", bundle, "pano_set.json"), encoding="utf-8") as f:
             summary[bundle] = json.load(f)
-        ids = [p for b, p in order if b == bundle]
+    unknown = sorted({b for b, _ in committed} - {JUNEAU, BEND})
+    if unknown:
+        bad.append(f"pano_order.json names bundle(s) outside the two: {', '.join(unknown)}")
+    for bundle in (JUNEAU, BEND):
+        ids = [p for b, p in committed if b == bundle]
         if len(ids) != len(set(ids)) or set(ids) != set(summary[bundle]["panos"]):
             bad.append(f"{bundle}: order and pano_set.json list different panos")
-    juneau = [p for b, p in order if b == JUNEAU]
-    gt = [any(s in GT_STRATA for s in summary[JUNEAU]["panos"][p]["strata"]) for p in juneau]
-    n_gt = sum(gt)
-    if gt != [True] * n_gt + [False] * (len(gt) - n_gt):
-        bad.append("ground-truth-bearing Juneau panos are not first in the order")
+    if bad:
+        print("CHECK-COMMITTED FAIL: " + ", ".join(bad))
+        return 1
+    j = summary[JUNEAU]["panos"]
+    with open(os.path.join(REPO, "benchmark", "juneau", "records.jsonl"), encoding="utf-8") as f:
+        bench = [json.loads(l)["pano"]["panorama_id"] for l in f if l.strip()]
+    draw = {"recall285": [p for b, p in committed if b == JUNEAU and "recall285" in j[p]["strata"]],
+            "benchmark": [p for p in bench if p in j and "benchmark" in j[p]["strata"]]}
+    order = leg_order({JUNEAU: j, BEND: summary[BEND]["panos"]}, draw)
+    if order != committed:
+        first = next((i for i, (a, b) in enumerate(zip(order, committed)) if a != b),
+                     min(len(order), len(committed)))
+        bad.append(f"pano_order.json differs from the seeded derivation at entry {first}")
+    n_gt = sum(1 for b, p in order if b == JUNEAU and any(s in GT_STRATA for s in j[p]["strata"]))
     chunks = chunk_list(order)
-    if not bad:
-        bad += compare_derived(summary, order_document(order, chunks, n_gt), chunks)
+    bad += compare_derived(summary, order_document(order, chunks, n_gt), chunks)
     print("CHECK-COMMITTED " + ("FAIL: " + ", ".join(bad) if bad else "PASS"))
     return 1 if bad else 0
 
@@ -353,11 +376,12 @@ def main(argv=None):
     ap.add_argument("--train-root", action="append", default=None,
                     help="NAME=DIR of a crosswalk model's train/val/test image dirs; repeatable. "
                          "Default: s4 and s5 under --scratch.")
-    ap.add_argument("--check", action="store_true",
-                    help="Rebuild in memory and compare with the committed files; write nothing.")
-    ap.add_argument("--check-committed", action="store_true",
-                    help="Without the sources: check that the committed pano sets, records, "
-                         "order and chunk lists agree. Runs in CI.")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true",
+                      help="Rebuild in memory and compare with the committed files; write nothing.")
+    mode.add_argument("--check-committed", action="store_true",
+                      help="Without the sources: check the committed pano sets, records, "
+                           "order and chunk lists against an independent derivation. Runs in CI.")
     args = ap.parse_args(argv)
     if args.check_committed:
         return check_committed()
