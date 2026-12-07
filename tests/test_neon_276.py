@@ -10,6 +10,7 @@ import json
 import os
 import subprocess
 import sys
+import types as pytypes
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -46,8 +47,43 @@ def test_run_only_knobs_stay_out_of_the_signature(tmp_path):
     assert "http_status_counts" in notes
 
 
-def test_retry_options_follow_the_knobs_and_count_statuses():
-    pytest.importorskip("google.genai")
+@pytest.fixture
+def genai_sdk(monkeypatch):
+    """The real google-genai when it is installed; otherwise a stand-in for the few names
+    GeminiDetector touches (config classes as plain attribute bags, and a Client that
+    records its arguments), so these tests also run in CI, which installs
+    requirements-dev.txt and not the SDK. Same fixture as #308's
+    tests/test_crosswalk_gemini_legs_274.py (aa0a9439). Returns "real" or "stub"."""
+    try:
+        from google.genai import types  # noqa: F401
+        return "real"
+    except ImportError:
+        pass
+
+    class _Bag:
+        def __init__(self, **kw):
+            self.__dict__.update(kw)
+
+    t = pytypes.ModuleType("google.genai.types")
+    for name in ("GenerateContentConfig", "ThinkingConfig", "HttpOptions", "HttpRetryOptions",
+                 "Part"):
+        setattr(t, name, type(name, (_Bag,), {}))
+    g = pytypes.ModuleType("google.genai")
+    g.types = t
+    g.Client = type("Client", (_Bag,), {})
+    try:
+        import google
+    except ImportError:
+        google = pytypes.ModuleType("google")
+        google.__path__ = []
+        monkeypatch.setitem(sys.modules, "google", google)
+    monkeypatch.setitem(sys.modules, "google.genai", g)
+    monkeypatch.setitem(sys.modules, "google.genai.types", t)
+    monkeypatch.setattr(google, "genai", g, raising=False)
+    return "stub"
+
+
+def test_retry_options_follow_the_knobs_and_count_statuses(genai_sdk):
     det = GeminiDetector(model_id="gemini-4-neon", use_vertex=True, project="p",
                          retry_attempts=10, retry_max_delay=120.0)
     det._ensure_ready()
@@ -326,8 +362,7 @@ def _raw_det(tmp_path, models):
     return det
 
 
-def test_raw_out_marks_the_failed_attempt_and_appends_the_retry(tmp_path, monkeypatch):
-    pytest.importorskip("google.genai")
+def test_raw_out_marks_the_failed_attempt_and_appends_the_retry(tmp_path, monkeypatch, genai_sdk):
     _tagged_views(monkeypatch)
     models = _FlakyModels()
     det = _raw_det(tmp_path, models)
@@ -351,8 +386,7 @@ def test_raw_out_marks_the_failed_attempt_and_appends_the_retry(tmp_path, monkey
     assert all(c.labels == {"experiment": "prompt276-neon", "arm": "r1"} for c in models.configs)
 
 
-def test_raw_out_is_lf_on_every_platform(tmp_path, monkeypatch):
-    pytest.importorskip("google.genai")
+def test_raw_out_is_lf_on_every_platform(tmp_path, monkeypatch, genai_sdk):
     _tagged_views(monkeypatch)
     models = _FlakyModels()
     models.failed_once = True
