@@ -536,6 +536,7 @@ def signature_overrides(args):
             "gemini_confidence": args.gemini_confidence,
             "gemini_exemplars": args.gemini_exemplars,
             "gemini_thinking_level": args.gemini_thinking_level,
+            "gemini_target_noun": args.gemini_target_noun,
             # Not a signature field, so it does not affect the cache lookup --
             # it is here purely so leg_for() can match a leg pinned on it.
             "claude_serving_path": args.claude_serving_path}

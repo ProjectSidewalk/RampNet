@@ -531,10 +531,19 @@ def test_the_cache_readers_mirror_the_target_noun_flag():
     """export_model_cache, dump_detections and null_recall rebuild a leg's detector from
     their own flags; without --gemini-target-noun they cannot find a crosswalk leg's
     cache (docs/running_model_comparison.md: every key-feeding flag, same default)."""
-    import export_model_cache
-    parser = export_model_cache.build_parser()
+    import export_model_cache as em
+    parser = em.build_parser()
     assert parser.parse_args([]).gemini_target_noun is None
-    assert parser.parse_args(["--gemini-target-noun", NOUN]).gemini_target_noun == NOUN
+    # Parsed is not enough: it has to reach the namespace the signature is built from, so
+    # the export rebuilds N1's frozen signature (review 2 of #308, finding 1).
+    args = parser.parse_args(["--cache-dir", "/nope", "--models", "gemini:gemini-4-neon",
+                              "--gemini-confidence", "--prompt-body", "crosswalk-v1",
+                              "--gemini-target-noun", NOUN])
+    cargs = em._compare_args("/nope")
+    for k, v in em.signature_overrides(args).items():
+        setattr(cargs, k, v)
+    _, det = detectors.build_detector("gemini", "gemini-4-neon", {}, cargs)
+    assert _sig_hex(det) == FROZEN_SIGNATURES[("gemini-4-neon", "crosswalk-v1")]
     for rel in ("scripts/model_comparison/dump_detections.py", "scripts/analysis/null_recall.py"):
         with open(os.path.join(REPO_ROOT, rel), encoding="utf-8") as f:
             assert ('add_argument("--gemini-target-noun", default=_D["gemini_target_noun"]'
