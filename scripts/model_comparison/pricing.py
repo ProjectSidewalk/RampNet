@@ -32,12 +32,27 @@ PRICING = {
     # Round-1 #276 legs (2026-11-08). Source: https://ai.google.dev/gemini-api/docs/pricing
     # (redirects to aistudio.google.com/docs/pricing), Standard tab, read 2026-11-08. Same
     # Vertex-vs-Developer-API caveat as the rows below. Batch is exactly 50% of these.
+    #
+    # #274 crosswalk legs (2026-12-06). Source: https://aistudio.google.com/docs/pricing
+    # (the redirect target of ai.google.dev/gemini-api/docs/pricing), Standard tab, read
+    # 2026-12-06. The Vertex page (cloud.google.com/vertex-ai/generative-ai/pricing) did
+    # not render a price table to the fetch that day, so the Vertex rate for Neon is
+    # unverified; same caveat as the rows below.
+    "gemini-4-neon": {
+        "input_per_m": 3.00, "output_per_m": 15.00, "as_of": "2026-12-06",
+        "note": "Developer API Standard tab; no tiers or promotional dates listed",
+    },
+    # Corrected 2026-12-06 to the rate in force since 2026-12-01 (same page, same day).
+    # The #276 legs ran at $2.00/$10.00 (through 2026-11-30); their ledger rows carry
+    # the cost estimated when they ran, so re-pricing old token counts with this row
+    # overstates them 2x.
     "gemini-4-argon": {
-        "input_per_m": 2.00, "output_per_m": 10.00, "as_of": "2026-11-08",
-        "note": "$2.00/$10.00 through 2026-11-30; $4.00/$20.00 from 2026-12-01",
+        "input_per_m": 4.00, "output_per_m": 20.00, "as_of": "2026-12-06",
+        "note": ("$4.00/$20.00 from 2026-12-01; $2.00/$10.00 through 2026-11-30. The page "
+                 "lists Argon as deprecated, routing to gemini-4-carbon from 2026-12-15"),
     },
     "gemini-3.8-flash": {
-        "input_per_m": 0.75, "output_per_m": 3.75, "as_of": "2026-11-08",
+        "input_per_m": 0.75, "output_per_m": 3.75, "as_of": "2026-12-06",
         "note": "$0.75/$3.75 through 2026-12-31; $1.50/$7.50 from 2027-01-01",
     },
     "gemini-3.7-flash": {
