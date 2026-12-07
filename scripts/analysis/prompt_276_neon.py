@@ -115,10 +115,15 @@ def build(argon_cache_dirs=()):
             sub = {p: g[p] for p in pids}
             counts = {a: H.pano_counts(neon[run][a][s], sub, rsq, THR) for a in L.ARMS}
             f1 = {a: _r(H.f1_from_counts(*counts[a].sum(0))) for a in L.ARMS}
+            pr = {}
+            for a in L.ARMS:
+                tp, fp, tpr, ngt = counts[a].sum(0)
+                pr[a] = {"precision": _r(tp / (tp + fp) if tp + fp else 0.0),
+                         "recall": _r(tpr / ngt if ngt else 0.0), "boxes": int(tp + fp)}
             d, lo, hi, p = H.paired_bootstrap({s: counts["r1"]}, {s: counts["zs"]},
                                               np.random.default_rng(H.SEED))
             per_run.append({"run": run, "split": s, "complete": coverage[f"{run}:{s}"]["complete"],
-                            "panos": len(pids), "f1": f1, "delta": _r(d), "ci95": [_r(lo), _r(hi)],
+                            "panos": len(pids), "f1": f1, "pr": pr, "delta": _r(d), "ci95": [_r(lo), _r(hi)],
                             "p": _r(p)})
     # primary: splits with >= 2 complete runs; runs complete on all of them
     primary_splits = [s for s in SPLITS
@@ -138,19 +143,22 @@ def build(argon_cache_dirs=()):
                      "delta": _r(d), "ci95": [_r(lo), _r(hi)], "p": _r(p)})
     floor = _r(max((max(v) - min(v)) for v in macro.values())) if len(primary_runs) >= 2 else None
     reading = read_runs(prim, floor or 0.0)
-    # descriptive: Argon (#288) on the same panos Neon covered in each run
+    # descriptive: Argon (#288) on the same panos Neon covered; one row per distinct pano set
     argon = None
     if argon_cache_dirs:
+        groups = {}
+        for row in per_run:
+            s = row["split"]
+            pids = paired({a: set(neon[row["run"]][a][s]) for a in L.ARMS}, list(gts[s][1]))
+            groups.setdefault((s, tuple(pids)), []).append(row["run"])
         argon = []
         for i, cdir in enumerate(argon_cache_dirs):
             pts = load_points(cdir, "gemini-4-argon", L.ARMS, gts, dev_records)
-            for row in per_run:
-                s = row["split"]
-                pids = paired({a: set(neon[row["run"]][a][s]) for a in L.ARMS}, list(gts[s][1]))
+            for (s, pids), neon_runs in groups.items():
                 if any(p not in pts[a][s] for a in L.ARMS for p in pids):
                     continue
                 sub = {p: gts[s][1][p] for p in pids}
-                argon.append({"argon_run": i + 1, "neon_run": row["run"], "split": s,
+                argon.append({"argon_run": i + 1, "neon_runs": neon_runs, "split": s,
                               "panos": len(pids),
                               "f1": {a: _r(H.f1_from_counts(*H.pano_counts(pts[a][s], sub, rsq, THR)
                                                             .sum(0))) for a in L.ARMS}})
@@ -185,12 +193,22 @@ def render_md(res):
         L_.append("| %s | %s | %s | %d | %.3f | %.3f | %+.3f | %+.3f to %+.3f |" % (
             r["run"], r["split"], "yes" if r["complete"] else "no", r["panos"],
             r["f1"]["zs"], r["f1"]["r1"], r["delta"], r["ci95"][0], r["ci95"][1]))
+    L_ += ["", "Precision and recall (raw output):", "",
+           "| Run | Split | zs P | zs R | zs boxes | r1 P | r1 R | r1 boxes |",
+           "|---|---|---|---|---|---|---|---|"]
+    for r in res["per_run"]:
+        z, o = r["pr"]["zs"], r["pr"]["r1"]
+        L_.append("| %s | %s | %.3f | %.3f | %d | %.3f | %.3f | %d |" % (
+            r["run"], r["split"], z["precision"], z["recall"], z["boxes"],
+            o["precision"], o["recall"], o["boxes"]))
     if res["argon_same_panos"]:
         L_ += ["", "## Argon (#288) on the same panos, raw (descriptive)", "",
-               "| Argon run | Neon run | Split | Panos | Argon zs | Argon r1 |", "|---|---|---|---|---|---|"]
+               "| Argon run | Same panos as Neon runs | Split | Panos | Argon zs | Argon r1 |",
+               "|---|---|---|---|---|---|"]
         for a in res["argon_same_panos"]:
             L_.append("| %d | %s | %s | %d | %.3f | %.3f |" % (
-                a["argon_run"], a["neon_run"], a["split"], a["panos"], a["f1"]["zs"], a["f1"]["r1"]))
+                a["argon_run"], ", ".join(a["neon_runs"]), a["split"], a["panos"], a["f1"]["zs"],
+                a["f1"]["r1"]))
     L_.append("")
     return "\n".join(L_)
 

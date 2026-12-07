@@ -6,8 +6,15 @@ all three runs (+0.046, +0.017, +0.019 macro F1), but by no more than re-running
 prompt moves the score (floor 0.028). This study asks the same question of `gemini-4-neon`.
 The plan, its review and what the review changed are in the issue comment of 2026-12-06.
 
-Status: **pre-registered; no scored call yet.** Results are added below the
-pre-registration, which is not edited after the first scored call.
+Status: **done, 2026-12-07.** Pre-registered at b439225f before the first scored call; the
+pre-registration below is unchanged. Results follow it.
+
+**Answer.** Neon's as-run prompt is well ahead of Argon's on the same 94 laurens_mapillary
+panos (raw F1 0.830 to 0.837 against 0.714 to 0.786). The r1 rewrite was ahead on Neon in all
+three runs (+0.015, +0.012, +0.006), but no 95% interval excludes 0 and the smallest
+difference is below the floor of 0.009, so the pre-registered reading is **not confirmed**,
+the same reading #288 gave for Argon. Only laurens_mapillary was run (the pilot cost put the
+study in the laurens-only band), so this says nothing about bayonne.
 
 ## Pre-registration (committed and pushed before the first scored call)
 
@@ -74,3 +81,101 @@ three Argon runs as "not confirmed".
 The para3, expert, alt and exemplar arms; thinking levels; threshold selection; a Neon
 rewrite loop; the reference pool; other splits and manual_gold; roster or scoreboard
 registration; new Argon, Flash or Qwen calls.
+
+## Results
+
+### What ran
+
+| Unit | Panos an arm | Cost (both arms) | Wall clock (PST) | 429s / calls |
+|---|---|---|---|---|
+| Pilot (sao_paulo dev_select, first 10) | 10 | $2.87 | 21:28 to 21:38 | 0 / 120 |
+| L1 (laurens_mapillary, run 1) | 94 | $29.79 | 21:38 to 23:19 | 3 / 1,128 |
+| L2 (run 2) | 94 | $30.37 | 23:19 to 00:42 | 0 / 1,128 |
+| L3 (run 3) | 94 | $31.31 | 00:42 to 02:15 | 0 / 1,128 |
+| **Total** | | **$94.34** | | **3 / 3,504** |
+
+- **Pilot gate:** $0.1436 an arm-pano, every call STOP, no MAX_TOKENS, no malformed or
+  unparsed answers, no failed panos, no 429. That is the $0.10 to $0.15 band, so the order
+  was L1, L2, L3 and bayonne was not run (`neon_runs/pilot_gate.json`).
+- Over the three runs Neon cost $0.155 to $0.176 an arm-pano and took 32 to 89 s a pano at
+  3 views in flight. #308's N1 runner was alive the whole time, so every chunk ran at 3 views
+  in flight per arm; no 429 sleep was triggered, and no chunk needed a second attempt.
+- Every arm-pano of all three runs completed; no run was cut by the clock or the cost guard.
+  The logged total ($94.34) is under the $95 guard. Before the last chunk pair the guard
+  projected $88.03 + 2 x 14 x $0.158 x 1.25 = $93.57; the pair cost $6.31, because r1 spent
+  $0.26 an arm-pano on it.
+
+### Primary (pre-registered)
+
+laurens_mapillary is the only split with two or more complete runs, so the primary is its F1.
+
+| Run | zs F1 | r1 F1 | r1 minus zs | 95% interval | p |
+|---|---|---|---|---|---|
+| 1 | 0.830 | 0.845 | +0.015 | -0.007 to +0.041 | 0.18 |
+| 2 | 0.837 | 0.848 | +0.012 | -0.011 to +0.035 | 0.28 |
+| 3 | 0.833 | 0.839 | +0.006 | -0.014 to +0.031 | 0.60 |
+
+Floor (the larger same-arm range across the three runs): 0.009. r1 is ahead in every run,
+but no interval excludes 0 and +0.006 is below the floor: **not confirmed**.
+
+Precision and recall, raw output:
+
+| Run | zs precision | zs recall | r1 precision | r1 recall |
+|---|---|---|---|---|
+| 1 | 0.922 | 0.755 | 0.924 | 0.779 |
+| 2 | 0.914 | 0.771 | 0.937 | 0.775 |
+| 3 | 0.922 | 0.759 | 0.915 | 0.775 |
+
+Where r1 helps, it is mostly recall (+0.004 to +0.024), as on Argon in #288.
+
+### Neon against Argon on the same panos (descriptive)
+
+| Model | zs F1, raw (three runs) | r1 F1, raw (three runs) |
+|---|---|---|
+| Gemini 4 Argon (#288) | 0.714, 0.745, 0.786 | 0.774, 0.767, 0.775 |
+| Gemini 4 Neon (this study) | 0.830, 0.837, 0.833 | 0.845, 0.848, 0.839 |
+
+Neon's runs also vary much less than Argon's zs runs did (a 0.007 range against 0.072).
+These Neon numbers are raw output; #288's committed tables are at dev_select thresholds, so
+compare these rows with each other and not with those tables.
+
+![Neon F1 by arm and run, and the r1 minus zs difference per run](figures/prompt_276/neon_runs.png)
+
+## Replication
+
+From a clean clone, with no cloud access:
+
+```bash
+python scripts/analysis/prompt_opt_276_splits.py --check      # the pano sets
+python scripts/analysis/prompt_276_neon.py --check            # every Neon number
+python scripts/analysis/prompt_276_neon_figures.py            # the figure
+python scripts/analysis/prompt_276_neon.py --spend            # this study's ledger rows
+```
+
+The Argon rows need #288's local caches:
+`python scripts/analysis/prompt_276_neon.py --check --argon-cache-dir <.model_cache>
+--argon-cache-dir <.model_cache_argon_rep1> --argon-cache-dir <.model_cache_argon_rep2>`.
+`scripts/check_all.py` runs all three checks (`prompt_276_neon_argon` with
+`--allow local-cache`).
+
+To re-run the calls (Vertex credentials and the open-pool panos needed):
+
+```bash
+python scripts/model_comparison/run_neon_276.py --bundle-root <dir with <split>/panos>
+```
+
+It resumes from `neon_runs/pilot_gate.json` if that file exists; delete it (and give the run
+its own `neon_runs/` copy) to start over.
+
+## Where each number lives
+
+| Number | File |
+|---|---|
+| Per-run F1, precision, recall, differences, intervals, floor, reading | `analysis_out/prompt_opt_276/neon_results.json` (and `.md`) |
+| Argon rows on the same panos | the same JSON, `argon_same_panos` |
+| Pilot gate measurements and decision | `benchmark/prompt_opt_276/neon_runs/pilot_gate.json` |
+| Per-chunk cost, time, calls, HTTP statuses | `benchmark/prompt_opt_276/neon_runs/runs.jsonl` |
+| Tokens and cost per leg | `analysis_out/usage_log.jsonl`, rows labelled `experiment=prompt276-neon` (32 rows) |
+| Detections | `benchmark/prompt_opt_276/neon_runs/cache/<run>/` |
+| Every call's answer text, finish reason and tokens | `benchmark/prompt_opt_276/neon_runs/raw/<run>/<arm>/<split>.jsonl` |
+| Pano sets and chunk order | `benchmark/prompt_opt_276/neon_sets.json`, `neon_runs/chunks/` |
