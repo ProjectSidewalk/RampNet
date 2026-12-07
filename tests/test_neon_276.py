@@ -605,3 +605,15 @@ def test_frac_429_is_over_all_calls():
     import run_neon_276 as L
     assert L.frac_429({"200": 97, "429": 3}, 100) == pytest.approx(0.03)
     assert L.frac_429({}, 0) == 0.0
+
+
+def test_guards_cost_uses_the_higher_of_the_ledger_and_pilot_rates(tmp_path):
+    import run_neon_276 as L
+    log = tmp_path / "u.jsonl"
+    log.write_text(json.dumps(dict(_row("prompt276-neon", 80.0), panos_called=400)) + "\n",
+                   encoding="utf-8")                               # $0.20 an arm-pano
+    assert L.guards(_Args(), str(log), 20, {"since": None, "pilot_rate": 0.10}) is None
+    why = L.guards(_Args(), str(log), 20, {"since": None, "pilot_rate": 0.40})   # 80 + 20 > 95
+    assert why and "> cap" in why
+    empty = tmp_path / "none.jsonl"                                # no rows yet: PRIOR_RATE
+    assert "> cap" in L.guards(_Args(cap_usd=19.0), str(empty), 20, {"since": None})
