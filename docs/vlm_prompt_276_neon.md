@@ -98,8 +98,15 @@ registration; new Argon, Flash or Qwen calls.
   unparsed answers, no failed panos, no 429. That is the $0.10 to $0.15 band, so the order
   was L1, L2, L3 and bayonne was not run (`neon_runs/pilot_gate.json`).
 - Over the three runs Neon cost $0.155 to $0.176 an arm-pano and took 32 to 89 s a pano at
-  3 views in flight. #308's N1 runner was alive the whole time, so every chunk ran at 3 views
-  in flight per arm; no 429 sleep was triggered, and no chunk needed a second attempt.
+  3 views in flight. Every chunk ran at 3 views in flight per arm; no 429 sleep was triggered,
+  and no chunk needed a second attempt.
+- **The N1 liveness check was wrong, on the conservative side.** `n1_alive()` searches
+  process command lines for `run_crosswalk_gemini_legs.py`, and the PowerShell command doing
+  the search contains that string, so it always found itself and reported N1 alive. #308's
+  N1 runner actually stopped at 23:22 PST, on its own cost guard. From then on this study
+  could have run 6 views in flight per arm and ran 3. Concurrency is not in the signature, so
+  the detections are unaffected; only the wall clock was longer. The script is left as it
+  ran; a reuse should exclude the searching process.
 - Every arm-pano of all three runs completed; no run was cut by the clock or the cost guard.
   The logged total ($94.34) is under the $95 guard. Before the last chunk pair the guard
   projected $88.03 + 2 x 14 x $0.158 x 1.25 = $93.57; the pair cost $6.31, because r1 spent
