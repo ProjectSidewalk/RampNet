@@ -5,8 +5,9 @@ Reads only committed files: the raw per-view output
 records (``runs/<leg>.jsonl``), the pano order, and this experiment's rows in
 ``analysis_out/usage_log.jsonl``. No cache, no cloud access.
 
-- Completeness: every pano with a successful attempt has exactly 6 views from that one
-  attempt (view indices 0-5, no error), and no pano has two successful attempts.
+- Completeness: every attempted pano has exactly one successful attempt, and that attempt
+  has exactly 6 views (view indices 0-5, no error, every line ``pano_ok``). A pano whose
+  attempts all failed is a problem, not merely "not done".
 - ``summary.json``: per leg and bundle, panos done, attempts, calls, tokens, finish
   reasons, boxes, HTTP status counts (429s), wall time, and the ledger's cost.
 
@@ -15,8 +16,8 @@ Usage::
     python scripts/analysis/crosswalk_gemini_legs_check.py            # write summary.json
     python scripts/analysis/crosswalk_gemini_legs_check.py --check    # verify, write nothing
 
-``--check`` exits 1 when a pano is incomplete or the regenerated summary differs from the
-committed one byte for byte.
+``--check`` exits 1 when a pano is incomplete (including attempted and never completed) or
+the regenerated summary differs from the committed one byte for byte.
 """
 import argparse
 import json
@@ -58,6 +59,10 @@ def completeness(lines):
     for pid, aids in ok_attempts.items():
         if len(aids) > 1:
             problems.append(f"{pid}: {len(aids)} successful attempts")
+    attempted = {pid for pid, _ in by_attempt}
+    for pid in sorted(attempted - set(ok_attempts)):
+        n = sum(1 for p, _ in by_attempt if p == pid)
+        problems.append(f"{pid}: attempted {n}x, never completed")
     return set(ok_attempts), problems
 
 

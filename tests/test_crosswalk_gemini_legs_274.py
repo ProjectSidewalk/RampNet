@@ -2,12 +2,15 @@
 added for them (target noun, raw per-view output, retry budget, --stop-at), the frozen
 crosswalk prompts, the prices the cost guard reads, and the launcher's guard logic.
 
-No network and no google-genai calls: the Gemini client is a fake."""
+No network and no google-genai calls: the Gemini client is a fake. Where google-genai is
+not installed (CI installs requirements-dev.txt, not requirements-vlm.txt), the tests that
+need its config classes get a minimal stand-in (``genai_sdk``), so they run there too."""
 import hashlib
 import json
 import os
 import sys
 import threading
+import types as pytypes
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -80,6 +83,41 @@ def test_the_four_leg_signatures_are_frozen(mid, body):
 
 # --- 2. raw per-view output ---------------------------------------------------
 
+@pytest.fixture
+def genai_sdk(monkeypatch):
+    """The real google-genai when it is installed; otherwise a stand-in for the few names
+    GeminiDetector touches (config classes as plain attribute bags, and a Client that
+    records its arguments). The detector logic under test is ours either way: the per-view
+    raw record, the retry knobs and the status hook. Returns "real" or "stub"."""
+    try:
+        from google.genai import types  # noqa: F401
+        return "real"
+    except ImportError:
+        pass
+
+    class _Bag:
+        def __init__(self, **kw):
+            self.__dict__.update(kw)
+
+    t = pytypes.ModuleType("google.genai.types")
+    for name in ("GenerateContentConfig", "ThinkingConfig", "HttpOptions", "HttpRetryOptions",
+                 "Part"):
+        setattr(t, name, type(name, (_Bag,), {}))
+    g = pytypes.ModuleType("google.genai")
+    g.types = t
+    g.Client = type("Client", (_Bag,), {})
+    try:
+        import google
+    except ImportError:
+        google = pytypes.ModuleType("google")
+        google.__path__ = []
+        monkeypatch.setitem(sys.modules, "google", google)
+    monkeypatch.setitem(sys.modules, "google.genai", g)
+    monkeypatch.setitem(sys.modules, "google.genai.types", t)
+    monkeypatch.setattr(google, "genai", g, raising=False)
+    return "stub"
+
+
 class _FR:
     name = "STOP"
 
@@ -143,8 +181,8 @@ def _raw_det(tmp_path, models):
     return det
 
 
-def test_raw_out_marks_the_failed_attempt_and_the_retry_gets_a_new_id(tmp_path, monkeypatch):
-    pytest.importorskip("google.genai")   # detect() builds the SDK config
+def test_raw_out_marks_the_failed_attempt_and_the_retry_gets_a_new_id(tmp_path, monkeypatch,
+                                                                      genai_sdk):
     _tagged_views(monkeypatch)
     models = _FlakyModels()
     det = _raw_det(tmp_path, models)
@@ -174,8 +212,7 @@ def test_raw_out_marks_the_failed_attempt_and_the_retry_gets_a_new_id(tmp_path, 
     assert ok["text"].startswith("[")
 
 
-def test_raw_out_is_lf_on_every_platform(tmp_path, monkeypatch):
-    pytest.importorskip("google.genai")   # detect() builds the SDK config
+def test_raw_out_is_lf_on_every_platform(tmp_path, monkeypatch, genai_sdk):
     _tagged_views(monkeypatch)
     models = _FlakyModels()
     models.failed_once = True        # nothing fails
@@ -201,8 +238,7 @@ def test_raw_out_and_retry_knobs_stay_out_of_the_signature(tmp_path):
 
 # --- 3. retry budget + status counting ------------------------------------------
 
-def test_retry_options_follow_the_knobs_and_count_statuses():
-    pytest.importorskip("google.genai")
+def test_retry_options_follow_the_knobs_and_count_statuses(genai_sdk):
     det = GeminiDetector(model_id="gemini-4-neon", use_vertex=True, project="p",
                          retry_attempts=10, retry_max_delay=120.0)
     det._ensure_ready()
@@ -354,8 +390,32 @@ def test_completeness_needs_six_views_from_one_successful_attempt():
     assert "b" in done and problems and "views [0, 1, 2, 3, 4]" in problems[0]
     twice = good + [_line("a", "a3", v, True) for v in range(6)]
     assert any("2 successful attempts" in p for p in C.completeness(twice)[1])
-    # a failed attempt alone is not "done"
-    assert C.completeness(failed)[0] == set()
+    # a failed attempt alone is not "done", and a pano never completed is a problem
+    done, problems = C.completeness(failed)
+    assert done == set() and problems == ["a: attempted 1x, never completed"]
+    # an error line inside a successful attempt, and mixed pano_ok flags, are problems
+    errored = [_line("c", "c1", v, True, "boom" if v == 3 else None) for v in range(6)]
+    assert any("errors 1" in p for p in C.completeness(errored)[1])
+    mixed = [_line("d", "d1", v, v != 4) for v in range(6)]
+    assert any("mixed pano_ok" in p for p in C.completeness(mixed)[1])
+
+
+def test_check_fails_on_a_differing_summary_or_an_incomplete_pano(tmp_path, monkeypatch):
+    import crosswalk_gemini_legs_check as C
+    summary = {"legs": {"N1": {"bundles": {}}}}
+    monkeypatch.setattr(C, "OUT", str(tmp_path))
+    monkeypatch.setattr(C, "summarize", lambda: (summary, []))
+    (tmp_path / "summary.json").write_bytes(C.dump(summary))
+    assert C.main(["--check"]) == 0
+    (tmp_path / "summary.json").write_bytes(C.dump({"legs": {}}))
+    assert C.main(["--check"]) == 1
+    (tmp_path / "summary.json").write_bytes(C.dump(summary).replace(b"\n", b"\r\n"))
+    assert C.main(["--check"]) == 1
+    (tmp_path / "summary.json").unlink()
+    assert C.main(["--check"]) == 1
+    (tmp_path / "summary.json").write_bytes(C.dump(summary))
+    monkeypatch.setattr(C, "summarize", lambda: (summary, ["p: attempted 1x, never completed"]))
+    assert C.main(["--check"]) == 1
 
 
 def test_the_committed_summary_regenerates():
