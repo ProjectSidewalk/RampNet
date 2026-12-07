@@ -1,0 +1,145 @@
+# Rio Linda (#309): a new rig, and rolled curbs
+
+**Status (2026-12-07): reviewed, not registered.** `benchmark/rio_linda/` holds 125 panoramas,
+their detections and Jon's `verdicts.json` (single rater). The review found a class the rubric
+didn't cover, **rolled curbs**. Jon ruled after the review that they are **not curb ramps**
+(`benchmark/RUBRICS.md` §1, Class rulings). The verdicts predate the ruling, so they have to be
+brought into line with it (§6) before the split is scored for the board or registered in
+`BENCHMARK_SPLITS`. The bundle is in PR [#309](https://github.com/ProjectSidewalk/RampNet/pull/309).
+The labeler run is in [sidewalk-auto-labeler PR 204](https://github.com/ProjectSidewalk/sidewalk-auto-labeler/pull/204).
+
+## 1. What the split is for
+
+- **Deployment target.** Rio Linda, CA, is a Project Sidewalk city (`rio-linda-ca`, crowd labelling since
+  2026-12-02) whose imagery is Mapillary. The split measures the detector on that imagery before
+  any AI labels are sent.
+- **A new rig.** Every pano in the run is a Labpano Pilot One at 7680x3840, from one contributor
+  (`marker_geo1`, CC BY-SA 4.0), captured 2026-01/02. No other split uses this camera, so no
+  other city's precision and recall carry over.
+- **A new streetscape.** Unincorporated Sacramento County builds rolled curbs as the residential
+  standard (§4). No earlier split had them at this density.
+
+## 2. The bundle
+
+| | |
+|---|---|
+| source run | labeler `runs/rio_linda/results.jsonl` (sha256 `bfb226f2…`): 20,251 Mapillary 360 panos, 16,462 after 5 m thinning; main `406a2c9`; model `606a1195`; klone job 43901827 |
+| sample | 5 top / 95 random / 25 empty, seed 0, min confidence 0.55, 30 m spacing (`sample.json`) |
+| imagery | 125 native panos pinned in `imagery_manifest.json` (digest `b1aaa9c488521a84`); `panos/` git-ignored |
+| archive | `makelab2:/projects/makeabilitylab/sidewalk-auto-labeler/runs/rio_linda/`, including `benchmark_bundle_309/panos/` (verified with `rio_linda_stage_2026-12-06.SHA256SUMS`) |
+| overlay | an opaque logo patch over the nadir on every pano, measured by `scripts/analysis/nadir_band_match.py` into `nadir_band.json`: y 0.756–0.779 on the pickup mount (123 panos), 0.729 on a flat-rack mount (2), the latter above the labeler's 0.772 rig mask |
+
+## 3. The review as made (2026-12-06/07, before the ruling)
+
+`python scripts/score_validation.py benchmark/rio_linda`, duplicates scored as false positives:
+
+| subset | precision (95% CI) | recall (95% CI) |
+|---|---|---|
+| unbiased (random + empty, 120 panos) | **0.863** (0.783–0.916), 88 / 102 | **0.667** (0.583–0.741) |
+| all 125 | 0.886 | 0.677 |
+
+25 detections and 60 missed-ramp marks were `unsure`, plus 1 duplicate. Juneau, for comparison,
+scored 0.978 / 0.664 unbiased.
+
+**The unsure missed marks are partial.** Jon marked rolled-curb corners mainly in panos where
+RampNet had already called one corner a ramp. Many rolled corners elsewhere carry no mark, so
+the marks can't be used to count rolled corners or to score recall either way.
+
+## 4. Rolled curbs: what they are
+
+A rolled curb is a low, curved curb face that a car can drive over, so a driveway can go
+anywhere along the frontage without cutting the curb. Where the sidewalk is attached, a rolled
+curb at a corner gives a sloped transition to the street that looks like a curb ramp but isn't
+built as one.
+
+- **The governing standard.** Sacramento County Improvement Standards, Section 4, §4-19: "Type
+  1A Curb and Gutter has a curb that has a rolled shape so as to allow vehicle access across the
+  curbing, as with a driveway, at any location. Type 1A Curb and Gutter shall be standard on
+  Minor Residential and Primary Residential streets with attached (monolithic) sidewalk."
+  Standard Drawing 4-30 (03/2018) draws Type 1A rising about 3⅝ in over 10 in, roughly 36%.
+- **The County's ramps are built in vertical curb.** Drawing 4-56 builds corner ramps (8.3%
+  maximum, with a detectable warning surface) in "Type 2 Reinforced Curb", and §4-19 requires
+  Type 2 Reinforced at curb extensions on residential streets whichever curb the street uses.
+  Drawing 4-16 allows Type 1A on the outside of an elbow but notes "only one sidewalk ramp on
+  outside of curve required". The rolled curb alone doesn't count as the ramp.
+- **City of Sacramento** Standard Drawing T-11 (April 2020) shows its rolled "Type 1" beside
+  the vertical "Type 2". T-221 (speed humps) adds bollards "on sidewalks with rolled curbs" and
+  none "where Type 2 curb & gutter is present", because drivers can go around the hump over a
+  rolled curb. Rio Linda is unincorporated, so the County standard, not the City's, applies.
+- **FHWA**, *Designing Sidewalks and Trails for Access, Part II* (2001), §5.6: "design a rolled
+  curb and eliminate the driveway ramp. Drivers are able to travel over the curb, so the
+  sidewalk corridor can remain level. Rolled curbs are most common in residential
+  neighborhoods." Figure 5-9 calls it an "ACCEPTABLE DESIGN" for driveways. The guide's
+  curb-ramp chapter doesn't offer it as a ramp.
+- **Highway terms.** FHWA's *Flexibility in Highway Design*: "There are two types of curbs:
+  barrier and mountable." The AASHTO Green Book's terms are vertical and sloping (quoted
+  secondhand in a National Academies report; the Green Book itself is paywalled and not read).
+- **Accessibility standards.** A curb ramp's running slope is 1:12 maximum and its cross slope
+  1:48 (2010 ADA Standards §406.1; PROWAG R304.2). A rolled curb is about four times steeper.
+- **The one user study found.** City of Toronto, *Accessibility-Focused Site Visits* (Aug 2023),
+  p. 8: wheelchair users said a 33% rolled curb between a multi-use trail and a sidewalk "felt
+  safer than a barrier curb", and its design "allows for cane detection". That curb was 2 in high
+  at a trail edge, not at a street crossing. Some users can cross a gentle rolled curb; that
+  doesn't make it a ramp.
+
+Sources:
+
+- [Sacramento County Improvement Standards](https://development.saccounty.gov/us/en/county-engineering/improvement-standards.html)
+  (Section 4 PDF: §4-19 on p. 31, Drawing 4-30 on p. 68, 4-56 on p. 90)
+- [City of Sacramento transportation standard drawings](https://www.cityofsacramento.gov/content/dam/portal/dou/Specs-Drawings/Transportation.pdf)
+  (T-11 on p. 1, T-221 on p. 40)
+- [FHWA sidewalk guide, Part II, ch. 5](https://www.fhwa.dot.gov/environment/bicycle_pedestrian/publications/sidewalk2/sidewalks205.cfm)
+- [FHWA curbs](https://www.fhwa.dot.gov/planning/css/resources/csecurbs)
+- [Green Book curb types, via NAP](https://nap.nationalacademies.org/read/13849/chapter/2)
+- [Access Board ADA guide, ch. 4](https://www.access-board.gov/ada/guides/chapter-4-ramps-and-curb-ramps/)
+- [PROWAG technical requirements](https://www.access-board.gov/prowag/technical.html)
+- [Toronto site visits](https://www.toronto.ca/wp-content/uploads/2024/08/9776-Accessibility-Focused-Site-Visits-Aug-11-Final-AODA.pdf)
+- [City of Vancouver, WA, T01-01B](https://www.cityofvancouver.us/wp-content/uploads/2024/03/T01-01B.pdf)
+  (note 10: thickened sidewalk behind rolled curb and gutter)
+
+Not established: when Rio Linda's existing rolled curbs were built. The County's 1973 standards
+on the same page are a scan with no text, and weren't searched.
+
+## 5. What the unsure points were
+
+Jon's notes are per pano, so `benchmark/rio_linda/rolled_curb_causes.json` records Claude's read
+of each unsure point. Each read comes from a native-resolution crop centred on the point, and
+each entry is keyed by pano and its index in `dets` or `missed`. These are **not verdicts**.
+
+| cause | unsure detections | unsure missed marks |
+|---|---|---|
+| rolled curb at a corner, no separate ramp | 18 | 15 |
+| rolled curb at a driveway apron | 0 | 4 |
+| other (flush commercial corner, island, gravel shoulder, …) | 5 | 4 |
+| too far or small to call from a crop | 2 | 37 |
+
+Five detections that Jon marked **correct** sit on rolled-curb panos and are real ramps: two
+with yellow tactile warnings and two grooved ramps cut into the rolled curb (pano notes
+1408697707119700, 1664036831670865, 1869081520638531), plus a trail crossing with a tactile mat.
+The ruling keeps these as curb ramps.
+
+## 6. The ruling's effect, and what's left to do
+
+Provisional unbiased precision, recall unchanged at 0.667:
+
+| unsure detections counted as | precision | 95% CI |
+|---|---|---|
+| abstaining (the review as made) | 0.863 | 0.783–0.916 |
+| **the 16 rolled-curb ones false, the other 5 abstaining** | **0.746** | 0.660–0.816 |
+| all 21 false | 0.715 | 0.630–0.788 |
+
+These use Claude's cause reads. To make the split official:
+
+1. **Jon re-rates the 25 unsure detections** under the ruling: rolled curb → false, everything
+   else as he judges. `rolled_curb_causes.json` lists them with Claude's read.
+2. **Jon removes the missed marks on rolled corners** (15 by Claude's read). They aren't missed
+   ramps under the ruling. Then he rechecks the 37 "too far" marks.
+3. **Jon writes the `review_notes` block** (confidence, caveats), which the scorer prints above
+   the numbers.
+4. Score, then decide registration. Expect lower precision than other US cities for a reason the
+   model can't see from one view: a rolled corner and a ramp look alike from the street.
+
+**Downstream.** In Rio Linda, a RampNet CurbRamp label on a rolled corner is a false label,
+and the crowd would label that corner NoCurbRamp. Submission to `rio-linda-ca` is on hold until
+the re-rate gives a precision to decide on. The training implication (rolled curbs as hard
+negatives) is open.
