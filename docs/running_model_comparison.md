@@ -164,9 +164,15 @@ python scripts/model_comparison/compare.py benchmark/sao_paulo --models gemini:g
 #   --gemini-confidence                 integer 0-100 score per box -> a PR curve, --sweep works
 #   --gemini-exemplars NAME             benchmark/prompt_opt_276/exemplars/NAME.json shown first
 #   --gemini-thinking-level low|...     Gemini 3 thinking level
+#   --gemini-target-noun TEXT           the class the confidence sentence names (default curb
+#                                       ramp; #274 crosswalk legs: "marked crosswalk")
 # Run-time only, never in the key: --gemini-concurrency N (views in flight per pano, results
-# in view order so detections are identical) and --gemini-debug-dump DIR (raw text, finish
-# reason, build and tokens per call, for reading what a model actually answered).
+# in view order so detections are identical), --gemini-debug-dump DIR (raw text, finish
+# reason, build and tokens per call, for reading what a model actually answered), and the
+# #274 additions: --gemini-raw-out FILE (one JSON line per call, written before the pano is
+# cached), --gemini-retry-attempts N / --gemini-retry-max-delay S (the SDK retry budget),
+# --gemini-labels k=v,... (request labels for billing attribution) and --stop-at ISO (no new
+# pano after that time; exit 4). See docs/crosswalk_gemini_legs_274.md.
 ```
 
 Every one of those flags exists with the same default in `export_model_cache.py`,
