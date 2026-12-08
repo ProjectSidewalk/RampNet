@@ -80,8 +80,8 @@ def test_great_circle_matches_the_geodesic_used_by_stage_1():
 
     The dependency-free form is spherical and Geod is ellipsoidal (WGS84). Their
     azimuths differ by up to about (1 - M/N) / 2 rad, where M and N are the
-    meridional and prime-vertical radii: about 0.11 deg at 40.7 N (0.080 deg
-    measured here) and under 0.2 deg at any latitude. So the bound is 0.25 deg,
+    meridional and prime-vertical radii: about 0.11 deg at 40.7 N (up to 0.111
+    deg on this test's grid) and under 0.2 deg at any latitude. So the bound is 0.25 deg,
     still more than ten times inside the residual. It was 0.01 deg, which only
     held on machines without pyproj, where this test skips."""
     pyproj = __import__("importlib").util.find_spec("pyproj")

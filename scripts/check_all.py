@@ -168,7 +168,8 @@ REGISTRY: list = [
             "analysis_out/stage1_crosswalk_detector_274/v2_labels/s4_matched/",
             "analysis_out/stage1_crosswalk_detector_274/v2_labels/s5_matched/",
             "analysis_out/stage1_crosswalk_detector_274/v2_labels/scores.json"),
-      note="the (b') part (bprime-score) runs only where pyproj is installed; CI skips it and says so"),
+      note="the (b') part (bprime-score) runs only where pyproj is installed (requirements-dev.txt has it, "
+           "so CI runs it); without pyproj it skips and says so"),
     E("yolo_geometry_51", (AN + "yolo_geometry_51.py", "--check"),
       "YOLO control leg reproduces its scoreboard row; committed JSON matches a fresh read (#51)",
       pins=("docs/data/yolo_geometry_51/", "docs/data/yolo_geometry_51.json")),

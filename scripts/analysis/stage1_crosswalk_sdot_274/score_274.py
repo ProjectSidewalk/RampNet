@@ -100,13 +100,16 @@ def finite(v):
 
 
 def rounded(v, nd):
-    """`v` with every float rounded to `nd` decimals (bools, ints and strings untouched).
+    """`v` with every float rounded to `nd` decimals (bools, ints and strings untouched). Adding 0.0 turns a
+    negative zero into 0.0, so a value that rounds to zero writes the same bytes whichever side it drifted to.
 
     >>> rounded({"a": [0.1 + 0.2, 3, True, "x"]}, 9)
     {'a': [0.3, 3, True, 'x']}
+    >>> rounded([-1e-16, 1e-16], 9)
+    [0.0, 0.0]
     """
     if isinstance(v, float):
-        return round(v, nd)
+        return round(v, nd) + 0.0
     if isinstance(v, dict):
         return {k: rounded(x, nd) for k, x in v.items()}
     if isinstance(v, (list, tuple)):
