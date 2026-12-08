@@ -10,6 +10,12 @@ between the two is under ``--tol``. The band top for i is the topmost row from w
 row down to the bottom matches j, minimised over all j. A mount that places the patch
 higher (Rio Linda has two) still finds its own match, as long as two panos share it.
 
+Limits (review 1 of #309; none warns): a mount with only one pano has no partner of its own,
+so it can take the other mount's top (where the patches' bottom rows agree) or ``None``; imagery that
+happens to match above the patch, or a patch that starts above ``first_row``, reads as
+``first_row`` (y 0.586 at the defaults); and taking the minimum over every other pano biases
+a top upward. ``--tol`` is the only knob on the command line. Treat tops as +-0.01.
+
 Writes ``benchmark/<split>/nadir_band.json`` in the format ``gt_gallery.py`` reads.
 
 Usage::

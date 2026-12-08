@@ -2,7 +2,7 @@
  "band_top_y_max": 0.7793,
  "band_top_y_median": 0.7617,
  "band_top_y_min": 0.7285,
- "caveat": "Every pano carries the same opaque nadir logo patch. Two mounts: 123 panos with the pickup roof in frame measure 0.756-0.779; 2 panos (1213667447386363, 779661511817779) with a flat rack and no roof in frame measure 0.729, which agrees with an eyeball check of both on 2026-12-06 (about 0.73 at the centre column). The patch's top edge is curved, highest at the image centre, and this row-mean method reads close to the centre, so treat values as +-0.01. The rig mask (NADIR_MASK_DEG 49 = y 0.772) does not cover the 0.729 mount's band.",
+ "caveat": "Every pano carries the same opaque nadir logo patch. Two mounts: 123 panos with the pickup roof in frame measure 0.756-0.779; 2 panos (1213667447386363, 779661511817779) with a flat rack and no roof in frame measure 0.729, which agrees with an eyeball check of both on 2026-12-06 (about 0.73 at the centre column). The patch's top edge is curved, highest at the image centre, and this row-mean method reads close to the centre, so treat values as +-0.01. The labeler's rig mask (NADIR_MASK_DEG 49 = y 0.7722) starts below the band top on 120 of 125 panos, so a strip of the patch is unmasked on most panos: up to 0.016 high on the pickup mount (within the +-0.01 on 50 panos) and 0.044 on the flat-rack mount. No scoring effect: the lowest detection in the bundle is at y 0.680.",
  "method": {
   "band_top": "topmost row from which every row to the bottom matches, minimised over all other panos",
   "downsample": "1024x512 bilinear, rows from 300 down",

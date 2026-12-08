@@ -1,5 +1,5 @@
 {
- "what": "Claude's read of the cause of each point Jon marked unsure in the 2026-12-06/07 review, from a 1400x900 native-resolution crop centred on the point. These are NOT reviewer verdicts. 'index' is the position in verdicts.json panos[pano].dets (unsure_detection) or panos[pano].missed (unsure_missed).",
+ "what": "Claude's read of the cause of each point Jon marked unsure in the 2026-12-06/07 review, from a 1400x900 native-resolution crop centred on the point. These are NOT reviewer verdicts. 'index' is the position in verdicts.json panos[pano].dets (unsure_detection) or panos[pano].missed (unsure_missed). It describes verdicts revision 1 (commit e5f90cfa): revision 2 (0dae05e2) set 1622033825655328 dets[1] to false and added two unsure missed marks on 1171079458212878 that are not read here, and the ruling (f9224b9a) set 20 of these unsure detections to false. Indices still point at the same points.",
  "classifier": "Claude Code, Opus 5.5 (claude-opus-5-5), 2026-12-07",
  "causes": {
   "rolled_curb": "a rolled (Type 1A) curb at a corner with no separate cut ramp",

@@ -1,11 +1,21 @@
 # Rio Linda (#309): a new rig, and rolled curbs
 
-**Status (2026-12-07): reviewed, rolled-curb ruling applied (§6), not registered.** `benchmark/rio_linda/` holds 125 panoramas,
+**Status (2026-12-07): reviewed, rolled-curb ruling applied (§6), not in `BENCHMARK_SPLITS`.** `benchmark/rio_linda/` holds 125 panoramas,
 their detections and Jon's `verdicts.json` (single rater). The review found a class the rubric
 didn't cover, **rolled curbs**. Jon ruled after the review that they are **not curb ramps**
 (`benchmark/RUBRICS.md` §1, Class rulings). The ruling was applied to the verdicts from Jon's own
-per-pano reasons (§6): unbiased precision is **0.739** and recall **0.667**. The split is not yet
-registered in `BENCHMARK_SPLITS`. The bundle is in PR [#309](https://github.com/ProjectSidewalk/RampNet/pull/309).
+per-pano reasons (§6): unbiased precision is **0.739** and recall **0.667**.
+
+**Registration, precisely.** Rio Linda is not in `BENCHMARK_SPLITS` (`scripts/export_benchmark.py`),
+`low_floor_sweep.ALL_SPLITS` or `rampnet.eval`'s `PINNED_SPLITS` / `POOLED_SPLITS`, so analyses
+that name their splits don't include it. But
+`rampnet.bundles.scored_splits()` treats any bundle with a `verdicts.json` as scored, so its
+consumers already count it: `cascade_cost_35.py --summary` lists it as a gap (no op_cache), with
+the committed `analysis_out/cascade_cost_35/summary.json` regenerated to match, and
+`benchmark_power_135.py` discovers it. The seam audit in
+`analysis_out/seam_nms_default_248/bounds.json` reads every `benchmark/*/records.jsonl` and now
+lists it too (0 seam peaks). Whether `scored_splits()` should count it before registration is
+open (below). The bundle is in PR [#309](https://github.com/ProjectSidewalk/RampNet/pull/309).
 The labeler run is in [sidewalk-auto-labeler PR 204](https://github.com/ProjectSidewalk/sidewalk-auto-labeler/pull/204).
 
 ## 1. What the split is for
@@ -27,7 +37,7 @@ The labeler run is in [sidewalk-auto-labeler PR 204](https://github.com/ProjectS
 | sample | 5 top / 95 random / 25 empty, seed 0, min confidence 0.55, 30 m spacing (`sample.json`) |
 | imagery | 125 native panos pinned in `imagery_manifest.json` (digest `b1aaa9c488521a84`); `panos/` git-ignored |
 | archive | `makelab2:/projects/makeabilitylab/sidewalk-auto-labeler/runs/rio_linda/`, including `benchmark_bundle_309/panos/` (verified with `rio_linda_stage_2026-12-06.SHA256SUMS`) |
-| overlay | an opaque logo patch over the nadir on every pano, measured by `scripts/analysis/nadir_band_match.py` into `nadir_band.json`: y 0.756–0.779 on the pickup mount (123 panos), 0.729 on a flat-rack mount (2), the latter above the labeler's 0.772 rig mask |
+| overlay | an opaque logo patch over the nadir on every pano, measured by `scripts/analysis/nadir_band_match.py` into `nadir_band.json`: y 0.756–0.779 on the pickup mount (123 panos), 0.729 on a flat-rack mount (2). The labeler's rig mask starts at y 0.772 (49° dip), so on 120 of 125 panos (the 2 flat-rack ones included) a strip of the patch's top edge is unmasked: up to 0.016 high on the pickup mount, within the stated ±0.01 on 50 panos, and 0.044 on the flat rack. No scoring effect: the lowest detection in the bundle is at y 0.680 |
 
 ## 3. The review as made (2026-12-06/07, before the ruling)
 
@@ -113,13 +123,14 @@ each entry is keyed by pano and its index in `dets` or `missed`. These are **not
 | other (flush commercial corner, island, gravel shoulder, …) | 5 | 4 |
 | too far or small to call from a crop | 2 | 37 |
 
-Five detections that Jon marked **correct** sit on rolled-curb panos and are real ramps. At
-these spots the section was lowered further to the street than the rolled curb, and the
-lowered section carries yellow tactile warnings (two) or grooves (two); see pano notes
-1408697707119700, 1664036831670865 and 1869081520638531. The fifth is a trail crossing with a
-tactile mat. The ruling keeps these as curb ramps because of the lowered section, not the
-surface treatment. (That the section was lowered is Jon's
-read of the imagery, 2026-12-07.)
+Four detections that Jon marked **correct** are, by his notes, real ramps on a rolled-curb
+street: 1408697707119700 dets[0] and dets[2] (yellow tactile warnings), 1869081520638531
+dets[0] (grooves "put into that design") and 1664036831670865 dets[0] ("a grooved curb ramp in
+front of a driveway"). At these spots the section was lowered further to the street than the
+rolled curb. The ruling keeps these as curb ramps because of the lowered section, not the
+surface treatment. (That the section was lowered is Jon's read of the imagery, 2026-12-07.) In
+all, 10 `true` detections sit on the 9 panos whose notes mention rolled or sloped curbs (the
+first three above among them); §6 covers the rest.
 
 ## 6. The ruling applied (2026-12-07)
 
@@ -130,6 +141,16 @@ was applied **without re-rating**. Claude, at Jon's direction, set to false the 
 detections on the 17 panos whose notes give a rolled or sloped curb as the reason**. They are
 listed in `verdicts.json` `review_notes`. Where Jon's notes and Claude's crop reads
 (`rolled_curb_causes.json`) differed, the notes decided.
+
+**`true` verdicts were not re-examined.** The ruling was applied only to `unsure` detections. The
+10 `true` detections on the 9 panos whose notes mention rolled or sloped curbs keep the verdicts Jon
+gave before the ruling. Review 1 of #309 looked at some of them in native-resolution crops:
+2437175733372908 dets[0] (`true`, confidence 0.61) shows a rolled corner with no tactile surface
+or grooves the reviewer could see; 1670916487228193 dets[0] (`true`) is similarly hard to call;
+2143733846456038 dets[0] is clearly a grooved ramp. It also noted that 1408697707119700 dets[3],
+now `false` under the ruling, sits on the corner apex next to a grooved panel on the same
+corner. A `true` → `false` flip on a random-stratum pano moves unbiased precision by about 0.008
+(87 / 119 = 0.731). Whether these get a second look is Jon's call (below).
 
 `python scripts/score_validation.py benchmark/rio_linda`:
 
@@ -158,6 +179,10 @@ rolled corners were only partly marked.
    cities for a reason one view doesn't fix: a rolled corner and a ramp look alike from the
    street.
 2. A ruling on parallel ramped driveway crossings.
+3. Whether `rampnet.bundles.scored_splits()` consumers should count Rio Linda before it is
+   registered (today they do, because `verdicts.json` exists; see the status note above).
+4. Whether the `true` verdicts on rolled-curb panos get a second look under the ruling
+   (2437175733372908 and 1670916487228193 first; 1408697707119700 dets[3] with them).
 
 **Downstream.** In Rio Linda, a RampNet CurbRamp label on a rolled corner is a false label,
 and the crowd would label that corner NoCurbRamp. Submission to `rio-linda-ca` is on hold, now

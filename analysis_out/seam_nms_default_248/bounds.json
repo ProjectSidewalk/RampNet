@@ -2807,6 +2807,11 @@
    "pairs_floor": 0
   },
   {
+   "file": "benchmark/rio_linda/records.jsonl",
+   "strip_floor": 0,
+   "pairs_floor": 0
+  },
+  {
    "file": "benchmark/sao_paulo/records.jsonl",
    "strip_floor": 0,
    "pairs_floor": 0

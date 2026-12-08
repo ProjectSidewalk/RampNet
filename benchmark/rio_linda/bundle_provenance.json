@@ -1,6 +1,6 @@
 {
   "split": "rio_linda",
-  "status": "staged 2026-12-06, UNREVIEWED: no verdicts.json, so not a split yet; not in BENCHMARK_SPLITS or ALL_SPLITS",
+  "status": "staged 2026-12-06; reviewed 2026-12-07 (verdicts.json, reviewer jonf, single rater, confidence medium), with the rolled-curb ruling (benchmark/RUBRICS.md section 1) applied to 20 unsure detections; not registered (not in export_benchmark.BENCHMARK_SPLITS, low_floor_sweep.ALL_SPLITS or rampnet.eval's PINNED_SPLITS / POOLED_SPLITS), but rampnet.bundles.scored_splits() already counts it because verdicts.json exists; see docs/rio_linda_split_309.md",
   "imagery": {
     "source": "mapillary",
     "rig": "Labpano Pilot One, all 125 panos (and all 16,462 in the run); a rig no other split uses",
