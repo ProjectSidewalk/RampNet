@@ -166,3 +166,5 @@ benchmark/prompt_opt_276/neon_runs/**  -text
 # ...but never an image, should one be committed there (review 2 of PR 310).
 analysis_out/prompt_opt_276/**/*.jpg   binary
 analysis_out/prompt_opt_276/**/*.png   binary
+# The #276 prompt files: tests/test_neon_276.py hashes the r1 prompt's bytes (review of PR 310).
+benchmark/prompt_opt_276/prompts/*.txt text eol=lf
