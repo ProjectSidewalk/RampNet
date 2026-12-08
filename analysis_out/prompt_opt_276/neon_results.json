@@ -1,0 +1,234 @@
+{
+ "issue": "ProjectSidewalk/RampNet#276",
+ "step": "neon",
+ "model": "gemini-4-neon",
+ "arms": {
+  "zs": null,
+  "r1": "prompt276-argon-r1"
+ },
+ "threshold": 0.0,
+ "draws": 2000,
+ "seed": 276,
+ "coverage": {
+  "1:laurens_mapillary": {
+   "complete": true,
+   "paired": 94,
+   "n": 94,
+   "zs": 94,
+   "r1": 94
+  },
+  "1:bayonne": {
+   "complete": false,
+   "paired": 0,
+   "n": 125,
+   "zs": 0,
+   "r1": 0
+  },
+  "2:laurens_mapillary": {
+   "complete": true,
+   "paired": 94,
+   "n": 94,
+   "zs": 94,
+   "r1": 94
+  },
+  "2:bayonne": {
+   "complete": false,
+   "paired": 0,
+   "n": 125,
+   "zs": 0,
+   "r1": 0
+  },
+  "3:laurens_mapillary": {
+   "complete": true,
+   "paired": 94,
+   "n": 94,
+   "zs": 94,
+   "r1": 94
+  },
+  "3:bayonne": {
+   "complete": false,
+   "paired": 0,
+   "n": 125,
+   "zs": 0,
+   "r1": 0
+  }
+ },
+ "per_run": [
+  {
+   "run": "1",
+   "split": "laurens_mapillary",
+   "complete": true,
+   "panos": 94,
+   "f1": {
+    "zs": 0.83,
+    "r1": 0.8453
+   },
+   "pr": {
+    "zs": {
+     "precision": 0.9216,
+     "recall": 0.755,
+     "boxes": 204
+    },
+    "r1": {
+     "precision": 0.9238,
+     "recall": 0.7791,
+     "boxes": 210
+    }
+   },
+   "delta": 0.0153,
+   "ci95": [
+    -0.007,
+    0.041
+   ],
+   "p": 0.182
+  },
+  {
+   "run": "2",
+   "split": "laurens_mapillary",
+   "complete": true,
+   "panos": 94,
+   "f1": {
+    "zs": 0.8366,
+    "r1": 0.8484
+   },
+   "pr": {
+    "zs": {
+     "precision": 0.9143,
+     "recall": 0.7711,
+     "boxes": 210
+    },
+    "r1": {
+     "precision": 0.9369,
+     "recall": 0.7751,
+     "boxes": 206
+    }
+   },
+   "delta": 0.0118,
+   "ci95": [
+    -0.0112,
+    0.0351
+   ],
+   "p": 0.283
+  },
+  {
+   "run": "3",
+   "split": "laurens_mapillary",
+   "complete": true,
+   "panos": 94,
+   "f1": {
+    "zs": 0.8326,
+    "r1": 0.8391
+   },
+   "pr": {
+    "zs": {
+     "precision": 0.922,
+     "recall": 0.759,
+     "boxes": 205
+    },
+    "r1": {
+     "precision": 0.9147,
+     "recall": 0.7751,
+     "boxes": 211
+    }
+   },
+   "delta": 0.0065,
+   "ci95": [
+    -0.014,
+    0.0313
+   ],
+   "p": 0.6
+  }
+ ],
+ "primary": {
+  "splits": [
+   "laurens_mapillary"
+  ],
+  "runs": [
+   {
+    "run": "1",
+    "macro_f1": {
+     "zs": 0.83,
+     "r1": 0.8453
+    },
+    "delta": 0.0153,
+    "ci95": [
+     -0.007,
+     0.041
+    ],
+    "p": 0.182
+   },
+   {
+    "run": "2",
+    "macro_f1": {
+     "zs": 0.8366,
+     "r1": 0.8484
+    },
+    "delta": 0.0118,
+    "ci95": [
+     -0.0112,
+     0.0351
+    ],
+    "p": 0.283
+   },
+   {
+    "run": "3",
+    "macro_f1": {
+     "zs": 0.8326,
+     "r1": 0.8391
+    },
+    "delta": 0.0065,
+    "ci95": [
+     -0.014,
+     0.0313
+    ],
+    "p": 0.6
+   }
+  ],
+  "floor": 0.0092,
+  "reading": "not confirmed"
+ },
+ "argon_same_panos": [
+  {
+   "argon_run": 1,
+   "neon_runs": [
+    "1",
+    "2",
+    "3"
+   ],
+   "split": "laurens_mapillary",
+   "panos": 94,
+   "f1": {
+    "zs": 0.714,
+    "r1": 0.7743
+   }
+  },
+  {
+   "argon_run": 2,
+   "neon_runs": [
+    "1",
+    "2",
+    "3"
+   ],
+   "split": "laurens_mapillary",
+   "panos": 94,
+   "f1": {
+    "zs": 0.7453,
+    "r1": 0.7667
+   }
+  },
+  {
+   "argon_run": 3,
+   "neon_runs": [
+    "1",
+    "2",
+    "3"
+   ],
+   "split": "laurens_mapillary",
+   "panos": 94,
+   "f1": {
+    "zs": 0.786,
+    "r1": 0.7747
+   }
+  }
+ ]
+}

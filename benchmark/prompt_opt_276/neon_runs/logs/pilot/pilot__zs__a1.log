@@ -1,0 +1,34 @@
+# D:\Git\RampNet\.venv\Scripts\python.exe C:\Users\jonf\AppData\Local\Temp\claude\s\609814586627\scratchpad\wt-276-neon\scripts\model_comparison\compare.py D:/Git/RampNet/benchmark\sao_paulo --models gemini:gemini-4-neon --gemini-confidence --gemini-concurrency 3 --gemini-retry-attempts 10 --gemini-retry-max-delay 120 --gemini-labels experiment=prompt276-neon,arm=zs,run=pilot --gemini-raw-out C:\Users\jonf\AppData\Local\Temp\claude\s\609814586627\scratchpad\wt-276-neon\benchmark\prompt_opt_276\neon_runs\raw\pilot\zs\sao_paulo.jsonl --pano-list C:\Users\jonf\AppData\Local\Temp\claude\s\609814586627\scratchpad\wt-276-neon\benchmark\prompt_opt_276\neon_runs\chunks\pilot.txt --cache-dir C:\Users\jonf\AppData\Local\Temp\claude\s\609814586627\scratchpad\wt-276-neon\benchmark\prompt_opt_276\neon_runs\cache\pilot --usage-log D:\Git\RampNet\analysis_out\usage_log.jsonl --stop-at 2026-12-07T03:30:00-08:00
+--pano-list C:\Users\jonf\AppData\Local\Temp\claude\s\609814586627\scratchpad\wt-276-neon\benchmark\prompt_opt_276\neon_runs\chunks\pilot.txt: 10 pano(s)
+Bundle: D:/Git/RampNet/benchmark\sao_paulo  (10 scored panos)  match radius 0.022  ground truth: reviewer-confirmed ramps + missed marks
+Detection cache: C:\Users\jonf\AppData\Local\Temp\claude\s\609814586627\scratchpad\wt-276-neon\benchmark\prompt_opt_276\neon_runs\cache\pilot
+
+[gemini-4-neon] API usage this run: 60 calls, 90,420 in / 74,953 out tokens (73,599 thinking)  ~=$1.40 (pricing as of 2026-12-06)
+[gemini-4-neon] time this run: 596.0s wall  (3.8s model load, 592.2s inference over 10 pano(s), 59.22 s/pano)
+[gemini-4-neon] served by: gemini-4-neon (60 calls)
+[gemini-4-neon] usage logged to D:\Git\RampNet\analysis_out\usage_log.jsonl
+[gemini-4-neon] ledger now: 602 rows, $1,698.10, 422.0 h (of which $101.90 recovered, not measured)
+model                                     P          95% CI      R          95% CI     F1     AP       tp/fp/fn/ign
+-------------------------------------------------------------------------------------------------------------------
+gemini-4-neon                         0.571   (0.250-0.842)  0.444   (0.189-0.733)  0.500  0.378            4/3/5/1
+AP: all-point interpolated, over the recall-confirmed panos, from the full confidence range (--op-threshold does not truncate it); '-' = no calibrated per-box score.
+
+--- RampNet verdict-based cross-check ---
+Panos fully judged:   125 (of 125 seen)
+Detections judged:    214  (correct 190, incorrect 24)
+Detections duplicate: 1  (redundant hits on an already-counted ramp; folded into the numbers above per this run's duplicate scoring)
+Detections unsure:    37  (abstained — not in precision or recall)
+Missed ramps marked:  91  (+43 unsure, abstained)
+Precision: 0.888  (95% CI 0.839-0.923)
+Recall:    0.676  (95% CI 0.619-0.728)  [vs ramps visible in the 125 recall-pool panos]
+
+threshold   kept  precision   recall
+     0.55    214      0.888    0.676
+     0.60    197      0.909    0.637
+     0.65    185      0.930    0.612
+     0.70    167      0.928    0.552
+     0.75    146      0.938    0.488
+     0.80    128      0.953    0.434
+     0.85     96      0.979    0.335
+     0.90     59      1.000    0.210
+     0.95     23      1.000    0.082

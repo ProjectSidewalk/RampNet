@@ -18,6 +18,11 @@ plain, not stratified -- 125 panos is too few to stratify on anything but luck.
 
 manual_gold-250 is the budgeted version of the 1,000-pano manual_gold split for the
 non-zero-shot arms (the full 1,000 is run only for the zero-shot baselines).
+
+``neon_sets.json`` holds the Neon re-run's sets (docs/vlm_prompt_276_neon.md): the pilot
+(the first 10 of dev_select) and, for each open-pool split, a seeded order of its panos cut
+into 20-pano chunks. Both arms run the same chunk at the same time, so a run cut by the
+clock leaves a random, paired subset of the split.
 """
 import argparse
 import json
@@ -34,6 +39,10 @@ SAO_PAULO_SPLIT = os.path.join(OUT_DIR, "sao_paulo_split.json")
 MANUAL_GOLD_250 = os.path.join(OUT_DIR, "manual_gold_250.json")
 DEV_TRAIN_N = 60
 MANUAL_GOLD_N = 250
+NEON_SETS = os.path.join(OUT_DIR, "neon_sets.json")
+NEON_PILOT_N = 10
+NEON_CHUNK = 20
+NEON_SPLITS = ("laurens_mapillary", "bayonne")
 
 
 def _gts(bundle):
@@ -83,6 +92,30 @@ def build_manual_gold_250():
     }
 
 
+def build_neon_sets():
+    with open(SAO_PAULO_SPLIT, encoding="utf-8") as f:
+        dev_select = json.load(f)["dev_select"]
+    order, chunks = {}, []
+    for split in NEON_SPLITS:
+        ids = sorted(_gts(os.path.join(REPO, "benchmark", split)))
+        random.Random(SEED).shuffle(ids)
+        order[split] = ids
+        for k in range(0, len(ids), NEON_CHUNK):
+            chunks.append({"name": f"{split}__{k // NEON_CHUNK:02d}", "split": split,
+                           "panos": ids[k:k + NEON_CHUNK]})
+    return {
+        "issue": "ProjectSidewalk/RampNet#276",
+        "source": ("pilot: the first 10 of sao_paulo_split.json dev_select; order: each "
+                   "split's verdicts.json keys, sorted, then shuffled"),
+        "seed": SEED,
+        "generator": "scripts/analysis/prompt_opt_276_splits.py",
+        "chunk_size": NEON_CHUNK,
+        "pilot": dev_select[:NEON_PILOT_N],
+        "order": order,
+        "chunks": chunks,
+    }
+
+
 def _dump(obj):
     return json.dumps(obj, indent=1) + "\n"
 
@@ -90,9 +123,10 @@ def _dump(obj):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--check", action="store_true",
-                    help="Rebuild both lists and compare with the committed files; exit 1 on drift.")
+                    help="Rebuild every list and compare with the committed files; exit 1 on drift.")
     args = ap.parse_args(argv)
     built = {SAO_PAULO_SPLIT: build_sao_paulo_split(), MANUAL_GOLD_250: build_manual_gold_250()}
+    built[NEON_SETS] = build_neon_sets()
     if args.check:
         bad = 0
         for path, obj in built.items():
@@ -111,6 +145,7 @@ def main(argv=None):
             f.write(_dump(obj))
         extra = (f"dev_train {len(obj['dev_train'])} / dev_select {len(obj['dev_select'])}, "
                  f"GT ramps {obj['gt_ramps']}" if "dev_train" in obj
+                 else f"pilot {len(obj['pilot'])}, {len(obj['chunks'])} chunks" if "chunks" in obj
                  else f"{obj['n_panos']} of {obj['n_source_panos']}, GT ramps {obj['gt_ramps']}")
         print(f"wrote {os.path.relpath(path, REPO)}: {extra}")
     return 0
