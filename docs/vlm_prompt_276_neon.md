@@ -187,14 +187,32 @@ those caches:
 `scripts/check_all.py` runs all three checks (`prompt_276_neon_argon` with
 `--allow local-cache`).
 
-To re-run the calls (Vertex credentials and the open-pool panos needed):
+To re-run the calls (Vertex credentials and the open-pool panos needed), the launcher as
+committed needs four things, or it starts no call:
+
+- **A separate clone.** The output directory is a constant (`OUT`, which is
+  `benchmark/prompt_opt_276/neon_runs/`) and there is no flag for it. In this checkout the
+  committed raw output makes every pano read as done, so the launcher prints "complete" for
+  L1 to L3 and calls nothing, and the committed `pilot_gate.json` makes it skip the pilot. In
+  a throwaway clone, move that clone's `neon_runs/` aside (for example to
+  `neon_runs.committed/`) before running, and never commit from it. Never delete or rewrite
+  `pilot_gate.json` in a checkout you commit from: a launcher that stops before the pilot
+  finishes writes a new gate with `"decision": "stop"` over the committed record.
+- **Clock flags moved forward.** `--stop-new-after`, `--stop-at` and `--kill-at` default to
+  03:00, 03:30 and 04:00 PST on 2026-12-07, the night of the run. Left as they are, the
+  launcher stops before the first pair.
+- **Its own ledger.** The cost guard counts every ledger row labelled
+  `experiment=prompt276-neon`, and the committed ledger already holds $94.34 of them, so the
+  first pair is refused under the $95 cap. Pass `--usage-log <new file>`.
+- The bundle root: `--bundle-root <dir with <split>/panos>`.
 
 ```bash
-python scripts/model_comparison/run_neon_276.py --bundle-root <dir with <split>/panos>
+python scripts/model_comparison/run_neon_276.py --bundle-root <dir with <split>/panos> \
+    --usage-log <new ledger file> --stop-new-after <ISO time> --stop-at <ISO time> \
+    --kill-at <ISO time>
 ```
 
-It resumes from `neon_runs/pilot_gate.json` if that file exists; delete it (and give the run
-its own `neon_runs/` copy) to start over.
+Follow-up, not done here: an output-directory flag would remove the need for a separate clone.
 
 ## Where each number lives
 
