@@ -13,8 +13,8 @@ directory and compares each output with the committed copy, byte for byte:
   s4 -> s5);
 * root_v3's 166 negatives (`export_stage2.confirmed_negatives`): the card ids and the counts in its manifest.
 
-Where pyproj is installed (it is not in requirements-dev.txt, so CI skips this part), also `bprime-score` from the
-committed pano-data extract `bprime/seattle_pano_data_bprime.psv`: the (b') `nodes.csv` of v2_labels (s2, s3),
+Where pyproj is installed (requirements-dev.txt has it, so CI runs this part; without it, it skips), also
+`bprime-score` from the committed pano-data extract `bprime/seattle_pano_data_bprime.psv`: the (b') `nodes.csv` of v2_labels (s2, s3),
 s4_matched (s4 guard 3) and s5_matched (s5 guard 6) byte for byte, and their `scores.json` apart from `scored_utc`.
 
 Not covered, because the Stage 2 roots are not in the repo: `score` (guard 1, the (a) tables, the threshold sweeps).
