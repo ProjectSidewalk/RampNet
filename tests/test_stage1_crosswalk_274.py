@@ -12,7 +12,7 @@ import pytest
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(REPO, "scripts", "analysis", "stage1_crosswalk_sdot_274")
 HAS_PYPROJ = importlib.util.find_spec("pyproj") is not None
-# Doctests that project through pilot.geod() (pyproj). Everything else runs without it, as on CI.
+# Doctests that project through pilot.geod() (pyproj). Everything else runs without it.
 NEEDS_PYPROJ = {"score_274.ground_point"}
 
 
@@ -29,7 +29,7 @@ def _load(name):
 @pytest.mark.parametrize("name", ["score_274", "brick_positives", "crowd_arm", "pilot"])
 def test_doctests(name):
     """`python -m doctest` on each script, which plain pytest does not collect. score_274's doctests pin
-    label_hits, paired_recall_diff, pct_interval, audit_rates, recall_matched_threshold and finite."""
+    label_hits, paired_recall_diff, pct_interval, audit_rates, recall_matched_threshold, finite and rounded."""
     mod = _load(name)
     finder, runner = doctest.DocTestFinder(), doctest.DocTestRunner(optionflags=doctest.ELLIPSIS)
     ran = 0
@@ -46,7 +46,7 @@ def test_score_274_has_the_doctests_this_file_relies_on():
     """Guard against the doctest test passing vacuously after a refactor drops the examples."""
     mod = _load("score_274")
     have = {t.name.split(".", 1)[1] for t in doctest.DocTestFinder().find(mod, "score_274") if t.examples}
-    for fn in ("label_hits", "pct_interval", "finite"):
+    for fn in ("label_hits", "pct_interval", "finite", "rounded"):
         assert fn in have, fn
 
 

@@ -249,7 +249,7 @@ def haversine_m(lat1, lon1, lat2, lon2):
     Production computes (and discards) range via pyproj's ellipsoidal inverse;
     at the <=35 m scales here the sphere-vs-ellipsoid difference is <0.3%,
     far below the 4-30 m pick band's sensitivity, and staying dependency-free
-    keeps this module importable in CI (no pyproj in requirements-dev).
+    keeps this module importable without pyproj.
     """
     r = 6371000.0
     p1, p2 = math.radians(lat1), math.radians(lat2)
