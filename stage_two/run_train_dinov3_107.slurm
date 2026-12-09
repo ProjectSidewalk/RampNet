@@ -31,8 +31,24 @@
 #   RAMPNET_BACKBONE  timm id                           (default: convnext_base.dinov3_lvd1689m)
 #   HF_HOME           Hub cache for the backbone        (default: /gscratch/scrubbed/$USER/hf)
 #   HF_TOKEN_PATH     token file, used if present       (default: $HOME/.cache/huggingface/token)
-#   MAX_STEPS         smoke test only: stop after this many optimizer steps of global batch
-#                     16, whatever the world size (uses --grad-accum). Unset for the real run.
+#   MAX_STEPS         stop after this many optimizer steps of global batch 16, whatever the
+#                     world size (uses --grad-accum 16/world size). Unset for the real run.
+#                     Used for the smoke test and for the one-epoch seed replicates below.
+#   SEED              --seed for train.py (default: 42, the value Run A and A1 used)
+#   CKPT_INTERVAL     with MAX_STEPS: micro-batches between latest_checkpoint.pth writes
+#                     (default 10 x grad accum, for the 20-step smoke test). Must be a
+#                     multiple of the grad accum.
+#
+# One-epoch seed replicates (#107, to read A1 against the 9-seed spread of the 1-epoch
+# ConvNeXt V2 recipe in docs/seed_variance_51_135.md, whose replicates were --seed 1..9).
+# 9,378 optimizer steps of global batch 16 is exactly one epoch, and with the lr constant
+# an epoch-1 checkpoint is a 1-epoch run. One node x 4 GPUs with grad accum 4 sees the same
+# 16 panos per optimizer step as 4 x 4 (the sampler permutation depends only on the seed and
+# the epoch). It writes checkpoints/final_step_9378.pth and skips validation:
+#   RUN_DIR=/gscratch/makelab/jonf/rampnet_dinov3_107_s1; mkdir -p "$RUN_DIR"/{checkpoints,logs}
+#   RAMPNET_ENV=/gscratch/makelab/jonf/envs/sidewalkcv2 RAMPNET_EPOCHS=1 MAX_STEPS=9378 \
+#       SEED=1 CKPT_INTERVAL=2000 sbatch --chdir="$RUN_DIR" --nodes=1 --time=12:00:00 \
+#       --job-name=dinov3_107_s1 stage_two/run_train_dinov3_107.slurm
 #
 # Submit with --chdir=<run dir> on a DURABLE volume, as for Run A: train.py writes
 # latest_checkpoint.pth (the resume file), best_model.pth, runs/ and peek_training/ relative
@@ -72,6 +88,7 @@ ENV_PREFIX="${RAMPNET_ENV:?set RAMPNET_ENV to the conda prefix, e.g. RAMPNET_ENV
 DATA_ROOT="${RAMPNET_DATA:-/gscratch/scrubbed/$USER/rampnet_dataset_v2}"
 EPOCHS="${RAMPNET_EPOCHS:-5}"
 BACKBONE="${RAMPNET_BACKBONE:-convnext_base.dinov3_lvd1689m}"
+SEED="${SEED:-42}"
 PYBIN="$ENV_PREFIX/bin/python"
 TORCHRUN="$ENV_PREFIX/bin/torchrun"
 [ -x "$TORCHRUN" ] || { echo "FATAL: RAMPNET_ENV=$ENV_PREFIX has no bin/torchrun" >&2; exit 1; }
@@ -120,7 +137,10 @@ WORLD_SIZE=$(($SLURM_NNODES * $NPROC_PER_NODE))
 EXTRA=()
 if [ -n "${MAX_STEPS:-}" ]; then
     [ $((16 % WORLD_SIZE)) -eq 0 ] || { echo "FATAL: world size $WORLD_SIZE does not divide global batch 16" >&2; exit 1; }
-    EXTRA=(--max-steps "$MAX_STEPS" --grad-accum $((16 / WORLD_SIZE)) --checkpoint-interval-steps $((10 * 16 / WORLD_SIZE)))
+    ACCUM=$((16 / WORLD_SIZE))
+    INTERVAL="${CKPT_INTERVAL:-$((10 * ACCUM))}"
+    [ $((INTERVAL % ACCUM)) -eq 0 ] || { echo "FATAL: CKPT_INTERVAL=$INTERVAL is not a multiple of grad accum $ACCUM" >&2; exit 1; }
+    EXTRA=(--max-steps "$MAX_STEPS" --grad-accum "$ACCUM" --checkpoint-interval-steps "$INTERVAL")
 elif [ "$WORLD_SIZE" -ne 16 ]; then
     echo "FATAL: world size $WORLD_SIZE != 16. Run A's global batch was 16; at any other world" >&2
     echo "       size this is not comparable with it. (Set MAX_STEPS for a smoke test.)" >&2
@@ -142,7 +162,7 @@ echo "Repo            : ${REPO}  commit ${commit}  dirty files: ${dirty}"
 echo "Env             : ${ENV_PREFIX}"
 echo "Data root       : ${DATA_ROOT}"
 echo "Working dir     : $(pwd)"
-echo "Epochs          : ${EPOCHS}   extra args: ${EXTRA[*]:-none}"
+echo "Epochs          : ${EPOCHS}   seed: ${SEED}   extra args: ${EXTRA[*]:-none}"
 echo "Resume file     : $(pwd)/latest_checkpoint.pth$([ -f latest_checkpoint.pth ] && echo ' (PRESENT -- resuming)' || echo ' (absent -- fresh start)')"
 echo "---------------------------------"
 
@@ -157,6 +177,7 @@ srun --export=ALL \
              --epochs "$EPOCHS" \
              --preset scratch \
              --backbone "$BACKBONE" \
+             --seed "$SEED" \
              --checkpoint-dir checkpoints \
              "${EXTRA[@]}"
 
