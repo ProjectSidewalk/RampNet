@@ -1,0 +1,887 @@
+{
+ "what": "Claude's read of the cause of each point Jon marked unsure in the 2026-12-06/07 review, from a 1400x900 native-resolution crop centred on the point. These are NOT reviewer verdicts. 'index' is the position in verdicts.json panos[pano].dets (unsure_detection) or panos[pano].missed (unsure_missed). It describes verdicts revision 1 (commit e5f90cfa): revision 2 (0dae05e2) set 1622033825655328 dets[1] to false and added two unsure missed marks on 1171079458212878 that are not read here, and the ruling (f9224b9a) set 20 of these unsure detections to false. Indices still point at the same points.",
+ "classifier": "Claude Code, Opus 5.5 (claude-opus-5-5), 2026-12-07",
+ "causes": {
+  "rolled_curb": "a rolled (Type 1A) curb at a corner with no separate cut ramp",
+  "driveway": "a rolled curb at a driveway apron",
+  "other": "not a rolled-curb question (flush commercial corner, island, gravel shoulder, ...)",
+  "too_far": "too far or small in the crop to call; many are probably rolled corners across the intersection"
+ },
+ "points": [
+  {
+   "pano": "1190433036505365",
+   "kind": "unsure_detection",
+   "index": 0,
+   "x": 0.90234,
+   "y": 0.58398,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp",
+   "confidence": 0.6826
+  },
+  {
+   "pano": "1267826795267022",
+   "kind": "unsure_detection",
+   "index": 0,
+   "x": 0.12012,
+   "y": 0.57031,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp",
+   "confidence": 0.5551
+  },
+  {
+   "pano": "1274902528031265",
+   "kind": "unsure_detection",
+   "index": 0,
+   "x": 0.10547,
+   "y": 0.55273,
+   "group": "random",
+   "cause": "other",
+   "read": "other: vertical/flush commercial corner",
+   "confidence": 0.5941
+  },
+  {
+   "pano": "1328536452364197",
+   "kind": "unsure_detection",
+   "index": 1,
+   "x": 0.3623,
+   "y": 0.55273,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp",
+   "confidence": 0.6693
+  },
+  {
+   "pano": "1408697707119700",
+   "kind": "unsure_detection",
+   "index": 1,
+   "x": 0.30859,
+   "y": 0.55469,
+   "group": "top",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp",
+   "confidence": 0.9209
+  },
+  {
+   "pano": "1408697707119700",
+   "kind": "unsure_detection",
+   "index": 3,
+   "x": 0.82422,
+   "y": 0.64844,
+   "group": "top",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp",
+   "confidence": 0.7217
+  },
+  {
+   "pano": "1408697707119700",
+   "kind": "unsure_detection",
+   "index": 4,
+   "x": 0.14453,
+   "y": 0.56836,
+   "group": "top",
+   "cause": "other",
+   "read": "other: lowered curb section, not a corner ramp",
+   "confidence": 0.6328
+  },
+  {
+   "pano": "1415823772753965",
+   "kind": "unsure_detection",
+   "index": 0,
+   "x": 0.18262,
+   "y": 0.57031,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp",
+   "confidence": 0.6209
+  },
+  {
+   "pano": "1444864300380976",
+   "kind": "unsure_detection",
+   "index": 0,
+   "x": 0.64355,
+   "y": 0.58594,
+   "group": "random",
+   "cause": "other",
+   "read": "other: lowered area beside a field, unclear",
+   "confidence": 0.5715
+  },
+  {
+   "pano": "1499128751614442",
+   "kind": "unsure_detection",
+   "index": 0,
+   "x": 0.95703,
+   "y": 0.55469,
+   "group": "random",
+   "cause": "other",
+   "read": "other: corner by bus stop, unclear",
+   "confidence": 0.7527
+  },
+  {
+   "pano": "1564215844816362",
+   "kind": "unsure_detection",
+   "index": 0,
+   "x": 0.35547,
+   "y": 0.55469,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call",
+   "confidence": 0.5562
+  },
+  {
+   "pano": "1622033825655328",
+   "kind": "unsure_detection",
+   "index": 1,
+   "x": 0.83887,
+   "y": 0.57031,
+   "group": "top",
+   "cause": "other",
+   "read": "other: flush storefront corner",
+   "confidence": 0.6598
+  },
+  {
+   "pano": "1638061204212604",
+   "kind": "unsure_detection",
+   "index": 0,
+   "x": 0.12793,
+   "y": 0.55469,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp",
+   "confidence": 0.6181
+  },
+  {
+   "pano": "1642861157068441",
+   "kind": "unsure_detection",
+   "index": 0,
+   "x": 0.16016,
+   "y": 0.55469,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp",
+   "confidence": 0.7855
+  },
+  {
+   "pano": "1642861157068441",
+   "kind": "unsure_detection",
+   "index": 1,
+   "x": 0.89453,
+   "y": 0.57031,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp",
+   "confidence": 0.5738
+  },
+  {
+   "pano": "1836839383637782",
+   "kind": "unsure_detection",
+   "index": 0,
+   "x": 0.25293,
+   "y": 0.55273,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp",
+   "confidence": 0.5675
+  },
+  {
+   "pano": "1958637982203885",
+   "kind": "unsure_detection",
+   "index": 0,
+   "x": 0.3623,
+   "y": 0.57031,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp",
+   "confidence": 0.6756
+  },
+  {
+   "pano": "2143733846456038",
+   "kind": "unsure_detection",
+   "index": 1,
+   "x": 0.01953,
+   "y": 0.59961,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp",
+   "confidence": 0.5547
+  },
+  {
+   "pano": "2323458221484641",
+   "kind": "unsure_detection",
+   "index": 0,
+   "x": 0.26855,
+   "y": 0.57031,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp",
+   "confidence": 0.7642
+  },
+  {
+   "pano": "2666951553680335",
+   "kind": "unsure_detection",
+   "index": 0,
+   "x": 0.19922,
+   "y": 0.57031,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp",
+   "confidence": 0.5756
+  },
+  {
+   "pano": "2793813900952922",
+   "kind": "unsure_detection",
+   "index": 0,
+   "x": 0.89355,
+   "y": 0.58398,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp",
+   "confidence": 0.6614
+  },
+  {
+   "pano": "3384112168407664",
+   "kind": "unsure_detection",
+   "index": 0,
+   "x": 0.8623,
+   "y": 0.61523,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp",
+   "confidence": 0.6107
+  },
+  {
+   "pano": "715517981498684",
+   "kind": "unsure_detection",
+   "index": 0,
+   "x": 0.23047,
+   "y": 0.57031,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp",
+   "confidence": 0.8331
+  },
+  {
+   "pano": "740930258875176",
+   "kind": "unsure_detection",
+   "index": 0,
+   "x": 0.20605,
+   "y": 0.55469,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call",
+   "confidence": 0.6139
+  },
+  {
+   "pano": "923686263500023",
+   "kind": "unsure_detection",
+   "index": 0,
+   "x": 0.83984,
+   "y": 0.59961,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp",
+   "confidence": 0.7951
+  },
+  {
+   "pano": "1136183321849002",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.54245,
+   "y": 0.51389,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1170211938330787",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.53992,
+   "y": 0.50929,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1171079458212878",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.4604,
+   "y": 0.51381,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1213667447386363",
+   "kind": "unsure_missed",
+   "index": 4,
+   "x": 0.22681,
+   "y": 0.53324,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1241760707916309",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.11622,
+   "y": 0.54232,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp"
+  },
+  {
+   "pano": "1256197683049553",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.3866,
+   "y": 0.53521,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1267826795267022",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.92364,
+   "y": 0.58566,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp"
+  },
+  {
+   "pano": "1274902528031265",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.82411,
+   "y": 0.52166,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1274902528031265",
+   "kind": "unsure_missed",
+   "index": 1,
+   "x": 0.03251,
+   "y": 0.53311,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1415823772753965",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.07541,
+   "y": 0.55022,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1444864300380976",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.89455,
+   "y": 0.58808,
+   "group": "random",
+   "cause": "other",
+   "read": "other: sloped slab by a parking lot"
+  },
+  {
+   "pano": "1502320078177103",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.555,
+   "y": 0.51601,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1548859339525753",
+   "kind": "unsure_missed",
+   "index": 1,
+   "x": 0.3016,
+   "y": 0.59693,
+   "group": "random",
+   "cause": "driveway",
+   "read": "driveway: rolled curb at a driveway apron"
+  },
+  {
+   "pano": "1559769865259156",
+   "kind": "unsure_missed",
+   "index": 4,
+   "x": 0.51753,
+   "y": 0.50056,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1564215844816362",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.43292,
+   "y": 0.52448,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1638061204212604",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.93859,
+   "y": 0.57273,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp"
+  },
+  {
+   "pano": "1670916487228193",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.4359,
+   "y": 0.53104,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1670916487228193",
+   "kind": "unsure_missed",
+   "index": 1,
+   "x": 0.53369,
+   "y": 0.518,
+   "group": "random",
+   "cause": "driveway",
+   "read": "driveway: rolled curb at driveways mid-block"
+  },
+  {
+   "pano": "1745140213537711",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.97181,
+   "y": 0.53364,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1745140213537711",
+   "kind": "unsure_missed",
+   "index": 1,
+   "x": 0.08836,
+   "y": 0.53585,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1745140213537711",
+   "kind": "unsure_missed",
+   "index": 2,
+   "x": 0.94443,
+   "y": 0.53906,
+   "group": "random",
+   "cause": "other",
+   "read": "other: flush slab at a corner by a lamp post"
+  },
+  {
+   "pano": "1805367646846094",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.53827,
+   "y": 0.53973,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1805367646846094",
+   "kind": "unsure_missed",
+   "index": 1,
+   "x": 0.43508,
+   "y": 0.53946,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1836839383637782",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.63142,
+   "y": 0.61542,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp"
+  },
+  {
+   "pano": "1838953066756080",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.96677,
+   "y": 0.52664,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1838953066756080",
+   "kind": "unsure_missed",
+   "index": 1,
+   "x": 0.0727,
+   "y": 0.5238,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1838953066756080",
+   "kind": "unsure_missed",
+   "index": 2,
+   "x": 0.0953,
+   "y": 0.52529,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1950655058866985",
+   "kind": "unsure_missed",
+   "index": 1,
+   "x": 0.2499,
+   "y": 0.5489,
+   "group": "empty",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1950655058866985",
+   "kind": "unsure_missed",
+   "index": 3,
+   "x": 0.41339,
+   "y": 0.5469,
+   "group": "empty",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp"
+  },
+  {
+   "pano": "1958637982203885",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.69657,
+   "y": 0.6099,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp"
+  },
+  {
+   "pano": "1962201938024255",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.96414,
+   "y": 0.53995,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1962201938024255",
+   "kind": "unsure_missed",
+   "index": 1,
+   "x": 0.10747,
+   "y": 0.53294,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "1987031585494851",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.36055,
+   "y": 0.52763,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "2143733846456038",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.22295,
+   "y": 0.59226,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp"
+  },
+  {
+   "pano": "2177846196387493",
+   "kind": "unsure_missed",
+   "index": 2,
+   "x": 0.41951,
+   "y": 0.52473,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "2177846196387493",
+   "kind": "unsure_missed",
+   "index": 4,
+   "x": 0.54506,
+   "y": 0.51435,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "2323458221484641",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.61493,
+   "y": 0.5871,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp"
+  },
+  {
+   "pano": "2437175733372908",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.96891,
+   "y": 0.54056,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "2437175733372908",
+   "kind": "unsure_missed",
+   "index": 1,
+   "x": 0.46506,
+   "y": 0.53091,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp"
+  },
+  {
+   "pano": "2437175733372908",
+   "kind": "unsure_missed",
+   "index": 2,
+   "x": 0.48894,
+   "y": 0.51453,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "26079717525016218",
+   "kind": "unsure_missed",
+   "index": 1,
+   "x": 0.43688,
+   "y": 0.54598,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "2666951553680335",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.86539,
+   "y": 0.63098,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp"
+  },
+  {
+   "pano": "2728148447565861",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.04947,
+   "y": 0.54987,
+   "group": "random",
+   "cause": "other",
+   "read": "other: school-frontage island"
+  },
+  {
+   "pano": "3384112168407664",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.16808,
+   "y": 0.60101,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp"
+  },
+  {
+   "pano": "715517981498684",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.3505,
+   "y": 0.55292,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "777997988695119",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.10343,
+   "y": 0.57395,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp"
+  },
+  {
+   "pano": "779661511817779",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.23606,
+   "y": 0.53456,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "779661511817779",
+   "kind": "unsure_missed",
+   "index": 2,
+   "x": 0.92472,
+   "y": 0.527,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "875365118441280",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.43048,
+   "y": 0.53505,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "875365118441280",
+   "kind": "unsure_missed",
+   "index": 1,
+   "x": 0.95109,
+   "y": 0.55306,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "875365118441280",
+   "kind": "unsure_missed",
+   "index": 2,
+   "x": 0.10963,
+   "y": 0.54359,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp"
+  },
+  {
+   "pano": "884262907912999",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.5483,
+   "y": 0.51162,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "893257140160312",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.58505,
+   "y": 0.55333,
+   "group": "random",
+   "cause": "other",
+   "read": "other: no sidewalk, gravel shoulder"
+  },
+  {
+   "pano": "925237646713156",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.54178,
+   "y": 0.5307,
+   "group": "random",
+   "cause": "driveway",
+   "read": "driveway: rolled curb at a driveway mid-block"
+  },
+  {
+   "pano": "925237646713156",
+   "kind": "unsure_missed",
+   "index": 1,
+   "x": 0.44066,
+   "y": 0.5324,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "925237646713156",
+   "kind": "unsure_missed",
+   "index": 2,
+   "x": 0.60151,
+   "y": 0.60726,
+   "group": "random",
+   "cause": "driveway",
+   "read": "driveway: rolled curb at a driveway mid-block"
+  },
+  {
+   "pano": "932094389159976",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.65687,
+   "y": 0.58422,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp"
+  },
+  {
+   "pano": "932094389159976",
+   "kind": "unsure_missed",
+   "index": 1,
+   "x": 0.86949,
+   "y": 0.58485,
+   "group": "random",
+   "cause": "rolled_curb",
+   "read": "rolled curb at a corner, no separate ramp"
+  },
+  {
+   "pano": "968723022386934",
+   "kind": "unsure_missed",
+   "index": 0,
+   "x": 0.40595,
+   "y": 0.52393,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  },
+  {
+   "pano": "968723022386934",
+   "kind": "unsure_missed",
+   "index": 1,
+   "x": 0.53221,
+   "y": 0.49895,
+   "group": "random",
+   "cause": "too_far",
+   "read": "too far or small in the crop to call"
+  }
+ ]
+}

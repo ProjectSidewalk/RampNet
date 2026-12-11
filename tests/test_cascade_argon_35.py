@@ -52,7 +52,9 @@ def test_study_files_are_read_not_duplicated():
     assert own and not (own & study)
     assert ca.RESULT not in own
     with open(os.path.join(cc.DEFAULT_OUT, "summary.json"), encoding="utf-8") as f:
-        gaps = {(g["split"], g["challenger"]) for g in json.load(f)["gaps"]}
+        # A split-level gap (no op_cache, e.g. a reviewed but unregistered bundle) has no
+        # challenger; only pair-level gaps matter here.
+        gaps = {(g["split"], g["challenger"]) for g in json.load(f)["gaps"] if "challenger" in g}
     for leg in ca.ARGON:
         name = cc.out_name(SPLIT, leg, cc.T_HI)
         assert name in own and name not in study

@@ -551,6 +551,7 @@ HTML_TEMPLATE = r"""<!doctype html>
     <option value="det">With detections</option>
     <option value="empty">Zero detections</option>
     <option value="todo">Unreviewed</option>
+    <option value="unsure">Has unsure marks</option>
   </select>
   <span id="pos" class="meta"></span>
   <span id="progress" class="meta"></span>
@@ -711,12 +712,20 @@ function reviewed(e) {
   return s.dets.every(d => d !== null);
 }
 
+// Panos holding any 'unsure' crop verdict or unsure missed mark: the re-rate list after a
+// class ruling (e.g. rolled curbs, RUBRICS.md section 1).
+function hasUnsure(e) {
+  const s = verdicts[e.pid];
+  return !!s && (s.dets.includes('unsure') || s.missed.some(m => m.unsure));
+}
+
 function applyFilter() {
   const cur = view[idx] && view[idx].pid;
   view = ENTRIES.filter(e =>
     filterMode === 'det' ? e.crops.length > 0 :
     filterMode === 'empty' ? e.crops.length === 0 :
-    filterMode === 'todo' ? !reviewed(e) : true);
+    filterMode === 'todo' ? !reviewed(e) :
+    filterMode === 'unsure' ? hasUnsure(e) : true);
   if (!view.length) { idx = 0; render(); return; }
   const keep = view.findIndex(e => e.pid === cur);
   idx = keep >= 0 ? keep : 0;
