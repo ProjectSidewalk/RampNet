@@ -43,7 +43,9 @@ from rampnet import tag_review as tr  # noqa: E402
 DEFAULT_LIST = os.path.join(REPO, "benchmark", "tag_review", "review_list.csv")
 DEFAULT_RUBRIC = os.path.join(REPO, "docs", "tag_rubric_draft.md")
 LIST_REL = "benchmark/tag_review/review_list.csv"
-UA = {"User-Agent": "Mozilla/5.0 (RampNet research; tag review pull)"}
+# utm_source=team makes Project Sidewalk's admin API Analytics page count a /v3/api call as ours
+# rather than outside use; the User-Agent says which script made it (#311).
+UA = {"User-Agent": "RampNet tag_review_pull.py (+https://github.com/ProjectSidewalk/RampNet)"}
 
 #: Owner account ids by username (shared across deployments). ``--user-id`` for anyone else.
 RATER_IDS = {
@@ -127,8 +129,8 @@ def fetch_rater_rows(rows, user_id, timeout=300):
     listed = {(r["city"], int(r["label_id"])) for r in rows}
     edits, vals, others, pulls = [], [], [], {}
     for city, host in sorted(hosts.items()):
-        for name, path in (("labelEdits", "/v3/api/labelEdits?filetype=csv"),
-                           ("validations", f"/v3/api/validations?userId={user_id}&labelType=CurbRamp&filetype=csv")):
+        for name, path in (("labelEdits", "/v3/api/labelEdits?filetype=csv&utm_source=team"),
+                           ("validations", f"/v3/api/validations?userId={user_id}&labelType=CurbRamp&filetype=csv&utm_source=team")):
             resp = requests.get(host + path, headers=UA, timeout=timeout)
             resp.raise_for_status()
             data = resp.content
