@@ -28,7 +28,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-CITIES_URL = "https://sidewalk-sea.cs.washington.edu/v3/api/cities"
+# utm_source=team makes Project Sidewalk's admin API Analytics page count a /v3/api call as ours
+# rather than outside use; USER_AGENT says which script made it (#311).
+CITIES_URL = "https://sidewalk-sea.cs.washington.edu/v3/api/cities?utm_source=team"
+USER_AGENT = "RampNet crossing_census.py (+https://github.com/ProjectSidewalk/RampNet)"
 OVERPASS = ["https://overpass-api.de/api/interpreter",
             "https://overpass.kumi.systems/api/interpreter"]   # private.coffee unreachable 2026-10-28
 TILE_DEG = 0.1
@@ -50,7 +53,7 @@ def get(url, timeout=120, retries=4):
     last = None
     for i in range(retries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "sidewalk-auto-labeler census (jonf@cs.uw.edu)"})
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read()
         except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ConnectionError) as e:
@@ -136,7 +139,7 @@ class Grid:
 def fetch_labels(city, url, label_type, out):
     path = os.path.join(out, "rawlabels", f"{city}_{label_type}.csv")
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    q = urllib.parse.urlencode({"labelType": label_type, "filetype": "csv"})
+    q = urllib.parse.urlencode({"labelType": label_type, "filetype": "csv", "utm_source": "team"})
     data = cached(path, lambda: get(f"{url}/v3/api/rawLabels?{q}", timeout=600))
     text = data.decode("utf-8", errors="replace")
     rows = list(csv.DictReader(io.StringIO(text)))

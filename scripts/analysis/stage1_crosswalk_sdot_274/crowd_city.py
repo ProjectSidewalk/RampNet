@@ -38,7 +38,8 @@ from pilot import TOL_R, Grid, log, read_jsonl, vistas_at  # noqa: E402
 from confirm_rule import evaluate  # noqa: E402
 import export_stage2  # noqa: E402
 
-CITIES_URL = "https://sidewalk-sea.cs.washington.edu/v3/api/cities"
+# utm_source=team makes Project Sidewalk's admin API Analytics page count the call as ours (#311).
+CITIES_URL = "https://sidewalk-sea.cs.washington.edu/v3/api/cities?utm_source=team"
 MATCH_M = 10.0
 GALLERY_N = 40
 OSM_MARKED = crowd_arm.pilot.OSM_MARKED

@@ -52,8 +52,10 @@ DEFAULT_CACHE = os.path.join(ANALYSIS_OUT, "ps_audit", "raw")
 DEFAULT_TABLES = os.path.join(ANALYSIS_OUT, "ps_audit")
 DEFAULT_DOC = os.path.join(REPO, "docs", "ps_supervision_audit.md")
 
-CITIES_API = "https://sidewalk-sea.cs.washington.edu/v3/api/cities?filetype=csv"
-UA = {"User-Agent": "Mozilla/5.0 (RampNet research; jonf@cs.uw.edu)"}
+# utm_source=team makes Project Sidewalk's admin API Analytics page count a /v3/api call as ours
+# rather than outside use; the User-Agent says which script made it (#311).
+CITIES_API = "https://sidewalk-sea.cs.washington.edu/v3/api/cities?filetype=csv&utm_source=team"
+UA = {"User-Agent": "RampNet ps_supervision_audit.py (+https://github.com/ProjectSidewalk/RampNet)"}
 
 #: Deployments the cities API marks private and lists without a URL. Found by probing
 #: `sidewalk-<name>.cs.washington.edu` for every private city id and a few known aliases
@@ -101,10 +103,10 @@ def list_hosts(private_hosts, include_private=True):
 
 
 def _endpoints(label_types):
-    eps = [(f"rawLabels__{lt}", f"/v3/api/rawLabels?filetype=csv&labelType={lt}") for lt in label_types]
-    eps += [(f"validations__{lt}", f"/v3/api/validations?filetype=csv&labelType={lt}") for lt in label_types]
-    eps += [("labelEdits", "/v3/api/labelEdits?filetype=csv"),
-            ("labelTags", "/v3/api/labelTags")]
+    eps = [(f"rawLabels__{lt}", f"/v3/api/rawLabels?filetype=csv&labelType={lt}&utm_source=team") for lt in label_types]
+    eps += [(f"validations__{lt}", f"/v3/api/validations?filetype=csv&labelType={lt}&utm_source=team") for lt in label_types]
+    eps += [("labelEdits", "/v3/api/labelEdits?filetype=csv&utm_source=team"),
+            ("labelTags", "/v3/api/labelTags?utm_source=team")]
     return eps
 
 

@@ -63,7 +63,10 @@ TRAINING_CITIES = ("cdmx", "la-piedad", "spgg", "amsterdam", "blackhawk-hills", 
                    "cliffside-park", "columbus", "knox", "mendota", "newberg", "oradell",
                    "pittsburgh", "sea", "st-louis", "teaneck", "keelung", "new-taipei",
                    "taipei")
-URL = "https://sidewalk-{city}.cs.washington.edu/v3/api/rawLabels?filetype=csv&labelType=CurbRamp"
+# utm_source=team makes Project Sidewalk's admin API Analytics page count a /v3/api call as ours
+# rather than outside use; the User-Agent says which script made it (#311).
+URL = "https://sidewalk-{city}.cs.washington.edu/v3/api/rawLabels?filetype=csv&labelType=CurbRamp&utm_source=team"
+USER_AGENT = "RampNet validator_leakage_258.py (+https://github.com/ProjectSidewalk/RampNet)"
 NEAR_M = (50, 500)
 EARTH_R_M = 6_371_000.0
 OUT_PATH = os.path.join(OUT, "verifier_258", "leakage.json")
@@ -81,7 +84,8 @@ def fetch(city, cache_dir, offline):
     os.makedirs(cache_dir, exist_ok=True)
     url = URL.format(city=city)
     t0 = time.time()
-    with urllib.request.urlopen(url, timeout=900) as r, open(path + ".tmp", "wb") as f:
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=900) as r, open(path + ".tmp", "wb") as f:
         while chunk := r.read(1 << 20):
             f.write(chunk)
     os.replace(path + ".tmp", path)
