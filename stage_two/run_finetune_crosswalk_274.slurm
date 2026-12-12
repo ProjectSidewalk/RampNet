@@ -187,6 +187,7 @@ fi
 echo "--- #274 crosswalk fine-tune: released weights, crowd-label crosswalk root, --loss-mask ---"
 echo "Job ID:      ${SLURM_JOBID}   restarts: ${SLURM_RESTART_COUNT:-0}"
 echo "Seed:        ${SEED}   (no --aug, --loss-mask --mask-norm pixels)"
+echo "Extra args:  ${EXTRA_ARGS:-none}   (EXTRA_ARGS, e.g. --yaw-shift for crosswalk arm A)"
 echo "Repo:        ${REPO}  commit ${commit}  dirty files: ${dirty}"
 echo "Run dir:     ${RUNDIR}"
 echo "Copy to:     ${COPY_DEST}"
@@ -231,7 +232,7 @@ srun --export=ALL \
              --grad-accum "$ACCUM" \
              --max-steps "$STEPS" \
              ${TRIM_EPOCH:+--trim-epoch-to-accum} \
-             --loss-mask --mask-norm pixels
+             --loss-mask --mask-norm pixels ${EXTRA_ARGS:-}
 
 echo "--- Slurm job finished ---"
 ls -la "$RUNDIR/checkpoints"

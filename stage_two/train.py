@@ -226,6 +226,14 @@ def parse_args():
                              "(sum(w); up-weights each sparse positive ~186/k for k positives "
                              "on the pano). A hyperparameter, not settled (#263). Recorded in "
                              "latest_checkpoint.pth; a resume with a different value is refused.")
+    # --- yaw-shift addition (crosswalk arm A). Off by default; off is the recipe exactly. ---
+    parser.add_argument('--yaw-shift', action='store_true',
+                        help="Random circular yaw shift of each training pano: the image, target "
+                             "heatmap and loss weight are rolled together along x by the same "
+                             "amount, so labels wrap the 0/360 seam exactly. The shift is a pure "
+                             "function of (seed, epoch, sample index) and never touches the global "
+                             "random stream, so flips stay paired with a same-seed control. "
+                             "Training split only. Default off.")
     args = parser.parse_args()
     if not 0.0 <= args.lr_final_frac < 1.0:
         parser.error("--lr-final-frac must be in [0, 1)")
@@ -567,10 +575,42 @@ def check_resume_objective(checkpoint, loss_mask, mask_norm, path='latest_checkp
                          f"the original flags, or start a fresh run directory.")
 
 
+def yaw_shift_cells(seed, epoch, idx, heatmap_width):
+    """Shift, in heatmap columns, for one sample: uniform on [0, heatmap_width), a pure
+    function of (seed, epoch, idx), drawn from its own generator (never the global ``random``).
+
+    >>> yaw_shift_cells(1, 0, 7, 1024) == yaw_shift_cells(1, 0, 7, 1024)
+    True
+    >>> 0 <= yaw_shift_cells(1, 3, 99, 1024) < 1024
+    True
+    """
+    return random.Random(f"yaw:{seed}:{epoch}:{idx}").randrange(heatmap_width)
+
+
+def roll_yaw(tensors, cells):
+    """Roll each (C, H, W) tensor right along x by ``cells`` heatmap columns, scaled to its
+    own width (the image is 4x the heatmap), so every map moves by the same yaw angle.
+
+    >>> import torch
+    >>> img, hm = torch.arange(8.).view(1, 1, 8), torch.arange(2.).view(1, 1, 2)
+    >>> [t.flatten().tolist() for t in roll_yaw((img, hm), 1)]
+    [[4.0, 5.0, 6.0, 7.0, 0.0, 1.0, 2.0, 3.0], [1.0, 0.0]]
+    """
+    ref = tensors[1].shape[-1]
+    out = []
+    for t in tensors:
+        w = t.shape[-1]
+        if w % ref:
+            raise ValueError(f"width {w} is not a multiple of the heatmap width {ref}")
+        out.append(torch.roll(t, shifts=cells * (w // ref), dims=-1))
+    return tuple(out)
+
+
 class EquiHeatmapDataset(Dataset):
     def __init__(self, root_dir, split, target_heatmap_shape=(512, 1024),
                  transform_input=None, points_to_heatmap_transform_fn=None,
-                 apply_horizontal_flip=True, augment=None, loss_mask=False):
+                 apply_horizontal_flip=True, augment=None, loss_mask=False,
+                 yaw_shift_seed=None):
         self.root_dir = root_dir
         self.split = split
         self.split_dir = os.path.join(self.root_dir, self.split)
@@ -587,6 +627,9 @@ class EquiHeatmapDataset(Dataset):
         # #263: when True, __getitem__ returns (image, heatmap, weight) -- see
         # generate_weight_from_points. False (the default) returns the published 2-tuple.
         self.loss_mask = loss_mask
+        # Yaw shift: None (the default) leaves __getitem__ as before; an int seeds the
+        # per-sample shift draw (see yaw_shift_cells).
+        self.yaw_shift_seed = yaw_shift_seed
 
         self.image_paths = []
         self.json_paths = []
@@ -732,8 +775,16 @@ class EquiHeatmapDataset(Dataset):
             if negative_points and mode != 'unknown':
                 weight = add_negative_weight(weight, points_normalized, negative_points,
                                              heatmap_shape=self.target_heatmap_shape)
+            if self.yaw_shift_seed is not None:
+                image, heatmap, weight = roll_yaw(
+                    (image, heatmap, weight),
+                    yaw_shift_cells(self.yaw_shift_seed, self.aug_epoch, idx, heatmap.shape[-1]))
             return image, heatmap, weight
 
+        if self.yaw_shift_seed is not None:
+            image, heatmap = roll_yaw(
+                (image, heatmap),
+                yaw_shift_cells(self.yaw_shift_seed, self.aug_epoch, idx, heatmap.shape[-1]))
         return image, heatmap
 
 heatmap_output_shape = (512, 1024) 
@@ -755,7 +806,8 @@ train_dataset = EquiHeatmapDataset(
     points_to_heatmap_transform_fn=points_to_heatmap_fn,
     apply_horizontal_flip=True,
     augment=A.Augmenter(args.aug_specs, args.seed) if args.aug_specs else None,
-    loss_mask=args.loss_mask
+    loss_mask=args.loss_mask,
+    yaw_shift_seed=args.seed if args.yaw_shift else None
 )
 
 val_dataset = EquiHeatmapDataset(
@@ -856,6 +908,7 @@ if rank == 0:
              + ("pixel count" if args.mask_norm == 'pixels' else "sum(w)")
              + "; sparse panos train only inside 3-sigma discs of their positives"
              if args.loss_mask else "off (nn.MSELoss, the published recipe)"))
+    print(f"Yaw shift: {'ON (random circular roll of image, target and weight)' if args.yaw_shift else 'off'}")
 
 else:
     writer = None
@@ -868,6 +921,9 @@ best_val_loss = float('inf')
 checkpoint_file = "latest_checkpoint.pth"
 # #263: {} with the mask off, so the published checkpoints keep exactly their keys.
 MASK_STATE = mask_checkpoint_fields(args.loss_mask, args.mask_norm)
+if args.yaw_shift:
+    # Only when on, so checkpoints without it keep exactly their keys.
+    MASK_STATE['yaw_shift'] = True
 
 if args.init_weights:
     if os.path.exists(checkpoint_file):
@@ -886,6 +942,10 @@ if args.init_weights:
 if os.path.exists(checkpoint_file):
     checkpoint = torch.load(checkpoint_file, map_location='cpu')
     check_resume_objective(checkpoint, args.loss_mask, args.mask_norm, checkpoint_file)
+    if bool(checkpoint.get('yaw_shift', False)) != args.yaw_shift:
+        raise SystemExit(f"{checkpoint_file} was written with yaw_shift="
+                         f"{bool(checkpoint.get('yaw_shift', False))}; this run has "
+                         f"yaw_shift={args.yaw_shift}. Resume with the same flag.")
     model_to_load = model.module if isinstance(model, DDP) else model
     model_to_load.load_state_dict(checkpoint['model_state_dict'])
     optimizer.load_state_dict(checkpoint['optimizer_state_dict'])

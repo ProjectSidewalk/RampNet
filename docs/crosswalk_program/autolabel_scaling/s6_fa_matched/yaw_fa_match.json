@@ -1,0 +1,35 @@
+{
+ "crosswalk_yaw": {
+  "paired_s4": "crosswalk_s4_klone@0.23",
+  "s4_hit": 63,
+  "s4_rigmasked_fa": 6,
+  "matched_threshold": 0.19,
+  "hit": 58,
+  "marks": 110,
+  "rigmasked_fa": 5,
+  "all_fa": 5,
+  "hit_diff": -5
+ },
+ "crosswalk_yaw_seed2": {
+  "paired_s4": "crosswalk_s4_seed2@0.3",
+  "s4_hit": 59,
+  "s4_rigmasked_fa": 4,
+  "matched_threshold": 0.34,
+  "hit": 53,
+  "marks": 110,
+  "rigmasked_fa": 4,
+  "all_fa": 4,
+  "hit_diff": -6
+ },
+ "crosswalk_yaw_seed3": {
+  "paired_s4": "crosswalk_s4_seed3@0.13",
+  "s4_hit": 77,
+  "s4_rigmasked_fa": 10,
+  "matched_threshold": 0.06,
+  "hit": 77,
+  "marks": 110,
+  "rigmasked_fa": 10,
+  "all_fa": 27,
+  "hit_diff": 0
+ }
+}

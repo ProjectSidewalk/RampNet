@@ -1,0 +1,20 @@
+# Triage of Neon's review of PROPOSAL.md draft 2 (2026-12-11)
+
+Findings by **Gemini 4 Neon** (`gemini-4-neon-xhigh`) via Google Antigravity CLI (marker verified, 11 findings).
+Triage and verdicts by **Opus 5.5** (`claude-opus-5-5`). Raw: carbon_review.json (same runner, file name kept).
+
+| # | Sev | Finding | Verdict | Reason |
+|---|---|---|---|---|
+| 1 | blocking | s6b bundles three changes; first check s6 vs s4 at matched false-alarm rate on existing checkpoints | **Confirmed** | Inference only, no training: if s6 at a higher threshold keeps its recall gain with guard-6 FAs at s4's level, s6 merely shifted its scores and the fix is a threshold. Split s6b into single-factor arms. Whether guard 6's "rig-area" FAs sit inside the 49-degree mask needs checking in the RampNet#285 record before choosing the mask treatment (unknown here). |
+| 2 | blocking | Ban list misses Laurens and Teaneck; rig/vehicle memorisation; stale section 5; PS validations from Vancouver | **Confirmed** | s4 already trains on 96 Laurens negative-only panos while guard 6 measures Laurens, so the rig guard is partly in-sample today. Need rig/uploader-disjoint evaluation. Section 5 still offered Seattle SDOT: fixed. |
+| 3 | blocking | Single-seed screening can't beat Juneau's seed spread (59-77 of 110); one-city vault too small | **Confirmed** | Use paired seed-matched deltas with a minimum effect size; vault of >= 3 cities across GSV and >= 2 Mapillary rigs. Sky-crop compute saving is plausible, unmeasured. |
+| 4 | blocking | Crosswalks are segments, not points: project polygons/segments, segment-ray consensus with a baseline-angle minimum; paint layers rarely carry install dates; removal/repaving | **Confirmed** | Matches the known end-bias of the point model (synthetic_sim v2 row 8). The date audit belongs in the inventory survey. |
+| 5 | blocking | Not gated on the waterfall; dropped rig augmentation; RampNet's 214k NYC/Portland/Bend panos already exist; main gap is Mapillary, not GSV | **Confirmed**; RampNet-panos part **partly** | Gate steps 2-6 on the waterfall. Reusing RampNet's panos is a strong idea if they are still stored (not checked); their 10 m ramp-radius selection under-samples mid-block crossings. |
+| 6 | idea | Things fixed in IMAGE coordinates across a sequence are rig artifacts; fixed in WORLD coordinates are real: automatic rig negatives on any Mapillary rig; re-project confident near detections into far views as positives | **Adopt (high value, cheap)** | Needs no inventory and targets exactly the Laurens/Labpano failure. |
+| 7 | idea | Foundation backbone (DINOv2/v3) + adapters; random yaw-shift augmentation (360 symmetry RampNet never used); paste real rig patches; bird's-eye ground view | **Partly** | Yaw shift and rig-patch paste are cheap and clearly right; backbone swap and BEV are larger projects, worth a scoped test later. |
+| 8 | idea | Dated aerial imagery as a label source in Mapillary-rich cities, with canopy as ignore | **Partly** | Good, and Jon raised it himself; stays behind the approved post-waterfall aerial test (it is a scope change for Jon to approve). |
+| 9 | idea | Independent multi-teacher consensus (point-grounding VLM + segmenter + multi-view) on unlabeled Mapillary; ignore-aware loss; clean-anchor batches; EMA teacher; WiSE-FT between s4 and s6 | **Adopt parts** | WiSE-FT (averaging s4 and s6 weights) needs no training and pairs with item 1. Clean-anchor batches address s6 forgetting s4's negatives. |
+| 10 | idea | RampNet's ramps as a crosswalk prior (opposing ramps across a road); complete PS crowd panos with a teacher; route disagreements to PS validators | **Partly** | Ramp prior is a good ignore-mask/cleaning signal. Validator routing raises evaluation throughput beyond Jon. |
+| 11 | minor | "Close to RampNet on GSV" overstates (F1 0.83 vs 0.93); false-dot buckets don't sum; mixed split denominators | **Confirmed** | Missing 5+5 dots are the < 4 m ones (Richmond's five at 3.2-3.8 m; Petersburg 4 at 2-4 m + 1 under 2 m). Train-to-train labels are about 195x. |
+
+Nothing rejected.
