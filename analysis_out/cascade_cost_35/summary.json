@@ -1263,6 +1263,10 @@
    "split": "richmond"
   },
   {
+   "reason": "no analysis_out/op_cache/<split>.json",
+   "split": "rio_linda"
+  },
+  {
    "challenger": "mask2former-vistas-curb-cut-1024x1024",
    "reason": "published detections exist but this pair was not run",
    "split": "sao_paulo"

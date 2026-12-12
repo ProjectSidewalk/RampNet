@@ -1,0 +1,767 @@
+{
+ "band_top_y_max": 0.7793,
+ "band_top_y_median": 0.7617,
+ "band_top_y_min": 0.7285,
+ "caveat": "Every pano carries the same opaque nadir logo patch. Two mounts: 123 panos with the pickup roof in frame measure 0.756-0.779; 2 panos (1213667447386363, 779661511817779) with a flat rack and no roof in frame measure 0.729, which agrees with an eyeball check of both on 2026-12-06 (about 0.73 at the centre column). The patch's top edge is curved, highest at the image centre, and this row-mean method reads close to the centre, so treat values as +-0.01. The labeler's rig mask (NADIR_MASK_DEG 49 = y 0.7722) starts below the band top on 120 of 125 panos, so a strip of the patch is unmasked on most panos: up to 0.016 high on the pickup mount (within the +-0.01 on 50 panos) and 0.044 on the flat-rack mount. No scoring effect: the lowest detection in the bundle is at y 0.680.",
+ "method": {
+  "band_top": "topmost row from which every row to the bottom matches, minimised over all other panos",
+  "downsample": "1024x512 bilinear, rows from 300 down",
+  "row_match": "mean abs RGB difference < 4.0 against another pano",
+  "script": "scripts/analysis/nadir_band_match.py"
+ },
+ "n_measured_by_hand": 0,
+ "n_with_band": 125,
+ "n_without_band": 0,
+ "panos": {
+  "1077629677880367": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1104797285091901": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1136183321849002": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1170211938330787": {
+   "band_top_y": 0.7578,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1171079458212878": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1190433036505365": {
+   "band_top_y": 0.7773,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1190951312802166": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1196443245806631": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1213667447386363": {
+   "band_top_y": 0.7285,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1218575990259826": {
+   "band_top_y": 0.7656,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1222141373200940": {
+   "band_top_y": 0.7637,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1239894970899543": {
+   "band_top_y": 0.7578,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1241760707916309": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1256197683049553": {
+   "band_top_y": 0.7578,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1257435682980057": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1267826795267022": {
+   "band_top_y": 0.7734,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1274902528031265": {
+   "band_top_y": 0.7715,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1275255767859418": {
+   "band_top_y": 0.7559,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1284738850138438": {
+   "band_top_y": 0.7637,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1308781781084860": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1310097811152489": {
+   "band_top_y": 0.7695,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1328536452364197": {
+   "band_top_y": 0.7637,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1336013095213097": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1383412906869497": {
+   "band_top_y": 0.7695,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1401557324575232": {
+   "band_top_y": 0.7559,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1402525731553956": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1408697707119700": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1415823772753965": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1430381022162389": {
+   "band_top_y": 0.7734,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1444864300380976": {
+   "band_top_y": 0.7578,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1466156878236371": {
+   "band_top_y": 0.7578,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1499007594914082": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1499128751614442": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1502320078177103": {
+   "band_top_y": 0.7695,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1548859339525753": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1554196045864662": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1559769865259156": {
+   "band_top_y": 0.7656,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1564215844816362": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1569479497689509": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1581798789736720": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1596343314899593": {
+   "band_top_y": 0.7715,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1609193943733487": {
+   "band_top_y": 0.7637,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1622033825655328": {
+   "band_top_y": 0.7656,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1627034511798836": {
+   "band_top_y": 0.7637,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1633357684824987": {
+   "band_top_y": 0.7695,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1638061204212604": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1642861157068441": {
+   "band_top_y": 0.7578,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1645261023592777": {
+   "band_top_y": 0.7715,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1659898192043917": {
+   "band_top_y": 0.7578,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1664036831670865": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1664393231386539": {
+   "band_top_y": 0.7734,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1670916487228193": {
+   "band_top_y": 0.7676,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1745140213537711": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1805367646846094": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1836839383637782": {
+   "band_top_y": 0.7656,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1838953066756080": {
+   "band_top_y": 0.7695,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1869081520638531": {
+   "band_top_y": 0.7578,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1907236139883712": {
+   "band_top_y": 0.7676,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1934163787207431": {
+   "band_top_y": 0.7676,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1945151486080186": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1950655058866985": {
+   "band_top_y": 0.7715,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1958637982203885": {
+   "band_top_y": 0.7715,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1962050748023605": {
+   "band_top_y": 0.7637,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1962201938024255": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "1987031585494851": {
+   "band_top_y": 0.7637,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "2108638889891945": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "2122538535165798": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "2128919147909778": {
+   "band_top_y": 0.7695,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "2143733846456038": {
+   "band_top_y": 0.7793,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "2177846196387493": {
+   "band_top_y": 0.7578,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "2311648149345264": {
+   "band_top_y": 0.7695,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "2319227265252598": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "2323458221484641": {
+   "band_top_y": 0.7676,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "2357301648083893": {
+   "band_top_y": 0.7695,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "2437175733372908": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "2457299978063437": {
+   "band_top_y": 0.7637,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "2505856619890932": {
+   "band_top_y": 0.7676,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "25132560449751154": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "25785636981074945": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "25972349619064578": {
+   "band_top_y": 0.7578,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "26079717525016218": {
+   "band_top_y": 0.7695,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "2666951553680335": {
+   "band_top_y": 0.7637,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "26696561939947306": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "2728148447565861": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "2769858410031906": {
+   "band_top_y": 0.7578,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "2793813900952922": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "3144511375731847": {
+   "band_top_y": 0.7578,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "3230295063798724": {
+   "band_top_y": 0.7695,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "3384112168407664": {
+   "band_top_y": 0.7656,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "3887922378007794": {
+   "band_top_y": 0.7637,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "713296165070757": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "715517981498684": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "740930258875176": {
+   "band_top_y": 0.7578,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "776511805499005": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "777997988695119": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "779661511817779": {
+   "band_top_y": 0.7285,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "786111104523465": {
+   "band_top_y": 0.7715,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "814380361685442": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "831970206524817": {
+   "band_top_y": 0.7578,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "855268190823808": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "862533556772642": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "863649376671754": {
+   "band_top_y": 0.7695,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "866559096357473": {
+   "band_top_y": 0.7676,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "875365118441280": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "884262907912999": {
+   "band_top_y": 0.7637,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "885216811089050": {
+   "band_top_y": 0.7695,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "886592034166199": {
+   "band_top_y": 0.7637,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "892699663123706": {
+   "band_top_y": 0.7637,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "893156676944884": {
+   "band_top_y": 0.7695,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "893257140160312": {
+   "band_top_y": 0.7676,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "896797472965520": {
+   "band_top_y": 0.7637,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "902827369060090": {
+   "band_top_y": 0.7715,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "908576235093938": {
+   "band_top_y": 0.7637,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "910811384822291": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "914398287705116": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "920282417034376": {
+   "band_top_y": 0.7676,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "923686263500023": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "924790360163776": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "925237646713156": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "931994049287724": {
+   "band_top_y": 0.7695,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "932094389159976": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "935877655683554": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "940331418327547": {
+   "band_top_y": 0.7676,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "943420801533835": {
+   "band_top_y": 0.7617,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  },
+  "968723022386934": {
+   "band_top_y": 0.7598,
+   "copyright": "marker_geo1",
+   "label": "burned-in nadir logo patch (producer's)",
+   "method": "auto"
+  }
+ }
+}
