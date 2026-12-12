@@ -1,0 +1,2443 @@
+{
+ "seed": 20261212,
+ "per_seq": 2,
+ "total_cap": 124,
+ "paint_frac": 0.01,
+ "vistas": [
+  "facebook/mask2former-swin-large-mapillary-vistas-semantic",
+  "4772b6bf101d91f2534c106dc524d906aeb3c68a"
+ ],
+ "kept_spots": [
+  "evansdale|GoPro Max|Hopen111|0.48|0.6",
+  "rio_linda|Pilot One|marker_geo1|0.48|0.56",
+  "rio_linda|Pilot One|marker_geo1|0.48|0.58",
+  "rio_linda|Pilot One|marker_geo1|0.52|0.56",
+  "rio_linda|Pilot One|marker_geo1|0.52|0.58",
+  "rio_linda|Pilot One|marker_geo1|0.54|0.58",
+  "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+  "rio_linda|Pilot One|marker_geo1|0.5|0.58"
+ ],
+ "n_panos": 101,
+ "n_points": 102,
+ "per_run": {
+  "rio_linda": 99,
+  "evansdale": 2
+ },
+ "n_paint_dropped": 60,
+ "n_fetch_failed": 0,
+ "panos": [
+  {
+   "pano_id": "1153869469996057",
+   "sequence_id": "cEY5eopy1HgaRkwLCGvs43",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4951,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1166752024545304",
+   "sequence_id": "9M8Tj2RJkPBnYqZaoQH4US",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5117,
+     0.584
+    ]
+   ]
+  },
+  {
+   "pano_id": "1182870597204589",
+   "sequence_id": "6q80RabvswZtujBIEWiTCA",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5039,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "1198463959024702",
+   "sequence_id": "Mj9u6R2cr3GgJ1ykTieQmh",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5029,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1201852568775807",
+   "sequence_id": "BOljuRy09vUEC4cStXdY6D",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5039,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1204477158465911",
+   "sequence_id": "7mYElHNxuiapTkD25Iojn0",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4883,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1208567728129766",
+   "sequence_id": "apJ5Sl2fePwAc0duF8ZrqL",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1219516526964375",
+   "sequence_id": "h4rR9EuBvjUs2gQ5xMnafm",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1226088922414765",
+   "sequence_id": "AtqY3lDof62dm9ihHyNFeX",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5029,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1235729388692719",
+   "sequence_id": "C02WwA6oUu3ZROB4SymnHp",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1252706803503971",
+   "sequence_id": "ktdo1BvW0n2NLUG39wjFeI",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5029,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1256479369914653",
+   "sequence_id": "pXM1ZFzt0Q72xrfEnPkbON",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5195,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "1266205902093666",
+   "sequence_id": "R4LsOTPoj0rD5uH6JACkl8",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4951,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1268258561837348",
+   "sequence_id": "XmlMGg8Rqfz3NnWOE5CoxF",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4951,
+     0.5684
+    ],
+    [
+     0.5195,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "1269739611683015",
+   "sequence_id": "zodRZuaw4JmXUY71IMWbEk",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5029,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1304680234829730",
+   "sequence_id": "XmlMGg8Rqfz3NnWOE5CoxF",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5039,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1308116554677326",
+   "sequence_id": "dk6oUCmcOKPs8IMRfiJhA3",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5029,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1315229503992655",
+   "sequence_id": "YmaC4PFjenGwrJAydcIpXE",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4883,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1418059816776174",
+   "sequence_id": "BMIhsfyP8YAmJRDazQubUk",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5117,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "1419229053177547",
+   "sequence_id": "dk6oUCmcOKPs8IMRfiJhA3",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5029,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "1429717265436562",
+   "sequence_id": "OiKPuTr1Wn8Z9DYaI5dS64",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1437493951312418",
+   "sequence_id": "Q6dHJj5w0LCc2fvBM3PmA7",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1461884132239111",
+   "sequence_id": "h4rR9EuBvjUs2gQ5xMnafm",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1468806011613712",
+   "sequence_id": "VSgwAT0cOPDdKsrtCZqH43",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1487694576693617",
+   "sequence_id": "DiCBWHGxgqrO526VfetwzM",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1489492525918819",
+   "sequence_id": "ktdo1BvW0n2NLUG39wjFeI",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4951,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1494650286002081",
+   "sequence_id": "DEU4OPfKur1Tn3ygmMjq5o",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4951,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1512520853743788",
+   "sequence_id": "uRN92LjC35btZrc8XqEi7F",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5029,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1518468255887024",
+   "sequence_id": "Mj9u6R2cr3GgJ1ykTieQmh",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4883,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1546854863096263",
+   "sequence_id": "6dwKNu5psjk9RDXAtlMvHG",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5029,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1552701706013829",
+   "sequence_id": "JGNFnwO8ri2HhgqBm64CsA",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4883,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1588257879061144",
+   "sequence_id": "tIkK5HOAU2D9id16CucqWG",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4883,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1596436181683306",
+   "sequence_id": "z4UiyXoxRWjMaT516rqL2E",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5029,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1596845814980078",
+   "sequence_id": "5Y7keBwHfDub9x6XOInTtc",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4951,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1597144497992046",
+   "sequence_id": "hys7rblvwNjVI6c41akt8f",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5029,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1603855710957583",
+   "sequence_id": "cEY5eopy1HgaRkwLCGvs43",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5029,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1626714332009129",
+   "sequence_id": "RmGwWVBSFCkzpti9Msdn72",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4883,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "1631679118013076",
+   "sequence_id": "R4LsOTPoj0rD5uH6JACkl8",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5029,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1632785157717552",
+   "sequence_id": "AtqY3lDof62dm9ihHyNFeX",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4873,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1644764629860540",
+   "sequence_id": "XIBwUA3fYTmCDbn9RKQ8E1",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1646988986726712",
+   "sequence_id": "DTtHb0vmPqOKVewJXN7nFQ",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4883,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "1654501135563022",
+   "sequence_id": "asfT63UIl97Vv8DZBehQum",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1662073861447132",
+   "sequence_id": "XIBwUA3fYTmCDbn9RKQ8E1",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4951,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1673148577390637",
+   "sequence_id": "CAixvWeTH2ZMGBJpc0fnaV",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4883,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "1673677327337278",
+   "sequence_id": "OiKPuTr1Wn8Z9DYaI5dS64",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5029,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1704233310947372",
+   "sequence_id": "DBFkoPOCn0Hp8QXzIEUlAb",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1704626270912204",
+   "sequence_id": "Sarqbp6M2d3F7WLftw9lDx",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1737405003902995",
+   "sequence_id": "LPm2buFOg6i3qXxBpCKyMs",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1807433853204902",
+   "sequence_id": "CAixvWeTH2ZMGBJpc0fnaV",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4951,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1821489541846684",
+   "sequence_id": "FY5boGmeSHOBKza02w4M61",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4883,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1832383864122631",
+   "sequence_id": "aCwhcyiu4TW3pZGrF62n87",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5107,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "1861868871125706",
+   "sequence_id": "apJ5Sl2fePwAc0duF8ZrqL",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5039,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1907236139883712",
+   "sequence_id": "1Z5anqE0gCusVTkfe29GKi",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1909142193036554",
+   "sequence_id": "z4UiyXoxRWjMaT516rqL2E",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1950579675540949",
+   "sequence_id": "Sarqbp6M2d3F7WLftw9lDx",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "1962603734296901",
+   "sequence_id": "RmGwWVBSFCkzpti9Msdn72",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4883,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "1977077699901784",
+   "sequence_id": "3vXTyiOIlPh7r4nc8smEKS",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4873,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "2052923432325999",
+   "sequence_id": "cNkqwEsloCUL3QvVHGZR5S",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5039,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "2061951831045120",
+   "sequence_id": "C02WwA6oUu3ZROB4SymnHp",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4883,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "2063044514480209",
+   "sequence_id": "hys7rblvwNjVI6c41akt8f",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5107,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "2063113554476752",
+   "sequence_id": "BMIhsfyP8YAmJRDazQubUk",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4883,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "2065520374018838",
+   "sequence_id": "YZRpQgcx9wIfVz7NUBqFoA",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5029,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "2071453090298986",
+   "sequence_id": "1Z5anqE0gCusVTkfe29GKi",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5029,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "2091039195083684",
+   "sequence_id": "pXM1ZFzt0Q72xrfEnPkbON",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4951,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "2097143971064884",
+   "sequence_id": "87OSki0CLTxaEZJmqKchU6",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4883,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "2126029634882585",
+   "sequence_id": "HW9Z5SgipLkGrxhut1X70F",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4883,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "2141030326643746",
+   "sequence_id": "ag6YEGP5CDQSbmU2BhqKi4",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4883,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "2144659992734674",
+   "sequence_id": "6q80RabvswZtujBIEWiTCA",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5039,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "2350997915402798",
+   "sequence_id": "6dwKNu5psjk9RDXAtlMvHG",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5039,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "2399571883837481",
+   "sequence_id": "VSgwAT0cOPDdKsrtCZqH43",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5029,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "2430523114042712",
+   "sequence_id": "asfT63UIl97Vv8DZBehQum",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "25790218230672485",
+   "sequence_id": "DiCBWHGxgqrO526VfetwzM",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4883,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "25961627323527760",
+   "sequence_id": "sG0Nc49vJASTiroVmLy8qp",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "25966482736375763",
+   "sequence_id": "hmOMZ9zdPAvC8KGkXNIr1F",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5186,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "2661263787599832",
+   "sequence_id": "Q6dHJj5w0LCc2fvBM3PmA7",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "2776091539400519",
+   "sequence_id": "sG0Nc49vJASTiroVmLy8qp",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4951,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "2990427914497320",
+   "sequence_id": "YZRpQgcx9wIfVz7NUBqFoA",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5039,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "4182000295407389",
+   "sequence_id": "LPm2buFOg6i3qXxBpCKyMs",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "4267683020153878",
+   "sequence_id": "WpTmJcNjDPXvC8dBYQetEw",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "562076686327477",
+   "sequence_id": "wrQIUfH8DNkoYmJtxbajV0",
+   "run": "evansdale",
+   "points": [
+    [
+     0.4873,
+     0.6016
+    ]
+   ]
+  },
+  {
+   "pano_id": "739295325701421",
+   "sequence_id": "JMZe7WmLglXN0xI2VisKOf",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5029,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "741950355461867",
+   "sequence_id": "DBFkoPOCn0Hp8QXzIEUlAb",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4951,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "760750873774084",
+   "sequence_id": "hmOMZ9zdPAvC8KGkXNIr1F",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5117,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "770681582767937",
+   "sequence_id": "uRN92LjC35btZrc8XqEi7F",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "785506860683918",
+   "sequence_id": "87OSki0CLTxaEZJmqKchU6",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4951,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "7960745247359659",
+   "sequence_id": "wrQIUfH8DNkoYmJtxbajV0",
+   "run": "evansdale",
+   "points": [
+    [
+     0.4873,
+     0.6016
+    ]
+   ]
+  },
+  {
+   "pano_id": "819552394482519",
+   "sequence_id": "DEU4OPfKur1Tn3ygmMjq5o",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4951,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "877282478527564",
+   "sequence_id": "DTtHb0vmPqOKVewJXN7nFQ",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4883,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "883415814536330",
+   "sequence_id": "dO6rY4N3buKD7maTcUkxB1",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "892771013331775",
+   "sequence_id": "dO6rY4N3buKD7maTcUkxB1",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "899241416308481",
+   "sequence_id": "aCwhcyiu4TW3pZGrF62n87",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4883,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "900340539370926",
+   "sequence_id": "JGNFnwO8ri2HhgqBm64CsA",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5039,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "908724808226082",
+   "sequence_id": "ag6YEGP5CDQSbmU2BhqKi4",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4873,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "918723254415418",
+   "sequence_id": "cNkqwEsloCUL3QvVHGZR5S",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5039,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "926233756455478",
+   "sequence_id": "YmaC4PFjenGwrJAydcIpXE",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4873,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "929071342917992",
+   "sequence_id": "3vXTyiOIlPh7r4nc8smEKS",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "930676369472974",
+   "sequence_id": "7mYElHNxuiapTkD25Iojn0",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.5039,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "932372672481484",
+   "sequence_id": "CDZOguP4GtVol9x8TNbj5d",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4873,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "934199325797651",
+   "sequence_id": "BOljuRy09vUEC4cStXdY6D",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5703
+    ]
+   ]
+  },
+  {
+   "pano_id": "944739858122123",
+   "sequence_id": "5Y7keBwHfDub9x6XOInTtc",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4951,
+     0.5684
+    ]
+   ]
+  },
+  {
+   "pano_id": "954134467183370",
+   "sequence_id": "CDZOguP4GtVol9x8TNbj5d",
+   "run": "rio_linda",
+   "points": [
+    [
+     0.4961,
+     0.5684
+    ]
+   ]
+  }
+ ],
+ "log": [
+  {
+   "pano_id": "1907236139883712",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "2071453090298986",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0097,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1241763357382693",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0316,
+   "status": "paint"
+  },
+  {
+   "pano_id": "943707381449782",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5039,
+   "y": 0.5684,
+   "paint_frac": 0.0273,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1188909423314842",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0229,
+   "status": "paint"
+  },
+  {
+   "pano_id": "948968701125590",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0429,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1440331520671795",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0395,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1977077699901784",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.58",
+   "x": 0.4873,
+   "y": 0.5703,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "929071342917992",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "2403575943423585",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.012,
+   "status": "paint"
+  },
+  {
+   "pano_id": "944739858122123",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "26057748757247381",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0305,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1596845814980078",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1452112353158925",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.035,
+   "status": "paint"
+  },
+  {
+   "pano_id": "2350997915402798",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5039,
+   "y": 0.5684,
+   "paint_frac": 0.0038,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1546854863096263",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1182870597204589",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.58",
+   "x": 0.5039,
+   "y": 0.5703,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "2144659992734674",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5039,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1204477158465911",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.56",
+   "x": 0.4883,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "930676369472974",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5039,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "2097143971064884",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.58",
+   "x": 0.4883,
+   "y": 0.5703,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "785506860683918",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1166752024545304",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.52|0.58",
+   "x": 0.5117,
+   "y": 0.584,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "806876601524377",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.52|0.58",
+   "x": 0.5117,
+   "y": 0.5859,
+   "paint_frac": 0.0203,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1226088922414765",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1632785157717552",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.56",
+   "x": 0.4873,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "914213580998018",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.011,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1418059816776174",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.52|0.58",
+   "x": 0.5117,
+   "y": 0.5703,
+   "paint_frac": 0.0004,
+   "status": "ok"
+  },
+  {
+   "pano_id": "2063113554476752",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.58",
+   "x": 0.4883,
+   "y": 0.5703,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "934199325797651",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.58",
+   "x": 0.4961,
+   "y": 0.5703,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1201852568775807",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5039,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1235729388692719",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "2061951831045120",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.58",
+   "x": 0.4883,
+   "y": 0.5703,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1253408263548048",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.58",
+   "x": 0.4873,
+   "y": 0.5703,
+   "paint_frac": 0.0388,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1673148577390637",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.58",
+   "x": 0.4883,
+   "y": 0.5703,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1807433853204902",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "954134467183370",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0011,
+   "status": "ok"
+  },
+  {
+   "pano_id": "932372672481484",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.58",
+   "x": 0.4873,
+   "y": 0.5703,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1329125112455394",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.01,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1704233310947372",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1100528148883770",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0233,
+   "status": "paint"
+  },
+  {
+   "pano_id": "741950355461867",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1494650286002081",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "819552394482519",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "3845799645728178",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.56",
+   "x": 0.4883,
+   "y": 0.5684,
+   "paint_frac": 0.0121,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1646988986726712",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.58",
+   "x": 0.4883,
+   "y": 0.5703,
+   "paint_frac": 0.0054,
+   "status": "ok"
+  },
+  {
+   "pano_id": "877282478527564",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.58",
+   "x": 0.4883,
+   "y": 0.5703,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "25790218230672485",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.58",
+   "x": 0.4883,
+   "y": 0.5703,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1487694576693617",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1821489541846684",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.56",
+   "x": 0.4883,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "903431909215322",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5039,
+   "y": 0.5684,
+   "paint_frac": 0.0178,
+   "status": "paint"
+  },
+  {
+   "pano_id": "881421838032771",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5039,
+   "y": 0.5684,
+   "paint_frac": 0.0236,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1586260115961360",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.56",
+   "x": 0.4883,
+   "y": 0.5684,
+   "paint_frac": 0.0189,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1586260115961360",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0177,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1972757333596318",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0248,
+   "status": "paint"
+  },
+  {
+   "pano_id": "752416494261283",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0223,
+   "status": "paint"
+  },
+  {
+   "pano_id": "2474024526374434",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.1023,
+   "status": "paint"
+  },
+  {
+   "pano_id": "803731996085632",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0329,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1429910398658122",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.56",
+   "x": 0.4883,
+   "y": 0.5684,
+   "paint_frac": 0.0316,
+   "status": "paint"
+  },
+  {
+   "pano_id": "2126029634882585",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.56",
+   "x": 0.4883,
+   "y": 0.5684,
+   "paint_frac": 0.0046,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1428134895992544",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.56",
+   "x": 0.4883,
+   "y": 0.5684,
+   "paint_frac": 0.0337,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1552701706013829",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.56",
+   "x": 0.4883,
+   "y": 0.5684,
+   "paint_frac": 0.0052,
+   "status": "ok"
+  },
+  {
+   "pano_id": "900340539370926",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5039,
+   "y": 0.5684,
+   "paint_frac": 0.0009,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1969448124002396",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5039,
+   "y": 0.5684,
+   "paint_frac": 0.0372,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1717194446108578",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.022,
+   "status": "paint"
+  },
+  {
+   "pano_id": "4328150470776059",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0449,
+   "status": "paint"
+  },
+  {
+   "pano_id": "4265849917030947",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0337,
+   "status": "paint"
+  },
+  {
+   "pano_id": "739295325701421",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1737405003902995",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1548094032933698",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0317,
+   "status": "paint"
+  },
+  {
+   "pano_id": "928093383106761",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.58",
+   "x": 0.4883,
+   "y": 0.5703,
+   "paint_frac": 0.0372,
+   "status": "paint"
+  },
+  {
+   "pano_id": "4182000295407389",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.58",
+   "x": 0.4961,
+   "y": 0.5703,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1518468255887024",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.56",
+   "x": 0.4883,
+   "y": 0.5684,
+   "paint_frac": 0.0003,
+   "status": "ok"
+  },
+  {
+   "pano_id": "939409941933004",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5039,
+   "y": 0.5684,
+   "paint_frac": 0.0268,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1198463959024702",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1429717265436562",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1673677327337278",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0023,
+   "status": "ok"
+  },
+  {
+   "pano_id": "2661263787599832",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "963909845962492",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.56",
+   "x": 0.4883,
+   "y": 0.5684,
+   "paint_frac": 0.0118,
+   "status": "paint"
+  },
+  {
+   "pano_id": "963909845962492",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.52|0.56",
+   "x": 0.5186,
+   "y": 0.5684,
+   "paint_frac": 0.0182,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1437493951312418",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0094,
+   "status": "ok"
+  },
+  {
+   "pano_id": "4608850826065123",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0259,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1266205902093666",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1445377057208758",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0293,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1631679118013076",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1626714332009129",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.58",
+   "x": 0.4883,
+   "y": 0.5703,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1962603734296901",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.58",
+   "x": 0.4883,
+   "y": 0.5703,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1950579675540949",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1704626270912204",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0052,
+   "status": "ok"
+  },
+  {
+   "pano_id": "4330789263870482",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0138,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1652174812616505",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.033,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1468806011613712",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "2399571883837481",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "4267683020153878",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0022,
+   "status": "ok"
+  },
+  {
+   "pano_id": "25894573806872665",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.58",
+   "x": 0.4873,
+   "y": 0.5703,
+   "paint_frac": 0.0267,
+   "status": "paint"
+  },
+  {
+   "pano_id": "922693066913271",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.56",
+   "x": 0.4883,
+   "y": 0.5684,
+   "paint_frac": 0.0192,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1922225391746402",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.58",
+   "x": 0.4951,
+   "y": 0.5703,
+   "paint_frac": 0.0372,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1434089358385725",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0392,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1644764629860540",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1679205273064473",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.56",
+   "x": 0.4873,
+   "y": 0.5684,
+   "paint_frac": 0.0331,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1662073861447132",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0074,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1268258561837348",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0092,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1268258561837348",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.52|0.58",
+   "x": 0.5195,
+   "y": 0.5703,
+   "paint_frac": 0.0022,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1304680234829730",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5039,
+   "y": 0.5684,
+   "paint_frac": 0.0041,
+   "status": "ok"
+  },
+  {
+   "pano_id": "2065520374018838",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "2990427914497320",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5039,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1315229503992655",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.56",
+   "x": 0.4883,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "926233756455478",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.58",
+   "x": 0.4873,
+   "y": 0.5703,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "899241416308481",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.56",
+   "x": 0.4883,
+   "y": 0.5684,
+   "paint_frac": 0.0083,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1832383864122631",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.52|0.58",
+   "x": 0.5107,
+   "y": 0.5703,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "2141030326643746",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.56",
+   "x": 0.4883,
+   "y": 0.5684,
+   "paint_frac": 0.0099,
+   "status": "ok"
+  },
+  {
+   "pano_id": "908724808226082",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.58",
+   "x": 0.4873,
+   "y": 0.5703,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1861868871125706",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5039,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "2088806965231104",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0325,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1208567728129766",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1654501135563022",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "2430523114042712",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "693133783789872",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0164,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1603855710957583",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0035,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1688928672234806",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5039,
+   "y": 0.5684,
+   "paint_frac": 0.0297,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1153869469996057",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0069,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1682835525893972",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.52|0.56",
+   "x": 0.5107,
+   "y": 0.5684,
+   "paint_frac": 0.0224,
+   "status": "paint"
+  },
+  {
+   "pano_id": "2052923432325999",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5039,
+   "y": 0.5684,
+   "paint_frac": 0.0012,
+   "status": "ok"
+  },
+  {
+   "pano_id": "918723254415418",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5039,
+   "y": 0.5684,
+   "paint_frac": 0.0091,
+   "status": "ok"
+  },
+  {
+   "pano_id": "883415814536330",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.01,
+   "status": "ok"
+  },
+  {
+   "pano_id": "892771013331775",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1419229053177547",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.58",
+   "x": 0.5029,
+   "y": 0.5703,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1308116554677326",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1461884132239111",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1219516526964375",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "25966482736375763",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.52|0.58",
+   "x": 0.5186,
+   "y": 0.5703,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "760750873774084",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.52|0.56",
+   "x": 0.5117,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1597144497992046",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "2063044514480209",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.52|0.56",
+   "x": 0.5107,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1252706803503971",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0024,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1489492525918819",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1256479369914653",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.52|0.58",
+   "x": 0.5195,
+   "y": 0.5703,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "2091039195083684",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "887418547227278",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5039,
+   "y": 0.5684,
+   "paint_frac": 0.0232,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1455535752891628",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5039,
+   "y": 0.5684,
+   "paint_frac": 0.0341,
+   "status": "paint"
+  },
+  {
+   "pano_id": "2368680093559398",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.58",
+   "x": 0.5039,
+   "y": 0.5703,
+   "paint_frac": 0.0362,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1248049347238411",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0193,
+   "status": "paint"
+  },
+  {
+   "pano_id": "917793837507029",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5039,
+   "y": 0.5684,
+   "paint_frac": 0.0236,
+   "status": "paint"
+  },
+  {
+   "pano_id": "25961627323527760",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "4433765690186546",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0275,
+   "status": "paint"
+  },
+  {
+   "pano_id": "2776091539400519",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4951,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "774619095233538",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5039,
+   "y": 0.5684,
+   "paint_frac": 0.0411,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1259322596134324",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.037,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1167953031932111",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0178,
+   "status": "paint"
+  },
+  {
+   "pano_id": "908151761967501",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0521,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1588257879061144",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.56",
+   "x": 0.4883,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1512520853743788",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "770681582767937",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "7960745247359659",
+   "spot": "evansdale|GoPro Max|Hopen111|0.48|0.6",
+   "x": 0.4873,
+   "y": 0.6016,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "562076686327477",
+   "spot": "evansdale|GoPro Max|Hopen111|0.48|0.6",
+   "x": 0.4873,
+   "y": 0.6016,
+   "paint_frac": 0.0002,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1909142193036554",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.4961,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1596436181683306",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1761067945280212",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.58",
+   "x": 0.4883,
+   "y": 0.5703,
+   "paint_frac": 0.0219,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1289501146378094",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.58",
+   "x": 0.4883,
+   "y": 0.5703,
+   "paint_frac": 0.0244,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1436887401228672",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.56",
+   "x": 0.4883,
+   "y": 0.5684,
+   "paint_frac": 0.0174,
+   "status": "paint"
+  },
+  {
+   "pano_id": "1269739611683015",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.5|0.56",
+   "x": 0.5029,
+   "y": 0.5684,
+   "paint_frac": 0.0,
+   "status": "ok"
+  },
+  {
+   "pano_id": "1886348725419382",
+   "spot": "rio_linda|Pilot One|marker_geo1|0.48|0.58",
+   "x": 0.4873,
+   "y": 0.5703,
+   "paint_frac": 0.0225,
+   "status": "paint"
+  }
+ ]
+}

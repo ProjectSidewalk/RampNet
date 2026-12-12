@@ -1,0 +1,23 @@
+{
+ "sheet": "armB_rig_spots_v1",
+ "verdicts": {
+  "rio_linda|Pilot One|marker_geo1|0.5|0.56": "keep",
+  "rio_linda|Pilot One|marker_geo1|0.48|0.58": "keep",
+  "rio_linda|Pilot One|marker_geo1|0.5|0.58": "keep",
+  "rio_linda|Pilot One|marker_geo1|0.52|0.56": "keep",
+  "rio_linda|Pilot One|marker_geo1|0.52|0.58": "keep",
+  "evansdale|GoPro Max|Hopen111|0.48|0.6": "keep",
+  "rio_linda|Pilot One|marker_geo1|0.54|0.58": "keep",
+  "evansdale|MAX2|FeetAndInches|0.48|0.68": "drop",
+  "juneau_expansion_crosswalk|GoPro Max|kinneyeng|0.82|0.7": "keep",
+  "rio_linda|Pilot One|marker_geo1|0.48|0.56": "keep",
+  "rio_linda|Pilot One|marker_geo1|0.02|0.56": "drop",
+  "rio_linda|Pilot One|marker_geo1|0.02|0.58": "drop",
+  "evansdale|GoPro Max|Hopen111|0.98|0.58": "keep",
+  "evansdale|MAX2|FeetAndInches|0.98|0.58": "drop",
+  "rio_linda|Pilot One|marker_geo1|1.0|0.54": "drop",
+  "evansdale|MAX2|FeetAndInches|0.46|0.78": "drop",
+  "evansdale|MAX2|FeetAndInches|0.98|0.6": "drop",
+  "evansdale|MAX2|FeetAndInches|0.48|0.78": "drop"
+ }
+}

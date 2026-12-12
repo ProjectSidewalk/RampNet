@@ -1,0 +1,35 @@
+{
+ "crosswalk_armb": {
+  "paired_s4": "crosswalk_s4_klone@0.23",
+  "s4_hit": 63,
+  "s4_rigmasked_fa": 6,
+  "matched_threshold": 0.16,
+  "hit": 76,
+  "marks": 110,
+  "rigmasked_fa": 6,
+  "all_fa": 10,
+  "hit_diff": 13
+ },
+ "crosswalk_armb_seed2": {
+  "paired_s4": "crosswalk_s4_seed2@0.3",
+  "s4_hit": 59,
+  "s4_rigmasked_fa": 4,
+  "matched_threshold": 0.26,
+  "hit": 72,
+  "marks": 110,
+  "rigmasked_fa": 4,
+  "all_fa": 4,
+  "hit_diff": 13
+ },
+ "crosswalk_armb_seed3": {
+  "paired_s4": "crosswalk_s4_seed3@0.13",
+  "s4_hit": 77,
+  "s4_rigmasked_fa": 10,
+  "matched_threshold": 0.1,
+  "hit": 77,
+  "marks": 110,
+  "rigmasked_fa": 10,
+  "all_fa": 20,
+  "hit_diff": 0
+ }
+}
