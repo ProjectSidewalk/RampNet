@@ -110,7 +110,9 @@ DINO_BRANCH = "origin/exp/dinov3-convnext-107"
 COPIED_BLOBS = (101, "1a33debbc15ad30a2dc49b5b788e482578755756637605a4e4bbaae8c5c9f776")
 
 
-def rnd(v, nd=5):
+def rnd(v, nd=10):
+    """The stored value. Ten digits, because the tables and figures print 3 or 4 of them: five
+    rounded twice (5922 / 7627 = 0.776452 was stored as 0.77645 and printed as 0.7764)."""
     return None if v is None or not math.isfinite(v) else round(float(v), nd) + 0.0
 
 
@@ -674,6 +676,17 @@ def render_md(rep):
           "| pool | outcome | sentence | notes |", "|---|---|---|---|"]
     L += [f"| {p} | {e['outcome']['letter']} | {e['outcome']['sentence']} {e['outcome']['next']} | "
           f"{'; '.join(e['outcome']['notes']) or 'none'} |" for p, e in ps.items()]
+    L += ["", "## Gain of a pair over its own members", "",
+          "Mean over pairs of the pair's max-F1 minus that of its stronger member, then minus the "
+          "average of its two members. Post hoc, from the values in `results.json`.", "",
+          "| pool | V+V, over the stronger | V+D, over the stronger | D+D, over the stronger | "
+          "V+V, over the average | V+D, over the average | D+D, over the average |",
+          "|---|---|---|---|---|---|---|"]
+    for pool, e in ps.items():
+        one, two = e["singles_max_f1"], e["pair_max_f1"]
+        L.append(f"| {pool} | " + " | ".join(
+            _pm(np.mean([two[name_of(p)] - ref([one[p[0]], one[p[1]]]) for p in families()[k]]))
+            for ref in (max, np.mean) for k in ("VV", "VD", "DD")) + " |")
     L += ["", "## Seed consistency", "",
           "| pool | endpoint | " + " | ".join(f"without {m}" for m in D)
           + " | nine leave-one-V-out values (min to max) |", "|---|---|---|---|---|---|"]
@@ -837,16 +850,18 @@ def figures(src=OUT_DIR, fig_dir=FIG_DIR):
             ax.scatter([i], [o], s=52, c=col, marker=mk, edgecolors="white", zorder=4)
             ax.scatter([i + 0.2] * 3, [float(r[f"without_{m}"]) for m in D], s=24, marker="o",
                        facecolors="none", edgecolors=col, zorder=3)
-            ax.annotate(f"{o:+.4f}", (i, o), xytext=(-8, 0), textcoords="offset points",
-                        ha="right", va="center", fontsize=8.5,
-                        bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.6})
+            ax.annotate(f"{o:+.4f}", (i, hi), xytext=(0, 5), textcoords="offset points",
+                        ha="center", va="bottom", fontsize=8.5,
+                        bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.2})
         ax.axhline(0, color="black", lw=0.8, zorder=1)
         ax.axhline(BAR, color="#555555", lw=0.9, ls="--", zorder=1)
+        ax.hlines(rep["protocol"]["null_floor"][pool], -0.3, 0.3, color=STYLE["other"][0], lw=1.4,
+                  ls=":", zorder=1)
         ax.set_xlim(-0.65, 1.5)
         ax.set_xticks([0, 1], ["D_div\n(Q1: errors)", "D_mix\n(V+D \u2212 D+D)"])
         ax.grid(axis="x", visible=False)
     axes[1][0].set_ylabel("max-F1 difference (dashed: the 0.005 bar;\n"
-                          "open circles: one D seed left out)")
+                          "dotted: B's floor; circles: one D seed out)")
     save(fig, "joint_miss_and_endpoints")
 
 

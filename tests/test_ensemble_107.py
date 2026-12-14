@@ -5,10 +5,12 @@ The cases and the planted-effect sizes are section 8 of the frozen plan
 implementation. Synthetic peaks only, except the last test, which reads the committed outputs.
 ``ensemble_107.py --check`` (in ``check_all.py --all``) is the byte-for-byte rebuild.
 """
+import csv
 import importlib.util
 import json
 import os
 import sys
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -17,6 +19,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "scripts", "analysis"))
 
 import ensemble_107 as e107  # noqa: E402
+import ensemble_107_null as null107  # noqa: E402
 from rampnet.detection_eval import GroundTruth  # noqa: E402
 
 
@@ -58,7 +61,33 @@ def test_a_linked_peak_takes_the_higher_scoring_position():
     assert out == [(508 / 1024, 250 / 512, 0.75)]
 
 
-def test_swapping_the_members_changes_nothing():
+def test_an_a_peak_between_two_b_peaks_links_once():
+    out = e107.fuse([px(500, 250, 0.9)], [px(492, 250, 0.5), px(510, 250, 0.8)])
+    assert sorted(p[2] for p in out) == pytest.approx([0.40, 0.70])           # 8 px beats 10 px
+
+
+def test_equal_distances_go_to_the_higher_score_then_the_smaller_position():
+    a = px(500, 250, 0.6)
+    out = e107.fuse([a], [px(492, 250, 0.4), px(508, 250, 0.8)])
+    assert sorted(p[2] for p in out) == pytest.approx([0.20, 0.70])           # linked to the 0.8
+    left, right = px(492, 250, 0.4), px(508, 250, 0.4)
+    for b in ([left, right], [right, left]):
+        assert right[:2] + (0.2,) in e107.fuse([a], b)                        # linked to the left b
+        assert right[:2] + (0.2,) in e107.fuse(b, [a])                        # ... and the left a
+
+
+def test_a_score_tie_keeps_the_first_members_position():
+    assert e107.fuse([px(500, 250, 0.8)], [px(508, 250, 0.8)]) == [px(500, 250, 0.8)]
+
+
+def test_the_radius_is_strict_and_peaks_under_the_floor_are_dropped():
+    assert len(e107.fuse([px(500, 250, 0.8)], [px(513, 250, 0.8)])) == 2      # exactly 13 px
+    low, high = px(500, 250, 0.04), px(500, 250, 0.8)
+    assert e107.fuse([low], [high]) == e107.fuse([high], [low]) == [px(500, 250, 0.4)]
+
+
+def test_swapping_the_labelled_members_changes_nothing():
+    """Tests the label order of ``fuse_labelled``, not ``fuse``, which favours ``a`` on ties."""
     rng = np.random.default_rng(3)
     for _ in range(200):
         # an 8-px grid makes distance ties and equal scores common, as in the real caches
@@ -130,6 +159,65 @@ def test_families_and_pools():
 
 
 # ---------------------------------------------------------------------------------------------- #
+# The statistics that feed the letter: values worked out by hand
+# ---------------------------------------------------------------------------------------------- #
+def test_leave_one_out_drops_the_seed():
+    value = {p: float("a1_e1" in p) for p in e107.FAMILY_PAIRS}               # a1_e1 pairs score 1
+    got = e107.leave_one_out(value)
+    assert got["D_div"]["a1_e1"] == got["D_mix"]["a1_e1"] == 0
+    # without a1s1_e1: VD = 9 of 17 pairs (one seed-matched pair is out), DD = 1 of 1, VV = 0
+    assert got["D_mix"]["a1s1_e1"] == pytest.approx(9 / 17 - 1)
+    assert got["D_div"]["a1s1_e1"] == pytest.approx(9 / 17 - 1 / 2)
+    # without rampnet_s9: VD = 8 of 22, DD = 2 of 3
+    assert got["D_mix"]["rampnet_s9"] == pytest.approx(8 / 22 - 2 / 3)
+
+
+def test_the_interval_is_the_central_95_percent(monkeypatch):
+    draws = {p: np.arange(1001) / 1000 * (p in e107.families()["VD"]) for p in e107.FAMILY_PAIRS}
+    monkeypatch.setattr(e107, "bootstrap", lambda *a: draws)
+    for x in e107.pool_endpoints(None, {p: 0.0 for p in e107.FAMILY_PAIRS}, None).values():
+        assert (x["ci_lo"], x["ci_hi"]) == pytest.approx((0.025, 0.975))
+
+
+def test_the_bootstrap_resamples_panos_with_one_stratified_matrix(monkeypatch):
+    """Two splits of 3 and 2 panos; the fake scorer returns the weights' value in base 10."""
+    monkeypatch.setattr(e107, "CHUNK", 4)
+    monkeypatch.setattr(e107.bp, "max_f1", lambda s, w, n: w @ 10.0 ** np.arange(5))
+    got = e107.bootstrap({p: SimpleNamespace(n_gt=np.ones(5)) for p in e107.FAMILY_PAIRS},
+                         (3, 2), n_reps=10)
+    rng = np.random.default_rng(82)
+    want = np.concatenate([np.hstack([rng.multinomial(n, [1 / n] * n, size=k) for n in (3, 2)])
+                           for k in (4, 4, 2)]) @ 10.0 ** np.arange(5)
+    assert len(set(want)) > 3 and all(np.array_equal(x, want) for x in got.values())
+
+
+def test_rstar_is_the_lowest_member_recall_at_030():
+    hit = {lab: np.array([0.9, 0.8, 0.7, 0.6, 0.5, 0.1]) for lab in e107.LABELS}
+    hit["rampnet_s4"] = np.array([0.9, 0.2, 0.30, 0.4, 0.29, 0.1])            # 3 hits at 0.30
+    hit[e107.PLACEBO] = np.array([0.9, 0.8, 0.2, 0.1, 0.1, 0.1])              # 2, not a member
+    k, cuts = e107.rstar_cuts({lab: SimpleNamespace(hit_gt=x) for lab, x in hit.items()})
+    assert k == 3
+    assert (cuts["a1_e1"], cuts["rampnet_s4"], cuts[e107.PLACEBO]) == (0.7, 0.30, 0.2)
+
+
+def test_joint_miss_is_1_for_independent_misses():
+    found = {lab: [1, 1, 0, 0] for lab in e107.MEMBERS + (e107.PLACEBO,)}
+    found["a1_e1"] = [1, 0, 1, 0]
+    jm = e107.joint_miss({lab: SimpleNamespace(hit_gt=np.array(x)) for lab, x in found.items()},
+                         {lab: 1 for lab in found})
+    assert jm[("a1_e1", "rampnet_s1")] == 1                                   # 1/4 over 1/2 x 1/2
+    assert jm[("rampnet_s1", "rampnet_s2")] == 2                              # the same misses
+
+
+def test_the_placebo_is_read_against_the_vv_range():
+    vv, vd = e107.families()["VV"], e107.families()["VD"]
+    jm = {**dict(zip(vv, np.linspace(3, 4, len(vv)))), **{p: 2.0 for p in vd}}
+    for value, inside in ((2.5, False), (3.5, True), (4.5, False)):
+        jm.update({p: value for p in e107.SIDE["runa_e1+V"]})
+        assert e107.placebo_read(jm) == (value, 3, 4, inside)
+
+
+# ---------------------------------------------------------------------------------------------- #
 # Synthetic world
 # ---------------------------------------------------------------------------------------------- #
 def synthetic(ratio, n_gt, n_clutter, n_panos, seed, within=0.85):
@@ -179,9 +267,11 @@ def synthetic(ratio, n_gt, n_clutter, n_panos, seed, within=0.85):
 
 @pytest.mark.parametrize("ratio", (1.00, 0.80))
 def test_planted_effect(ratio):
-    """Section 8: the size, the tolerances and the letters are the plan's. The letters are read
+    """Section 8: the tolerances and the letters are the plan's. The size is a quarter of it, to keep
+    CI short; ``ENSEMBLE_107_FULL=1`` runs the plan's size, which also passes. The letters are read
     before the sensitivity rows, which the plan's power table also left out."""
-    data = synthetic(ratio, n_gt=7600, n_clutter=15000, n_panos=2500, seed=107)
+    k = 1 if os.environ.get("ENSEMBLE_107_FULL") else 4
+    data = synthetic(ratio, n_gt=7600 // k, n_clutter=15000 // k, n_panos=2500 // k, seed=107)
     pairs = e107.FAMILY_PAIRS
     rsq = e107.radius_sq_for()
     st = {p: e107.bp.stack([e107._scored(c, e107.fuse_split(data, p, c), rsq)
@@ -222,6 +312,23 @@ def test_the_whole_build_runs_on_a_small_world(tmp_path):
 # ---------------------------------------------------------------------------------------------- #
 # The committed outputs
 # ---------------------------------------------------------------------------------------------- #
+def test_printed_values_are_rounded_once():
+    assert f"{e107.rnd(5922 / 7627):.4f}" == "0.7765"
+    assert e107._pm(e107.rnd(0.007546707764)) == "+0.0075"                    # 5 digits gave +0.0076
+
+    def floats(x):
+        if isinstance(x, float):
+            yield x
+        for y in x.values() if isinstance(x, dict) else x if isinstance(x, list) else ():
+            yield from floats(y)
+    with open(os.path.join(e107.OUT_DIR, "results.json"), encoding="utf-8") as f:
+        rep = json.load(f)
+    stored = list(floats([rep["pools"], rep["sensitivity_all_14"]]))
+    # a stored value that ends exactly on a half is one that an earlier rounding may have moved
+    assert len(stored) > 500 and not [x for x in stored for k in (1e3, 1e4)
+                                      if abs(x * k % 1 - 0.5) < 1e-7]
+
+
 def test_committed_letters_endpoints_and_doc_tables_follow_from_the_committed_numbers():
     """The cheap half of ``--check`` (4 minutes, in ``check_all.py --all``)."""
     with open(os.path.join(e107.OUT_DIR, "results.json"), encoding="utf-8") as f:
@@ -232,7 +339,7 @@ def test_committed_letters_endpoints_and_doc_tables_follow_from_the_committed_nu
         ends = {k: dict(x, loo_d=list(x["leave_one_d_out"].values()))
                 for k, x in p["endpoints"].items()}
         for k, x in zip(("D_div", "D_mix"), e107.endpoints(value)):
-            assert x == pytest.approx(ends[k]["observed"], abs=2e-5), (pool, k)
+            assert x == pytest.approx(ends[k]["observed"], abs=1e-9), (pool, k)
         got = e107.decide(ends["D_div"], ends["D_mix"], e107.NULL_FLOOR[pool],
                           p["placebo"]["inside"], sens if pool == e107.ALL14 else None,
                           rep["pools"][e107.GOLD]["endpoints"]["D_mix"]["observed"])
@@ -243,4 +350,20 @@ def test_committed_letters_endpoints_and_doc_tables_follow_from_the_committed_nu
     with open(os.path.join(REPO, "docs", "ensemble_107.md"), encoding="utf-8") as f:
         doc = [x for x in f.read().splitlines()
                if x.startswith(tuple(f"| {pool} |" for pool in e107.POOLS))]
-    assert len(doc) == 36 and set(doc) <= set(md.splitlines())
+    with open(os.path.join(e107.OUT_DIR, "pseudo_arm.csv"), encoding="utf-8") as f:
+        pseudo = {f"| {' | '.join(x.split(','))} |" for x in f.read().splitlines()}
+    assert len(doc) == 44 and set(doc) <= set(md.splitlines()) | pseudo
+
+
+def test_the_committed_null_offsets_and_pseudo_arm_are_the_quoted_ones():
+    """The simulator itself is ``ensemble_107_null.py --check`` (about 10 s on 4 processes)."""
+    assert null107.pseudo_arm() == _read("pseudo_arm.csv")
+    top = {}
+    for x in csv.DictReader(_read("null_offsets.csv").splitlines()):
+        top[x["pool"]] = max(top.get(x["pool"], -1), float(x["D_div_mean"]))
+    assert top == {"all 14": 0.0022, "open-rig 4": 0.0050}
+
+
+def _read(name):
+    with open(os.path.join(e107.OUT_DIR, name), encoding="utf-8", newline="") as f:
+        return f.read()
