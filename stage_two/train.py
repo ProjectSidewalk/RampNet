@@ -576,6 +576,15 @@ def check_resume_objective(checkpoint, loss_mask, mask_norm, path='latest_checkp
                          f"the original flags, or start a fresh run directory.")
 
 
+def check_resume_backbone(checkpoint, backbone_name, path='latest_checkpoint.pth'):
+    """Refuse to resume a run with another backbone (#107). Checkpoints written before
+    --backbone existed carry no 'backbone' key and are the default's."""
+    saved = checkpoint.get('backbone', BACKBONE_NAME)
+    if saved != backbone_name:
+        raise SystemExit(f"Error: {path} was trained with backbone {saved}, "
+                         f"but this run asks for {backbone_name}. Use a separate run directory.")
+
+
 class EquiHeatmapDataset(Dataset):
     def __init__(self, root_dir, split, target_heatmap_shape=(512, 1024),
                  transform_input=None, points_to_heatmap_transform_fn=None,
@@ -898,11 +907,7 @@ if args.init_weights:
 if os.path.exists(checkpoint_file):
     checkpoint = torch.load(checkpoint_file, map_location='cpu')
     check_resume_objective(checkpoint, args.loss_mask, args.mask_norm, checkpoint_file)
-    # Checkpoints written before --backbone existed carry no 'backbone' key and are the default's.
-    resume_backbone = checkpoint.get('backbone', BACKBONE_NAME)
-    if resume_backbone != backbone_name:
-        raise SystemExit(f"Error: {checkpoint_file} was trained with backbone {resume_backbone}, "
-                         f"but this run asks for {backbone_name}. Use a separate run directory.")
+    check_resume_backbone(checkpoint, backbone_name, checkpoint_file)
     model_to_load = model.module if isinstance(model, DDP) else model
     model_to_load.load_state_dict(checkpoint['model_state_dict'])
     optimizer.load_state_dict(checkpoint['optimizer_state_dict'])

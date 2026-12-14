@@ -602,4 +602,4 @@ python scripts/analysis/slurm_usage.py --cluster klone --user jfroehli \
 | 43998859, 43998860 | re-score two of those seeds on the other nine splits (host check) | 2 | 1 each | | 3.19 |
 | 43407600, 43407601, and four hash jobs | dataset download and re-stage; checkpoint hashes | 6 | none | | 0 |
 
-Training is 194.21 GPU-h; scoring is 16.34 GPU-h and the smoke test 0.26.
+Training is 194.21 GPU-h; scoring is 16.35 GPU-h and the smoke test 0.26.

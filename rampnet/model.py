@@ -51,7 +51,8 @@ def check_normalization(backbone, backbone_name):
     cfg = getattr(backbone, 'pretrained_cfg', None) or {}
     for key, expected in (('mean', IMAGENET_MEAN), ('std', IMAGENET_STD)):
         got = cfg.get(key)
-        if got is None or any(abs(a - b) > 1e-6 for a, b in zip(got, expected))                 or len(got) != len(expected):
+        if (got is None or len(got) != len(expected)
+                or any(abs(a - b) > 1e-6 for a, b in zip(got, expected))):
             raise ValueError(
                 f"backbone {backbone_name!r} was pretrained with {key}={got}, but this repo "
                 f"normalizes with {expected}; refusing to build a silently mismatched model")

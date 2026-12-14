@@ -11,25 +11,28 @@ A3) were not run. Run, analysed and written up by Claude agents (Fable 5.2, Opus
 Scripts: `stage_two/run_train_dinov3_107.slurm` (training), `scripts/analysis/control263_score.slurm`
 (scoring), `scripts/analysis/dinov3_107.py` (this read). Test: `tests/test_dinov3_107.py`. Every
 result below is in `docs/data/dinov3_107/results.json`; the lettered tables are copied from
-`docs/data/dinov3_107/results.md`, and the test compares them.
+`docs/data/dinov3_107/results.md`. The test compares the tables and the takeaways' numbers with it.
 
 ## Key takeaways
 
 > 1. **After five epochs, the budget specified in advance, the comparison is inconclusive: one seed
 >    per arm.** On all 14 splits DINOv3 minus ConvNeXt V2 is -0.003 F1 at confidence 0.30 and -0.004
->    at max-F1. Two seeds of one recipe differ by up to about 0.014 at one epoch. DINOv3 is ahead on 7
+>    at max-F1, well inside the 95% band of +/-0.017 for two seeds of one recipe. DINOv3 is ahead on 7
 >    of 14 splits at 0.30 and on 3 of 14 at max-F1. (Figure 1 right, Table A)
 > 2. **After one epoch DINOv3 leads, and the lead is not a threshold effect.** All three DINOv3 runs
 >    are above all ten one-epoch ConvNeXt V2 runs on all 14: +0.017 at 0.30, +0.019 at max-F1, +0.018
 >    at the threshold each run picks for itself on sao_paulo. Giving every split equal weight, the gap
->    is +0.031. The gain is recall (0.807 to 0.845) at nearly equal precision (0.884 to 0.879). The
+>    is +0.031. The gain is recall (0.807 to 0.845) at nearly equal precision (0.885 to 0.879). The
 >    two later seeds were trained after the first result was seen, and the summaries were chosen after
 >    all three were read, so this is a repeated observation, not a confirmatory test. (Figure 2,
 >    Tables B to F)
 > 3. **The lead is largest off Google Street View, with laurens_gsv as the exception.** The largest
->    gaps are laurens_mapillary (+0.14), laurens_gsv (+0.07) and morgantown (+0.05). Without the two
->    Laurens splits the all-14 gap is +0.013; without manual_gold it is +0.027. On the three-split GSV
->    tier the gap is +0.009 and no DINOv3 seed is above the best V2 run. (Table G)
+>    gaps are laurens_mapillary (+0.14), laurens_gsv (+0.07) and morgantown (+0.05). Seed 42, whose
+>    result prompted the other two runs, is the highest of the three on each. The two later seeds
+>    alone give +0.114 on laurens_mapillary and +0.044 on the four open-rig splits (+0.050 with all
+>    three), and the same +0.017 on all 14. Without the two Laurens splits the all-14 gap is +0.013.
+>    On the three-split GSV tier the gap is +0.009 and no DINOv3 seed is above the best V2 run. (Table
+>    G)
 > 4. **Against the released checkpoint**, which is one hand-picked one-epoch run about 1.4 standard
 >    deviations above its recipe's average, the mean DINOv3 run is ahead on the four open-rig splits
 >    (+0.040), on all 14 (+0.011) and on manual_gold (+0.010), and level on the seven US splits
@@ -46,10 +49,10 @@ lies inside the single-seed band on every split.](figures/dinov3_107/per_split.p
 
 **Figure 1. Is DINOv3 better, split by split?** F1 at confidence 0.30; panorama counts in brackets.
 Left: every one-epoch run. Right: epoch 5 minus epoch 5, one run per arm at seed 42. The thin line
-resamples panoramas and asks whether these two checkpoints differ on this benchmark. The blue band asks
-whether two training seeds of the same recipe would differ by that much; it is borrowed from one-epoch V2
-seeds, because nobody has measured the seed spread after five epochs. LR 1e-5 in both arms, chosen for V2.
-Data: `docs/data/dinov3_107/figure_per_split.csv`.
+resamples panoramas and asks whether these two checkpoints differ on this benchmark. The blue band is
+the 95% band for the difference between two training seeds of one recipe, borrowed from the one-epoch V2
+seeds. LR 1e-5 in both arms, chosen for V2. Left, the released checkpoint is drawn above its row and Run
+A below. Data: `docs/data/dinov3_107/figure_per_split.csv`.
 
 ## What was specified in advance
 
@@ -92,21 +95,19 @@ optimizer step) and constant LR of 1e-5. One epoch is 9,378 steps over 150,063 p
 | `released` | ConvNeXt V2 | - | 1 | `projectsidewalk/rampnet-model` | - |
 
 DINOv3 here is timm's `convnext_base.dinov3_lvd1689m` (Hub revision `8e953102`, 87.6 M parameters),
-distilled from the DINOv3 ViT-7B. ConvNeXt V2 is the default,
-`convnextv2_base.fcmae_ft_in22k_in1k_384`. The licence reading is on [the issue][verdict].
+distilled from the DINOv3 ViT-7B. ConvNeXt V2 is the default, `convnextv2_base.fcmae_ft_in22k_in1k_384`.
+The licence reading is on [the issue][verdict].
 
 **The ten V2 runs.** The one-epoch comparison group is the nine seeds plus Run A at epoch 1. The LR
-never changes in any run. The DINOv3 and seed-sweep logs print `LR schedule: constant (no decay, as in
-the paper)`, and Run A was launched three days before `train.py` gained a schedule option
+never changes in any run. The committed DINOv3 and seed-sweep logs print `LR schedule: constant (no
+decay, as in the paper)`, and Run A was launched three days before `train.py` gained a schedule option
 ([`2cdb01cd`][c-2cdb]). So the first epoch of a longer run is a one-epoch run. Run A's epoch 1 and the
-released checkpoint both sit high in the V2 group: 1.5 and 1.4 SDs above the nine seeds' mean on all
-14. That is not explained.
+released checkpoint both sit high in the V2 group: 1.5 and 1.4 SDs above the nine seeds' mean on all 14.
+That is not explained.
 
-**What was checked before spending compute** (the issue's "verify rather than assume" list): the module
-layout is the same for both backbones, with 1,024 channels at stride 32; the pretraining mean and
-standard deviation equal the constants this repo normalizes with, and the model now refuses a backbone
-where they differ; a strict load across the two backbones raises in both directions. All three are in
-`tests/test_model.py`.
+**Checked before spending compute:** both backbones give 1,024 channels at stride 32; the model refuses a
+backbone whose pretraining mean and standard deviation differ from this repo's constants; a strict load
+across the two backbones raises (`tests/test_model.py`).
 
 **Table 2. What differs between the arms besides the backbone's name.**
 
@@ -118,11 +119,12 @@ where they differ; a strict load across the two backbones raises in both directi
 | `train.py` commit: [`e3337dbd`][c-e333] for A1, August and September versions for V2 | all | the options added since are off by default, and the default path is pinned by `tests/test_train_augment_82.py` and `tests/test_train_lr_schedule.py` |
 | GPU model, preemptions, checkpoint file kind, head initialisation, flip draws | varies | part of the seed spread |
 
-**The epoch-5 resume.** A1 was requeued once, in epoch 5. Its log says `Resumed training from epoch 4,
+**The epoch-5 resume.** A1 was requeued once, in epoch 5. Only the log of the resumed part is in the
+repo; the evidence for epochs 1 to 4 is the `sacct` record and the checkpoint time stamps in
+`docs/data/dinov3_107/run_dir_listing.txt`. The resumed log says `Resumed training from epoch 4,
 global_step 41000, batch_idx 3488`; 4 x 9,378 + 3,488 = 41,000, and the run ended at step 46,890 = 5 x
 9,378. The code restores the weights, optimizer, gradient scaler, step and sampler position. Only the
-flip draws after the resume are re-drawn. Epochs 1 to 4 are untouched by it. Run A was requeued too,
-several times.
+flip draws after the resume are re-drawn. Run A was requeued too, several times.
 
 ## Scoring
 
@@ -139,10 +141,8 @@ thresholds above the floor, so it does not depend on calibration.
 - For the released checkpoint, the two hosts give the same peaks on the four splits cached since the
   2026-08-18 seam fix ([#132][i132]). The older makelab2 caches of that checkpoint miss peaks beside the
   360-degree seam (Table K), so this study uses its klone caches throughout.
-- The first scoring submission on 2026-11-24 passed the split list through `sbatch --export`, which
-  cuts a value at the first comma. It scored annapolis only, and the jobs were resubmitted. For 11 of
-  the 16 checkpoints scored entirely on klone, the annapolis cache comes from that first job, which was correct for the one
-  split it did.
+- For 11 of the 16 checkpoints scored entirely on klone, the annapolis cache comes from an earlier
+  submission that scored only that split (its split list was cut at the first comma).
 - Every cache embeds the same ground truth, checked per split across all checkpoints and against
   `analysis_out/op_cache/`.
 
@@ -167,39 +167,42 @@ thresholds above the floor, so it does not depend on calibration.
 
 ## Results per split
 
-This is the presentation the issue asked for. **Budget: five epochs in Table A, one epoch in Table B. The
+**Budget: five epochs in Table A, one epoch in Table B. The
 LR (1e-5) is the recipe's, chosen for ConvNeXt V2 and not tuned for DINOv3.**
 
 **Table A. Five epochs, epoch 5 against epoch 5.** One run per arm, seed 42.
 
 | split or pool | DINOv3 P / R / F1 at 0.30 | ConvNeXt V2 P / R / F1 at 0.30 | dF1 | 95%, panos only | single-seed band +/- | d max-F1 | its band +/- |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| annapolis (Mapillary) | 0.905 / 0.813 / 0.8566 | 0.935 / 0.789 / 0.8561 | +0.0005 | [-0.0257, +0.0245] | 0.0403 | +0.0000 | 0.0382 |
-| bayonne (Panoramax) | 0.718 / 0.525 / 0.6065 | 0.785 / 0.545 / 0.6431 | -0.0366 | [-0.0740, +0.0015] | 0.0743 | -0.0440 | 0.0387 |
-| bend (GSV) | 0.877 / 0.786 / 0.8290 | 0.935 / 0.792 / 0.8576 | -0.0286 | [-0.0551, -0.0023] | 0.0296 | -0.0228 | 0.0207 |
-| budapest_district5 (Mapillary) | 0.696 / 0.610 / 0.6501 | 0.667 / 0.607 / 0.6353 | +0.0148 | [-0.0298, +0.0579] | 0.0291 | +0.0088 | 0.0338 |
-| clovis (Mapillary) | 0.808 / 0.841 / 0.8241 | 0.850 / 0.754 / 0.7989 | +0.0252 | [-0.0217, +0.0792] | 0.0728 | -0.0013 | 0.0703 |
-| gainesville (GSV) | 0.829 / 0.750 / 0.7876 | 0.875 / 0.743 / 0.8032 | -0.0155 | [-0.0562, +0.0254] | 0.0572 | -0.0096 | 0.0392 |
-| juneau (Mapillary) | 0.906 / 0.748 / 0.8192 | 0.923 / 0.727 / 0.8136 | +0.0056 | [-0.0208, +0.0312] | 0.0457 | -0.0022 | 0.0265 |
-| laurens_gsv (GSV) | 0.926 / 0.686 / 0.7885 | 0.957 / 0.700 / 0.8084 | -0.0199 | [-0.0607, +0.0214] | 0.0677 | -0.0520 | 0.0206 |
-| laurens_mapillary (Mapillary) | 0.916 / 0.610 / 0.7325 | 0.899 / 0.570 / 0.6978 | +0.0347 | [-0.0017, +0.0743] | 0.1234 | +0.0322 | 0.0683 |
-| manual_gold (GSV) | 0.911 / 0.910 / 0.9105 | 0.923 / 0.906 / 0.9144 | -0.0039 | [-0.0092, +0.0011] | 0.0111 | -0.0019 | 0.0083 |
-| morgantown (Mapillary) | 0.879 / 0.790 / 0.8323 | 0.907 / 0.768 / 0.8316 | +0.0007 | [-0.0315, +0.0337] | 0.0267 | -0.0097 | 0.0280 |
-| paterson (GSV) | 0.900 / 0.727 / 0.8039 | 0.933 / 0.709 / 0.8058 | -0.0018 | [-0.0214, +0.0187] | 0.0290 | -0.0157 | 0.0215 |
-| richmond (Mapillary) | 0.860 / 0.813 / 0.8358 | 0.880 / 0.803 / 0.8398 | -0.0040 | [-0.0298, +0.0220] | 0.0189 | -0.0020 | 0.0225 |
-| sao_paulo (GSV) | 0.754 / 0.808 / 0.7801 | 0.789 / 0.758 / 0.7731 | +0.0069 | [-0.0281, +0.0423] | 0.0402 | +0.0132 | 0.0311 |
-| all 14 | 0.880 / 0.822 / 0.8502 | 0.899 / 0.812 / 0.8536 | -0.0034 | [-0.0085, +0.0014] | 0.0141 | -0.0037 | 0.0131 |
-| split mean (14) | 0.849 / 0.744 / 0.7898 | 0.875 / 0.727 / 0.7913 | -0.0016 | - | 0.0266 | -0.0076 | 0.0164 |
-| open-rig 4 | 0.800 / 0.623 / 0.7006 | 0.805 / 0.614 / 0.6967 | +0.0040 | [-0.0144, +0.0219] | 0.0405 | +0.0016 | 0.0263 |
-| GSV tier | 0.872 / 0.752 / 0.8078 | 0.917 / 0.746 / 0.8224 | -0.0146 | [-0.0298, +0.0013] | 0.0345 | -0.0135 | 0.0253 |
-| GSV 4 | 0.880 / 0.741 / 0.8045 | 0.924 / 0.737 / 0.8200 | -0.0155 | [-0.0301, -0.0010] | 0.0329 | -0.0196 | 0.0167 |
+| annapolis (Mapillary) | 0.905 / 0.813 / 0.8566 | 0.935 / 0.789 / 0.8561 | +0.0005 | [-0.0257, +0.0245] | 0.0474 | +0.0000 | 0.0449 |
+| bayonne (Panoramax) | 0.718 / 0.525 / 0.6065 | 0.785 / 0.545 / 0.6431 | -0.0366 | [-0.0740, +0.0015] | 0.0874 | -0.0440 | 0.0456 |
+| bend (GSV) | 0.877 / 0.786 / 0.8290 | 0.935 / 0.792 / 0.8576 | -0.0286 | [-0.0551, -0.0023] | 0.0348 | -0.0228 | 0.0244 |
+| budapest_district5 (Mapillary) | 0.696 / 0.610 / 0.6501 | 0.667 / 0.607 / 0.6353 | +0.0148 | [-0.0298, +0.0579] | 0.0343 | +0.0088 | 0.0397 |
+| clovis (Mapillary) | 0.808 / 0.841 / 0.8241 | 0.850 / 0.754 / 0.7989 | +0.0252 | [-0.0217, +0.0792] | 0.0856 | -0.0013 | 0.0827 |
+| gainesville (GSV) | 0.829 / 0.750 / 0.7876 | 0.875 / 0.743 / 0.8032 | -0.0155 | [-0.0562, +0.0254] | 0.0673 | -0.0096 | 0.0461 |
+| juneau (Mapillary) | 0.906 / 0.748 / 0.8192 | 0.923 / 0.727 / 0.8136 | +0.0056 | [-0.0208, +0.0312] | 0.0537 | -0.0022 | 0.0312 |
+| laurens_gsv (GSV) | 0.926 / 0.686 / 0.7885 | 0.957 / 0.700 / 0.8084 | -0.0199 | [-0.0607, +0.0214] | 0.0797 | -0.0520 | 0.0243 |
+| laurens_mapillary (Mapillary) | 0.916 / 0.610 / 0.7325 | 0.899 / 0.570 / 0.6978 | +0.0347 | [-0.0017, +0.0743] | 0.1452 | +0.0322 | 0.0804 |
+| manual_gold (GSV) | 0.911 / 0.910 / 0.9105 | 0.923 / 0.906 / 0.9144 | -0.0039 | [-0.0092, +0.0011] | 0.0131 | -0.0019 | 0.0098 |
+| morgantown (Mapillary) | 0.879 / 0.790 / 0.8323 | 0.907 / 0.768 / 0.8316 | +0.0007 | [-0.0315, +0.0337] | 0.0314 | -0.0097 | 0.0329 |
+| paterson (GSV) | 0.900 / 0.727 / 0.8039 | 0.933 / 0.709 / 0.8058 | -0.0018 | [-0.0214, +0.0187] | 0.0342 | -0.0157 | 0.0252 |
+| richmond (Mapillary) | 0.860 / 0.813 / 0.8358 | 0.880 / 0.803 / 0.8398 | -0.0040 | [-0.0298, +0.0220] | 0.0222 | -0.0020 | 0.0264 |
+| sao_paulo (GSV) | 0.754 / 0.808 / 0.7801 | 0.789 / 0.758 / 0.7731 | +0.0069 | [-0.0281, +0.0423] | 0.0473 | +0.0132 | 0.0365 |
+| all 14 | 0.880 / 0.822 / 0.8502 | 0.899 / 0.812 / 0.8536 | -0.0034 | [-0.0085, +0.0014] | 0.0165 | -0.0037 | 0.0154 |
+| split mean (14) | 0.849 / 0.744 / 0.7898 | 0.875 / 0.727 / 0.7913 | -0.0016 | - | 0.0313 | -0.0076 | 0.0193 |
+| open-rig 4 | 0.800 / 0.623 / 0.7006 | 0.805 / 0.614 / 0.6967 | +0.0040 | [-0.0144, +0.0219] | 0.0477 | +0.0016 | 0.0310 |
+| GSV tier | 0.872 / 0.752 / 0.8078 | 0.917 / 0.746 / 0.8224 | -0.0146 | [-0.0298, +0.0013] | 0.0406 | -0.0135 | 0.0297 |
+| GSV 4 | 0.880 / 0.741 / 0.8045 | 0.924 / 0.737 / 0.8200 | -0.0155 | [-0.0301, -0.0010] | 0.0388 | -0.0196 | 0.0196 |
 
 The interval asks whether these two checkpoints differ on these panoramas. It excludes zero on bend and
-on the GSV 4 pool, both in favour of ConvNeXt V2. The band asks whether two seeds of one recipe would
-differ by as much (1.96 x √2 x the SD of the nine one-epoch V2 seeds). At 0.30 nothing is outside it. At
-max-F1 four entries are, all in favour of ConvNeXt V2: bayonne, bend, laurens_gsv and GSV 4. That is
-four of the 38 unadjusted comparisons in this table, so it is a hint, not a result. With one seed per
-arm, this budget neither shows nor rules out a difference of the size seen at one epoch.
+on the GSV 4 pool, both in favour of ConvNeXt V2. The band is a 95% prediction interval for the
+difference between two new seeds of one recipe: t(8) x √2 x the SD of the nine one-epoch V2 seeds. It
+assumes that DINOv3 has V2's seed SD, and that five epochs give the same SD as one; neither was
+measured. One of the 38 unadjusted comparisons in this table is outside the band, which is no more than
+chance alone would give: laurens_gsv at max-F1, in favour of ConvNeXt V2. GSV 4, which contains that
+split, is on the edge. (This band was corrected in review, after the data were read. It first used 1.96
+where t(8) is 2.31, and then four were outside.) With one seed per arm, this budget neither shows nor
+rules out a difference of the size seen at one epoch.
 
 **Table B. One epoch, per split.** Three DINOv3 runs against ten ConvNeXt V2 runs. The last column gives
 the gap at max-F1 and, in brackets, how many DINOv3 seeds are above the best V2 run.
@@ -258,7 +261,7 @@ of the 14 per-split values. These two are the summaries; the rest are descriptiv
 
 Open-rig 4 is laurens_mapillary, bayonne, juneau and budapest_district5. Open-rig 3 leaves out
 budapest_district5, whose labels are rated low confidence. The GSV tier is bend, paterson and
-gainesville, and GSV 4 adds laurens_gsv. The members are in `results.json` (`pools`).
+gainesville, and GSV 4 adds laurens_gsv.
 
 **Table C. One epoch, summaries and pools, F1 at 0.30.**
 
@@ -278,14 +281,17 @@ gainesville, and GSV 4 adds laurens_gsv. The members are in `results.json` (`poo
 | US7 | 0.8279 (0.0095) | 0.8394 | 0.8453 / 0.8425 / 0.8428 | +0.0157 | 3 of 3 |
 | manual_gold | 0.9030 (0.0039) | 0.9068 | 0.9116 / 0.9109 / 0.9168 | +0.0102 | 3 of 3 |
 
-With an equal-variance t interval, the gap on all 14 is +0.0174 [+0.0103, +0.0245], and on the split mean
-+0.0312 [+0.0173, +0.0450]. These intervals are descriptive: both summaries were chosen after the runs
-were read.
+With an equal-variance t interval, the gap on all 14 is +0.0174 [+0.0103, +0.0245], and on the split
+mean +0.0311 [+0.0173, +0.0450]. They are descriptive: both summaries were chosen after the runs were
+read. Each kind of interval here holds something fixed: the t interval varies the training seed over the
+same 2,539 panoramas and assumes one seed SD for both arms, and the bootstrap varies the panoramas for
+the same trained models. Nothing covers both, so both are too narrow.
 
 **On the summaries, the lead is not an operating-point effect.** A fixed threshold of 0.30 could favour
 the model whose scores happen to suit it, so Table D repeats the comparison with three other ways of
-setting the threshold. The gap is about the same at each run's own best threshold, and at the threshold
-each run picks on sao_paulo. At 0.55, the stricter production threshold, it is at least twice as large.
+setting the threshold. On both summaries the gap is about the same at each run's own best threshold and
+at the threshold each run picks on sao_paulo, and at least twice as large at 0.55, the stricter
+production threshold.
 
 **Table D. Four ways of setting the threshold.** Gap of means, and how many DINOv3 seeds are above the
 best V2 run.
@@ -327,10 +333,7 @@ Table 2 remains. The gap is positive for all three pairs on both summaries, and 
 | manual_gold | 0.9125 | 0.9107 | -0.0018 | 0.8938 | 0.9157 | +0.0219 |
 
 **What thirteen runs can support.** Three DINOv3 seeds are few. The pools overlap (laurens_mapillary is
-in all 14, in open-rig 4 and in US pooled), and nothing is corrected for looking at several. No p-value is
-given, for the reason in the timeline. Nothing here says DINOv3 varies less between seeds. sao_paulo is
-in "all 14" because the fixed 0.30 was not chosen on it; it is a development split only for the
-sao_paulo-selected columns.
+in all 14, in open-rig 4 and in US pooled), and nothing is corrected for looking at several. sao_paulo is a development split only for the sao_paulo-selected columns.
 
 **The parity protocol.** [`seed_variance_51_135.md`](seed_variance_51_135.md) reads models at the
 threshold each selects on sao_paulo, averaged over the seven US splits (US7). On that scale the nine V2
@@ -359,20 +362,20 @@ seeds average 0.8227 (SD 0.0094) and the three DINOv3 seeds 0.8431. The threshol
 
 ## Where the gain is
 
-**Table G. What each group of splits contributes.** One-epoch gap of means, and how many DINOv3 seeds are
-above the best V2 run.
+**Table G. What each group of splits contributes.** One-epoch gap of means, and how many DINOv3 seeds
+are above the best V2 run. The last column leaves out seed 42, whose result prompted the other two runs.
 
-| pool | gap at 0.30 | gap at max-F1 |
-|---|---:|---:|
-| all 14 | +0.0174 (3 of 3) | +0.0188 (3 of 3) |
-| all 14 minus manual_gold | +0.0271 (3 of 3) | +0.0263 (3 of 3) |
-| all 14 minus Laurens | +0.0128 (3 of 3) | +0.0148 (3 of 3) |
-| all 14 minus manual_gold minus Laurens | +0.0174 (3 of 3) | +0.0175 (3 of 3) |
-| open-rig 4 | +0.0496 (3 of 3) | +0.0434 (3 of 3) |
-| open-rig 4 minus laurens_mapillary | +0.0278 (3 of 3) | +0.0204 (3 of 3) |
-| open-rig 3 | +0.0616 (3 of 3) | +0.0563 (3 of 3) |
-| GSV tier | +0.0087 (0 of 3) | +0.0101 (0 of 3) |
-| GSV 4 | +0.0188 (3 of 3) | +0.0181 (3 of 3) |
+| pool | gap at 0.30 | gap at max-F1 | at 0.30, seeds 1 and 2 only |
+|---|---:|---:|---:|
+| all 14 | +0.0174 (3 of 3) | +0.0188 (3 of 3) | +0.0167 |
+| all 14 minus manual_gold | +0.0271 (3 of 3) | +0.0263 (3 of 3) | +0.0246 |
+| all 14 minus Laurens | +0.0128 (3 of 3) | +0.0148 (3 of 3) | +0.0132 |
+| all 14 minus manual_gold minus Laurens | +0.0174 (3 of 3) | +0.0175 (3 of 3) | +0.0172 |
+| open-rig 4 | +0.0496 (3 of 3) | +0.0434 (3 of 3) | +0.0440 |
+| open-rig 4 minus laurens_mapillary | +0.0278 (3 of 3) | +0.0204 (3 of 3) | +0.0270 |
+| open-rig 3 | +0.0616 (3 of 3) | +0.0563 (3 of 3) | +0.0589 |
+| GSV tier | +0.0087 (0 of 3) | +0.0101 (0 of 3) | +0.0111 |
+| GSV 4 | +0.0188 (3 of 3) | +0.0181 (3 of 3) | +0.0181 |
 
 - **The Laurens splits contribute most per panorama, but not all of it.** They are 180 of 2,539
   panoramas. Removing both takes the all-14 gap from +0.017 to +0.013. Removing laurens_mapillary takes
@@ -384,10 +387,10 @@ above the best V2 run.
 - Dropping the panoramas that were sampled for review because the released model scored highest on them
   does not change the picture (`results.json`, `unbiased`).
 
-A plan of 2026-12-09 chose the wording of this section by a cutoff (all three seeds above the V2
-maximum, or not). It was replaced by the table, because a yes/no cutoff hides how much each group moves
-the gap. The old rule would have said "not concentrated in Laurens", "the open-rig lead holds without
-Laurens" and "the GSV lead depends on Laurens".
+The plan of 2026-12-09 chose this section's wording by a cutoff (all three seeds above the V2 maximum,
+or not). It would have said "not concentrated in Laurens", "the open-rig lead holds without Laurens" and
+"the GSV lead depends on Laurens". The table replaced it, because it shows how much each group moves the
+gap.
 
 **Which ramps.** On laurens_mapillary, the split with the largest gap and therefore not a typical one,
 Table L counts the 249 ramps by how many runs find each. 17 ramps are found by all three DINOv3 seeds and
@@ -413,8 +416,9 @@ found by no run. The extra recall does not come with extra false positives on th
 ![Contact sheet of 12 numbered street-level crops, each with a ring on a curb ramp that all three DINOv3
 runs find and at most one of nine ConvNeXt V2 runs finds.](figures/dinov3_107/examples_dinov3_only.jpg)
 
-**Figure 3. Ramps that only DINOv3 finds.** 12 of the 17, drawn with a fixed seed. laurens_mapillary has the
-largest per-split gap, so it is not a typical split. The other splits were not counted. Images: GIS_ISG / Mapillary, CC BY-SA 4.0.
+**Figure 3. Ramps that only DINOv3 finds.** 12 of the 17, drawn with a fixed seed. The other splits were
+not counted. In crops 4, 10 and 11 leaves or shade hide most of the ramp, so some of the extra hits may
+be on marginal labels. Images: GIS_ISG / Mapillary, CC BY-SA 4.0.
 
 ![One street-level crop with a ring on a curb ramp that at least eight of nine ConvNeXt V2 runs find and
 no DINOv3 run finds.](figures/dinov3_107/examples_v2_only.jpg)
@@ -426,8 +430,7 @@ BY-SA 4.0. The pano, position and image hash of every crop are in
 ## Against the released checkpoint
 
 The issue says the released model is "a valid budget-matched control at 1 epoch and nothing more". It is
-one run, picked by hand, so this table compares an average with a selected run. It is the comparison that
-would matter for a swap.
+one run, picked by hand, so this table compares an average with a selected run.
 
 **Table H. Against the released checkpoint.** F1 at 0.30; the last column is at max-F1.
 
@@ -447,7 +450,7 @@ would matter for a swap.
 | US7 | 0.8417 | +1.65 | 0.8435 | +0.0019 | 3 of 3 | +0.0043 |
 | manual_gold | 0.9033 | +0.16 | 0.9131 | +0.0098 | 3 of 3 | +0.0140 |
 
-DINOv3 is ahead where the released model is weakest. On the GSV tier, the kind of imagery most Project
+On the GSV tier, the kind of imagery most Project
 Sidewalk cities use, there is no margin: -0.005 at 0.30 and 0.000 at max-F1.
 
 ## The epoch curve
@@ -456,8 +459,9 @@ Sidewalk cities use, there is no margin: -0.005 at 0.30 and 0.000 at max-F1.
 on all 14, the split mean and open-rig 4, and the lines meet by epoch 5. On the GSV tier they cross
 several times.](figures/dinov3_107/epoch_curve.png)
 
-**Figure 5. Does the lead last with more training?** One seed per line. Solid lines are F1 at 0.30, dashed
-lines F1 at the best threshold. Data: `docs/data/dinov3_107/figure_epoch_curve.csv`.
+**Figure 5. Does the lead last with more training?** One seed per line; every panel spans 0.15 F1. Solid
+lines are F1 at 0.30, dashed lines F1 at the best threshold. Data:
+`docs/data/dinov3_107/figure_epoch_curve.csv`.
 
 **Table I. Epoch by epoch, DINOv3 minus ConvNeXt V2.** Seed 42, one run per arm, at 0.30 and at max-F1.
 
@@ -469,18 +473,18 @@ lines F1 at the best threshold. Data: `docs/data/dinov3_107/figure_epoch_curve.c
 | GSV tier | -0.0057, +0.0022 | -0.0156, -0.0164 | -0.0023, +0.0011 | +0.0214, +0.0121 | -0.0146, -0.0135 |
 | manual_gold | +0.0061, +0.0130 | -0.0036, +0.0018 | +0.0031, +0.0020 | -0.0002, +0.0006 | -0.0039, -0.0019 |
 
-A1's best epoch on all 14 is epoch 1, at 0.30 and at max-F1. The differences after that go up and down,
-and with one seed per arm no trend is claimed. If each arm instead uses its epoch of lowest validation
-loss (3 for A1, 5 for Run A), DINOv3 is +0.0075 [+0.0026, +0.0124] ahead on all 14 and +0.0245 [+0.0062,
-+0.0424] on open-rig 4, panoramas resampled only. Run A's lowest-loss epoch is read from its logs; A1's
-from the time stamp of its `best_model.pth`, which is that of its epoch-3 checkpoint.
+On all 14, the split mean and open-rig 4, A1 is best at epoch 1 and Run A at epoch 3, at 0.30 and at
+max-F1, and both lose F1 after that. The differences go up and down, and with one seed per arm no trend
+is claimed. If each arm instead uses its epoch of lowest validation loss (3 for A1, 5 for Run A), DINOv3
+is +0.0075 [+0.0026, +0.0124] ahead on all 14 and +0.0245 [+0.0062, +0.0424] on open-rig 4, panoramas
+resampled only. Run A's lowest-loss epoch is read from its logs; A1's from the time stamp of its
+`best_model.pth`, which is that of its epoch-3 checkpoint.
 
 ## What this does not show, and what a swap would need
 
 - **The backbone's own effect.** Table 2 lists what else differs. Two V2 runs on the DINOv3 runs' data
   copy and GPU layout would settle the largest item (about 30 to 50 GPU-hours).
-- **The best DINOv3 can do.** The LR was never tuned for it. This is the first thing to try if the
-  five-epoch result matters.
+- **The best DINOv3 can do.** The LR was never tuned for it.
 - **Anything about five epochs across seeds.** More five-epoch seeds would cost about 150 GPU-hours each.
 - **Whether frozen DINOv3 features suffice** (arms A2 and A3 of the issue).
 - **Independent evidence.** The benchmark has been read many times, one person labelled it, and
@@ -494,20 +498,17 @@ from the time stamp of its `best_model.pth`, which is that of its epoch-3 checkp
 
 ## Note on #263 Phase 1
 
-The DINOv3 backbone is ConvNeXt V1 and has no GlobalResponseNorm (GRN). The [Phase 1
-plan](detector_phase1_263.md) lists GRN as an unmeasured risk of its horizon strip, because GRN normalizes
-over the whole feature map. That mechanism is absent here. Nothing in this study measures strip against
-full panorama for either backbone, and the missing GRN is not offered as the reason for the one-epoch
-lead.
+The DINOv3 backbone is ConvNeXt V1 and has no GlobalResponseNorm (GRN), which the [Phase 1
+plan](detector_phase1_263.md) lists as an unmeasured risk of its horizon strip. Nothing in this study
+measures strip against full panorama, and the missing GRN is not offered as the reason for the lead.
 
-Phase 1 stays on ConvNeXt V2 as written: its gates were measured on the released weights and say nothing
-about a DINOv3 model. This result is a reason to rerun this comparison with the training-data copy matched
+Phase 1 stays on ConvNeXt V2 as written. This result is a reason to rerun this comparison with the training-data copy matched
 before Phase 1's decision point.
 
 ## Compute
 
-210.82 GPU-hours on klone's free partitions, $0: 194.21 for the three training runs, 16.34 for
-scoring, 0.26 for the smoke test. The per-job table is in [`compute_cost.md`](compute_cost.md).
+210.82 GPU-hours on klone's free partitions, $0: 194.21 for the three training runs, 16.35 for scoring,
+0.26 for the smoke test. The per-job table is in [`compute_cost.md`](compute_cost.md).
 
 ## Where each number lives
 
@@ -524,12 +525,12 @@ scoring, 0.26 for the smoke test. The per-job table is in [`compute_cost.md`](co
 | Tables L, M, Figures 3 and 4 | `found_by` | caches of laurens_mapillary |
 | Resume, LR and validation-loss facts | `audits` | `docs/data/dinov3_107/trainlogs/`, `docs/data/seed_variance_51_135/klone_slurm_out/`, `stage_two/run_a_84_events/` |
 | Hashes, job ids, GPU per split | `provenance` | `docs/data/dinov3_107/scorelogs/`, `docs/data/dinov3_107/ckpt_SHA256SUMS.txt` |
-| GPU-hours | `analysis_out/compute_log.jsonl` | `docs/data/compute/sacct_klone_2026-12-13_dinov3_107.txt` |
+| GPU-hours | `analysis_out/compute_log.jsonl` | `docs/data/compute/sacct_klone_2026-12-13_dinov3_107.txt` (columns reordered; see [`compute_cost.md`](compute_cost.md)) |
 
-`tests/test_dinov3_107.py` recomputes every key except `paired` (the bootstrap) and compares tables A to M
-with this document. `dinov3_107.py --check` recomputes `paired` too. The two scripts first used on klone,
-and their output, are kept in `docs/data/dinov3_107/klone_exploratory/`; they ran unchanged on the committed
-caches and gave byte-identical output.
+`tests/test_dinov3_107.py` recomputes every key except `paired` (the bootstrap) and compares tables A to
+M, the takeaways' numbers and the main intervals with this document. `dinov3_107.py --check` recomputes
+`paired` too. The two scripts first used on klone are in `docs/data/dinov3_107/klone_exploratory/` and give
+byte-identical output on the committed caches.
 
 ## Replication
 
@@ -559,7 +560,8 @@ RAMPNET_ENV=<conda prefix> CKPTS=<folder of label.pth> LABELS=a1_e1 OUT=<caches>
 ```
 
 Set a list of splits in the environment (`SPLITS=a,b,c`), never inside `--export`, which cuts it at the
-first comma. GPU type per split is in `provenance`.
+first comma. GPU type per split is in `provenance`. Unset `RAMPNET_BACKBONE` afterwards:
+`KeypointModel()` and `train.py` both follow it, and a fresh training run would do so without an error.
 
 **(c) The checkpoints.** The data copy was made by `stage_two/run_download_dataset_107.slurm` and
 `scripts/restage_from_parquet.py` (dataset revision `ee882e3f`). The training copy on klone's scratch is

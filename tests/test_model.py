@@ -8,6 +8,9 @@ the state_dict key layout of rampnet.model.KeypointModel must stay identical
 to the layout the paper-era training scripts saved (feature_extractor as
 Sequential over backbone.children()[:-2], plus the 4-layer head).
 """
+import os
+import sys
+
 import timm
 import torch
 import torch.nn as nn
@@ -16,9 +19,13 @@ import pytest
 from rampnet.model import (
     BACKBONE_NAME,
     CROP_HEATMAP_SIZE,
+    IMAGENET_MEAN,
+    IMAGENET_STD,
     PANO_HEATMAP_SIZE,
     KeypointModel,
 )
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 class LegacyTrainKeypointModel(nn.Module):
@@ -119,8 +126,41 @@ def test_checkpoints_do_not_cross_backbones():
         default.load_state_dict(dinov3.state_dict())
 
 
-def test_check_normalization_refuses_other_statistics():
-    class Fake:
-        pretrained_cfg = {'mean': (0.5, 0.5, 0.5), 'std': (0.5, 0.5, 0.5)}
-    with pytest.raises(ValueError, match="mean"):
-        check_normalization(Fake(), 'fake')
+class _Fake(torch.nn.Module):
+    def __init__(self, cfg):
+        super().__init__()
+        self.pretrained_cfg = cfg
+
+
+@pytest.mark.parametrize("cfg,key", [
+    ({'mean': (0.5, 0.5, 0.5), 'std': tuple(IMAGENET_STD)}, "mean"),
+    ({'mean': tuple(IMAGENET_MEAN), 'std': (0.5, 0.5, 0.5)}, "std"),
+    ({'mean': tuple(IMAGENET_MEAN), 'std': tuple(IMAGENET_STD[:2])}, "std"),
+    ({}, "mean"), (None, "mean")])
+def test_backbones_with_other_statistics_are_refused(monkeypatch, cfg, key):
+    """Each statistic on its own, and a backbone that does not state them; by the check, and by
+    the constructor that has to call it."""
+    with pytest.raises(ValueError, match=f"with {key}="):
+        check_normalization(_Fake(cfg), 'fake')
+    monkeypatch.setattr(timm, "create_model", lambda *a, **k: _Fake(cfg))
+    with pytest.raises(ValueError, match=f"with {key}="):
+        KeypointModel(pretrained_backbone=False, backbone_name='fake')
+
+
+def test_a_run_resumes_only_on_its_own_backbone():
+    """train.py is a script, so the guard is lifted out of it and its call sites are read."""
+    sys.path.insert(0, os.path.join(REPO, "scripts", "analysis"))
+    from check_lr_schedule_135 import load_from_train_py
+    check = load_from_train_py("check_resume_backbone",
+                               BACKBONE_NAME=BACKBONE_NAME).check_resume_backbone
+    check({}, BACKBONE_NAME)                                # written before --backbone existed
+    check({'backbone': DINOV3_CONVNEXT_BASE}, DINOV3_CONVNEXT_BASE)
+    for saved, asked in (({}, DINOV3_CONVNEXT_BASE),
+                         ({'backbone': DINOV3_CONVNEXT_BASE}, BACKBONE_NAME)):
+        with pytest.raises(SystemExit, match="trained with backbone"):
+            check(saved, asked)
+    with open(os.path.join(REPO, "stage_two", "train.py"), encoding="utf-8") as f:
+        src = f.read()
+    assert "    check_resume_backbone(checkpoint, backbone_name, checkpoint_file)\n" in src
+    writes = src.count("torch.save({")
+    assert writes == src.count("torch.save({**MASK_STATE, 'backbone': backbone_name,") == 4

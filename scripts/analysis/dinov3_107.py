@@ -298,6 +298,8 @@ def one_epoch(ck, name, read):
         "v2": {"per_run": v2, **ten_s}, "v2_nine_seeds": nine_s,
         "dinov3": {"per_seed": dino, **dino_s}, "released": released,
         "gap": dino_s["mean"] - ten_s["mean"], "gap_vs_nine": dino_s["mean"] - nine_s["mean"],
+        # Seed 42 prompted the other two seeds, so its value was selected; these two were not.
+        "gap_later_two_seeds": float(np.mean(dino[1:])) - ten_s["mean"],
         "n_above_v2_max": sum(x > ten_s["max"] for x in dino),
         "n_above_nine_max": sum(x > nine_s["max"] for x in dino),
         "sds_above_the_nine_mean": {
@@ -355,16 +357,18 @@ def epoch_gaps(ck):
 def five_epochs(ck):
     """A1 epoch 5 minus Run A epoch 5, one run per arm, with the single-seed band.
 
-    The band is ``1.96 * sqrt(2) * SD`` of the nine one-epoch V2 seeds on the same split or pool:
-    how far apart two seeds of one recipe land. It is borrowed, because the seed SD after five
-    epochs was never measured. Run A is not in it: it is one side of the difference.
+    The band is ``t * sqrt(2) * SD`` of the nine one-epoch V2 seeds on the same split or pool, with
+    ``t`` the 97.5% quantile on 8 degrees of freedom: the 95% prediction interval for the
+    difference between two new seeds. It assumes that both arms have that seed SD and that it
+    does not change between one epoch and five; neither was measured. Run A is not in it: it is
+    one side of the difference.
     """
-    out = {}
+    t, out = sv.t_quantile(0.975, len(V2) - 1), {}
     for n in NAMES:
         out[n] = {}
         for r in ("0.30", "max_f1"):
             a, b = (ck[lab]["cells"][n][r] for lab in ("a1_e5", "runa_e5"))
-            band = 1.96 * 2 ** 0.5 * stats([ck[lab]["cells"][n][r] for lab in V2])["sd"]
+            band = t * 2 ** 0.5 * stats([ck[lab]["cells"][n][r] for lab in V2])["sd"]
             out[n][r] = {"dinov3": a, "v2": b, "diff": a - b, "seed_band": band,
                          "outside_band": abs(a - b) > band}
     return out
@@ -715,8 +719,9 @@ def doc_tables(rep):
                for x in (f"{o['v2_mean']:.4f}", f"{o['dinov3_mean']:.4f}", s4(o["gap"])))]
          for n in SUMMARIES + ("open-rig 4", "GSV tier", "US7", "manual_gold")])
     T["Table G. What each group of splits contributes"] = table(
-        ["pool", "gap at 0.30", "gap at max-F1"],
-        [[n, gap_n(one[n]["0.30"]), gap_n(one[n]["max_f1"])] for n in LEAVE_ONE_OUT])
+        ["pool", "gap at 0.30", "gap at max-F1", "at 0.30, seeds 1 and 2 only"],
+        [[n, gap_n(one[n]["0.30"]), gap_n(one[n]["max_f1"]),
+          s4(one[n]["0.30"]["gap_later_two_seeds"])] for n in LEAVE_ONE_OUT])
     T["Table H. Against the released checkpoint"] = table(
         ["pool", "released", "released, SDs above the nine V2 seeds", "DINOv3 mean",
          "DINOv3 minus released", "DINOv3 seeds above it", "minus released, max-F1"],
@@ -917,7 +922,7 @@ def fig_per_split(rep):
                                  gridspec_kw={"width_ratios": [1.7, 1], "wspace": 0.06})
     y, ticks, names = 0.0, [], []
     for src, members in groups:
-        ax.text(0.0, y - 0.05, src, transform=ax.get_yaxis_transform(), fontsize=9,
+        ax.text(-0.012, y - 0.05, src, transform=ax.get_yaxis_transform(), fontsize=9,
                 fontweight="bold", va="center", ha="right")
         for c in members:
             y += 1
@@ -925,8 +930,9 @@ def fig_per_split(rep):
             ax.plot([o["v2"]["min"], o["v2"]["max"]], [y, y], color=BLUE, alpha=0.28, lw=8,
                     solid_capstyle="butt", zorder=2)
             ax.plot([o["v2"]["mean"]] * 2, [y - 0.27, y + 0.27], color=BLUE, lw=2.2, zorder=3)
-            ax.plot(o["released"], y, zorder=4, **mk["released"])
-            ax.plot(o["v2"]["per_run"][-1], y, zorder=4, **mk["runa_e1"])
+            # Above and below the row, so that no marker hides another.
+            ax.plot(o["released"], y - 0.34, zorder=4, **{**mk["released"], "ms": 5})
+            ax.plot(o["v2"]["per_run"][-1], y + 0.34, zorder=4, **{**mk["runa_e1"], "ms": 4.6})
             ax.plot(o["dinov3"]["per_seed"], [y] * 3, zorder=5, **mk["dinov3"])
             d = rep["paired"][c][PAIRS[4][0]]["0.30"]["f1"]
             band = rep["five_epochs"][c]["0.30"]["seed_band"]
@@ -945,7 +951,7 @@ def fig_per_split(rep):
     for a in (ax, bx):
         a.grid(axis="y", visible=False)
     bx.axvline(0, color=MUTED, lw=1, zorder=1)
-    bx.set_xlim(-0.14, 0.185)
+    bx.set_xlim(-0.155, 0.205)
     ax.set_xlabel("F1 at confidence 0.30")
     bx.set_xlabel("F1 at 0.30, DINOv3 minus ConvNeXt V2")
     ax.set_title("After one epoch: 3 DINOv3 runs, 10 ConvNeXt V2 runs", loc="left", fontsize=10)
@@ -959,8 +965,9 @@ def fig_per_split(rep):
                Line2D([], [], color=VERMILLION, lw=1.8,
                       label="right: 95% interval, these two runs, panos resampled"),
                Line2D([], [], color=BLUE, alpha=0.16, lw=12,
-                      label="right: how far two V2 seeds differ (one-epoch runs)")]
-    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=8)
+                      label="right: 95% band for two V2 seeds (one-epoch runs)")]
+    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=8,
+               handletextpad=1.4)
     fig.subplots_adjust(left=0.20, right=0.985, top=0.95, bottom=0.155)
     _save(fig, "per_split")
 
