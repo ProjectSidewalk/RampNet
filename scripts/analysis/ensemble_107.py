@@ -787,8 +787,11 @@ def figures(src=OUT_DIR, fig_dir=FIG_DIR):
 
     def save(fig, name):
         for ext in ("png", "svg"):
-            fig.savefig(os.path.join(fig_dir, f"{name}.{ext}"), dpi=170, facecolor="white",
+            buf = io.BytesIO()
+            fig.savefig(buf, format=ext, dpi=170, facecolor="white",
                         metadata={"Date": None} if ext == "svg" else None)
+            with open(os.path.join(fig_dir, f"{name}.{ext}"), "wb") as f:
+                f.write(buf.getvalue())
         plt.close(fig)
 
     pairs = _read_csv(src, "figure_pairs.csv")
@@ -813,7 +816,7 @@ def figures(src=OUT_DIR, fig_dir=FIG_DIR):
     save(fig, "pair_max_f1")
 
     miss, ends = _read_csv(src, "figure_joint_miss.csv"), _read_csv(src, "figure_endpoints.csv")
-    fig, axes = plt.subplots(2, 4, figsize=(12.5, 7.4), layout="constrained", sharey="row")
+    fig, axes = plt.subplots(2, 4, figsize=(12.5, 7.4), layout="constrained")
     for ax, pool in zip(axes[0], POOLS):
         for i, (fam, st) in enumerate((("VV", "V"), ("VD", "VD"), ("DD", "D"),
                                        ("runa_e1+V", "other"))):
@@ -824,7 +827,8 @@ def figures(src=OUT_DIR, fig_dir=FIG_DIR):
         ax.grid(axis="x", visible=False)
         ax.set_title(pool, fontsize=10)
     axes[0][0].set_ylabel("joint-miss ratio at matched recall\n(shaded: range of V+V)")
-    for ax, pool in zip(axes[1], POOLS):
+    for ax, pool in zip(axes[1], POOLS):        # one scale; the ratios above have their own
+        ax.sharey(axes[1][0])
         for i, (k, st) in enumerate((("D_div", "other"), ("D_mix", "VD"))):
             r = next(q for q in ends if q["pool"] == pool and q["endpoint"] == k)
             o, lo, hi = (float(r[c]) for c in ("observed", "ci_lo", "ci_hi"))

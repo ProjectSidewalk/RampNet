@@ -34,8 +34,8 @@ Entry fields:
                        never runs against nothing.
   * ``nothing_verified`` -- a function of the entry's output returning a reason when the
                        script exited 0 without comparing anything; that is a FAIL.
-  * ``slow``        -- runs only with ``--all``. Four entries are slow: ``benchmark_power_135``
-                       (about 11 minutes; see the doc), ``cascade_argon_35``, and
+  * ``slow``        -- runs only with ``--all``. Five entries are slow: ``benchmark_power_135``
+                       (about 11 minutes; see the doc), ``cascade_argon_35``, ``ensemble_107``, and
                        ``aug_finetune_82`` and ``control_arm_263`` (minutes of paired
                        bootstrap each, #251).
 
@@ -414,6 +414,14 @@ REGISTRY: list = [
       pins=("analysis_out/cascade_cost_35/argon/", "analysis_out/cascade_cost_35/",
             "analysis_out/op_cache/", "benchmark/model_detections/",
             "analysis_out/scoreboard.json") + GT,
+      slow=True),
+    # Slow: 64 pairs x 2,000 pano draws x 4 pools, 4.3 min on the desktop.
+    E("ensemble_107", (AN + "ensemble_107.py", "--check"),
+      "the #107 ensemble study's gates, results.json/.md, figure and audit CSVs and input hashes "
+      "re-derive byte-identical from the committed caches (#107)",
+      pins=("docs/data/ensemble_107/", "docs/data/dinov3_107/",
+            "docs/data/seed_variance_51_135/", "analysis_out/control_arm_263/caches/released/",
+            "benchmark/*/verdicts.json"),
       slow=True),
     E("argon_teacher_s0", (AN + "argon_teacher_s0.py", "--check"),
       "the Argon-teacher Stage 0 leak, feature table, 80 candidate filters and LOSO gates "

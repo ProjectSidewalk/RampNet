@@ -203,13 +203,11 @@ def test_planted_effect(ratio):
 
 def test_the_whole_build_runs_on_a_small_world(tmp_path):
     """Tables, CSVs and figures render from synthetic caches, so a bug there shows before the
-    real run; the same draws give the same bytes."""
+    real run."""
     data = synthetic(0.8, n_gt=560, n_clutter=1200, n_panos=140, seed=1)
     origins = {c: {p["pano"]: 1 for p in data[("a1_e1", c)]} for c in e107.SPLITS}
     rep, csvs = e107.analyse(data, origins, n_reps=20)
     out = e107.outputs(rep, csvs)
-    assert out["results.json"] == e107.outputs(*e107.analyse(data, origins, n_reps=20))[
-        "results.json"]
     assert {"results.md", "figure_pairs.csv", "audit_unmatched_d_peaks.csv"} <= set(out)
     t = rep["pools"]["all 14"]["found_by_k"]
     assert sum(n for o in t.values() for row in o for n in row) == 560
@@ -217,3 +215,30 @@ def test_the_whole_build_runs_on_a_small_world(tmp_path):
         (tmp_path / k).write_text(text, encoding="utf-8", newline="")
     e107.figures(str(tmp_path), str(tmp_path / "fig"))
     assert len(list((tmp_path / "fig").iterdir())) == 4
+
+
+# ---------------------------------------------------------------------------------------------- #
+# The committed outputs
+# ---------------------------------------------------------------------------------------------- #
+def test_committed_letters_endpoints_and_doc_tables_follow_from_the_committed_numbers():
+    """The cheap half of ``--check`` (4 minutes, in ``check_all.py --all``)."""
+    with open(os.path.join(e107.OUT_DIR, "results.json"), encoding="utf-8") as f:
+        rep = json.load(f)
+    sens = {k: (x["D_div"], x["D_mix"]) for k, x in rep["sensitivity_all_14"].items()}
+    for pool, p in rep["pools"].items():
+        value = {pair: p["pair_max_f1"][e107.name_of(pair)] for pair in e107.FAMILY_PAIRS}
+        ends = {k: dict(x, loo_d=list(x["leave_one_d_out"].values()))
+                for k, x in p["endpoints"].items()}
+        for k, x in zip(("D_div", "D_mix"), e107.endpoints(value)):
+            assert x == pytest.approx(ends[k]["observed"], abs=2e-5), (pool, k)
+        got = e107.decide(ends["D_div"], ends["D_mix"], e107.NULL_FLOOR[pool],
+                          p["placebo"]["inside"], sens if pool == e107.ALL14 else None,
+                          rep["pools"][e107.GOLD]["endpoints"]["D_mix"]["observed"])
+        assert got == p["outcome"], pool
+    md = e107.render_md(rep)
+    with open(os.path.join(e107.OUT_DIR, "results.md"), encoding="utf-8") as f:
+        assert f.read() == md
+    with open(os.path.join(REPO, "docs", "ensemble_107.md"), encoding="utf-8") as f:
+        doc = [x for x in f.read().splitlines()
+               if x.startswith(tuple(f"| {pool} |" for pool in e107.POOLS))]
+    assert len(doc) == 36 and set(doc) <= set(md.splitlines())
