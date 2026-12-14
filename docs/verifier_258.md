@@ -7,7 +7,8 @@ comment of 2026-10-21 (https://github.com/ProjectSidewalk/RampNet/issues/258#iss
 open pool (+0.017 [−0.024, 0.059] AUC), is worse on manual_gold, and is better on laurens_mapillary.
 Fused with RampNet's score (fitted on sao_paulo only), it buys +0.024 [+0.002, +0.054] recall at
 matched precision on the open pool and +0.007 [−0.000, +0.012] over all 13 held-out splits, led by
-laurens_mapillary. See Steps 2 and 3.
+laurens_mapillary. See Steps 2 and 3. A pre-registered read on Rio Linda's 20 rolled-corner false positives
+(2026-12-13) is inconclusive: see "Rio Linda" below.
 
 ## The idea
 
@@ -441,6 +442,128 @@ control. The 0.27 cut is applied unchanged to every other split.
 - **Caveats.** Every caveat of the candidate labels applies. The sub-threshold TP lower bound
   penalizes the fused rule, which admits sub-threshold peaks, and not RampNet@0.30. The fusion was
   run on all panos only, not on the unbiased subset. The op_caches predate the seam fix.
+
+## Rio Linda: can the validator remove the rolled-corner false positives? (pre-registered, run 2026-12-13)
+
+> **Outcome (the plan's fixed sentence): "Inconclusive: the result depends on how doubtful verdicts are
+> labelled."**
+
+Rio Linda (PR #309) has precision 0.739 at 0.55 on its unbiased panos, and 20 of its 35 false detections
+are rolled corners. This read asks whether the validator tells those 20 from the true ramps *beyond what
+RampNet's own score already does*, and whether its shipped cut beats simply raising RampNet's threshold.
+The plan was [posted](https://github.com/ProjectSidewalk/RampNet/issues/258#issuecomment-7689138421) before
+any validator score existed on this split. It is committed verbatim as
+[`PLAN_FROZEN.md`](../analysis_out/verifier_258_rio_linda/PLAN_FROZEN.md) (sha256 `ad1a466a…`), and the
+code was committed and pushed at `fb85fc96` before scoring.
+
+**Classes**, over the 148 reviewed detections (all ≥ 0.55, on 100 panos): TRUE 109, ROLLED 20, other false
+15, unsure 4 (in no class). ROLLED means "rolled corners that RampNet called at ≥ 0.55 and that puzzled the
+rater", from one rater at medium confidence. It does not mean rolled curbs in general.
+
+| read | S: score-stratified AUC, TRUE vs ROLLED | D: ROLLED removed by the shipped cut minus by the matched threshold | row it lands in |
+|---|--:|--:|---|
+| primary (109 vs 20) | 0.633 [0.497, 0.767] | −2 [−6, 3] | inconclusive at n = 20 |
+| (i) drop the 10 TRUE on the 9 rolled-note panos (99 vs 20) | 0.632 [0.495, 0.766] | −2 [−6, 3] | inconclusive at n = 20 |
+| (ii) relabel 6 doubtful verdicts ROLLED (104 vs 26) | 0.645 [0.519, 0.768] | −3 [−8, 3] | added information, no gate |
+
+The plan's rows (section 5 of `PLAN_FROZEN.md`, which has the full sentences):
+
+| condition | reading |
+|---|---|
+| S lower > 0.50, S upper ≥ 0.70, D bar met | added information, and a gate is worth designing |
+| S lower > 0.50, S upper ≥ 0.70, D bar missed | added information, no gate |
+| S upper < 0.70 | no useful added separation |
+| anything else | inconclusive at n = 20 |
+| the row changes under (i) or (ii) | inconclusive: depends on how doubtful verdicts are labelled |
+
+Sensitivity (ii) lands in another row, so the fifth is the result. What changes between the rows is only
+whether the lower bound of S is above 0.50 (0.497 against 0.519). The primary bound sits close to that
+line, but the rows do not depend on the seed: over 40 other bootstrap seeds, run by the reviewer (PR #321,
+review 1), it was 0.480 to 0.4996, and (ii)'s was 0.510 to 0.528. **The D bar (D ≥ 5 with a lower bound
+above 0) is missed in every read:** the shipped cut removed fewer rolled corners than the matched
+threshold.
+
+**How the six verdicts of (ii) were picked.** By judgement, not by a mechanical rule. The set was fixed in
+the plan before any score existed: five TRUE detections with doubtful notes (for example "Could be just a
+rolled curb", "Sloped curbs") and one other false detection noted "Rolled curbs here" that is not in
+ROLLED. The line it draws is not sharp: two TRUE detections on panos with similar notes were left as TRUE,
+2143733846456038[0] ("Rolled curbs here") and 1328536452364197[0] ("Rolled curb + too far in distance").
+*Post hoc, not in the plan:* relabelling those two as well (102 vs 28) gives S 0.617 [0.502, 0.725] and D
+−3 [−8, 3]. Its lower bound sits on the 0.50 line, so its row depends on the bootstrap seed: "no gate" at
+the plan's seed 258 (the row recorded in the JSON), but below 0.50, so "inconclusive", for about one seed
+in five (PR #321, review 2). The outcome does not depend on this read, because (ii) alone already differs
+from the primary row. Sensitivity (i) is mechanical (the note matches `rolled|sloped`), so it also drops
+1869081520638531[0], whose note says these are grooved curb ramps.
+
+| on the 148 | TRUE kept | ROLLED kept | other false kept | precision | recall |
+|---|--:|--:|--:|--:|--:|
+| RampNet at 0.55, no second pass | 109 | 20 | 15 | 0.757 | 0.677 |
+| the validator's shipped cut | 107 | 16 | 13 | 0.787 | 0.665 |
+| RampNet at 0.581, matched on TRUE kept | 107 | 14 | 10 | 0.817 | 0.665 |
+
+Precision is in-sample, over all 125 panos, with unsure abstaining; recall is over the 161 reviewed ramps.
+**The 0.581 row is an optimistic comparison:** that threshold was fitted to this split's own verdicts, by
+matching its TRUE count to the shipped cut's 107, while the shipped cut was fixed beforehand. Its 14 ROLLED
+kept and precision 0.817 do not estimate what a threshold chosen on other data would give, and 0.581 is not a
+recommended value.
+
+**Descriptive reads; no rule uses them.**
+
+- **On TRUE vs ROLLED the validator's raw AUC is not above RampNet's own:** 0.686 [0.577, 0.796] against
+  0.767 [0.667, 0.872], a difference of −0.082 [−0.219, 0.037] that is not resolved. Against all 35 false
+  detections the validator is worse: 0.655 against 0.784, difference −0.130 [−0.236, −0.030]. Its
+  stratified AUC there is 0.598 [0.476, 0.719].
+- By RampNet score stratum ([0.55, 0.65), [0.65, 0.80), [0.80, 1]) the validator's AUC is 0.633, 0.660 and
+  0.545, on 11, 7 and 2 ROLLED.
+- The median P(correct) is 0.9996 on TRUE and 0.994 on ROLLED: the validator calls most rolled corners correct.
+- In-sample, giving up 5% of TRUE rejects 5 ROLLED with the validator and 6 with RampNet; giving up 10%
+  rejects 6 and 7.
+- Without the `top` panos: S 0.619 [0.451, 0.771], D −2 [−7, 2]. Without pano 1408697707119700, which holds
+  3 ROLLED: S 0.630 [0.474, 0.777], D −2 [−6, 3].
+- Only 2 of the 9 rolled-note panos hold both classes. Both scores rank the TRUE higher in 6 of their 7 pairs.
+- Median depth is 32.2 m on TRUE and 33.8 m on ROLLED, and the median crop half-size is 189 and 180.5 px.
+- Step 3's fused rule (cut 0.27) drops 0 of the 20 ROLLED, 0 TRUE and 1 other false. The plan expected
+  about 1 ROLLED.
+
+**Reproduction gate (passed before any new code was written).** The local stack (RTX 3070, torch 2.6.0,
+transformers 5.14.1) is not the one behind the committed scores (L40S, torch 2.14.1, transformers 5.15.1).
+The unmodified scorer, re-run on laurens_mapillary's 374 candidates, gave the same `pred` on all 374. On the
+111 at RampNet ≥ 0.55, |Δ logit| has median 0, 99th percentile 0.0013 and maximum 0.0147, and the AUC is
+0.8154 in both (over 108: 3 rows are labelled `ignored`). Every crop half-size is within 0.07%.
+
+**What this result may not be used for:** a new cut, new weights or a gate shipped from this split; lifting
+or keeping the city's hold by itself; any claim about rolled curbs in other cities, or that the validator
+"sees" curb geometry (it may be reading tactile panels, streetscape or crop scale); the open fusion
+decision on #258; changing verdicts or the split's registration; using the in-sample tail numbers as
+operating points.
+
+**Limits.** One rater, 20 ROLLED and one camera rig. The verdicts are PR #309's at `4faa1065`, which is not
+merged. A later change to a verdict means a dated amendment here, not a silent re-run.
+
+**Where each number lives** (`analysis_out/verifier_258_rio_linda/`): every number above is in
+`rolled_curb.json`, except 0.739 (PR #309's `docs/rio_linda_split_309.md`), the 161 reviewed ramps (`n_gt`
+in `detections.json`) and the results over other seeds (the reviewer's, PR #321, reviews 1 and 2; no
+committed script). The post hoc read is under `post_hoc_not_in_plan`. `detections.json` is the 148-row
+table with the source commit and blob hashes, `validator_scores/rio_linda.json` the scores, and
+`gate/laurens_mapillary.json` the gate's local scores. Both score files are as the scorer wrote them,
+except that `host` was set to "local workstation" afterwards.
+
+**Replicate.** The first two commands need only a clean clone:
+
+```bash
+python scripts/analysis/rolled_curb_validator_258.py --check     # re-derives rolled_curb.json byte for byte
+pytest -q tests/test_rolled_curb_validator_258.py
+# needs PR #309's commit (git fetch origin benchmark/rio_linda); --panos also hashes the 100 panos
+python scripts/analysis/rolled_curb_validator_258.py --verify-source --panos <root>/rio_linda/panos
+# re-scoring needs a GPU with about 3 GB free: 56 s for the 148 and 146 s for the gate on the RTX 3070, $0
+mkdir cand && cp analysis_out/verifier_258_rio_linda/detections.json cand/rio_linda.json
+python scripts/analysis/validator_score_258.py --splits rio_linda --cand-dir cand --panos-root <root> \
+    --dav2-dir <Depth-Anything-V2 @ a561b84> --dav2-ckpt <depth_anything_v2_metric_vkitti_vitb.pth> \
+    --out-dir <scratch>
+```
+
+The seconds and the memory are from the scorer's console, not from a committed file. The Rio Linda and
+laurens_mapillary panos are not on Hugging Face yet, so re-scoring needs a local copy of them.
 
 ## Appendix: the production cut as a filter, for reference
 

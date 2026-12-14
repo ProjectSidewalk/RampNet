@@ -155,3 +155,7 @@ docs/data/hf_cards/*.md text eol=lf
 
 # #248 seam NMS default study: JSON / markdown only (no images are committed)
 analysis_out/seam_nms_default_248/** text eol=lf
+
+# #258 on Rio Linda: the frozen plan's sha256 is quoted, the scores carry the table's sha256, and
+# rolled_curb_validator_258.py --check compares rolled_curb.json byte for byte. All are LF.
+analysis_out/verifier_258_rio_linda/** text eol=lf
