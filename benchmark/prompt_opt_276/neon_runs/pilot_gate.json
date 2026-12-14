@@ -1,0 +1,29 @@
+{
+ "decided_at": "2026-12-07T05:38:29+00:00",
+ "decision": "laurens",
+ "reason": "$0.1436 an arm-pano in ($0.1, $0.15]",
+ "stats": {
+  "calls": 120,
+  "cost_usd": 2.8711,
+  "failed_panos": 0,
+  "forbidden": false,
+  "http_429": 0,
+  "malformed": 0,
+  "max_tokens": 0,
+  "panos_called": 20,
+  "rate": 0.1436,
+  "s_per_pano": [
+   59.2151,
+   61.4446
+  ],
+  "stop_reasons": [
+   {
+    "STOP": 60
+   },
+   {
+    "STOP": 60
+   }
+  ],
+  "unparsed": 0
+ }
+}

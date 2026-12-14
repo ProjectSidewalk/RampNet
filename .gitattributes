@@ -155,3 +155,16 @@ docs/data/hf_cards/*.md text eol=lf
 
 # #248 seam NMS default study: JSON / markdown only (no images are committed)
 analysis_out/seam_nms_default_248/** text eol=lf
+
+# #276 prompt study: prompt_opt_276_splits.py --check byte-compares the committed pano lists
+# (a CRLF checkout reads as DRIFTED), and the result tables are written LF. The Neon
+# re-run's records under neon_runs/ (caches, raw output, logs, chunk lists) are kept as
+# committed, on every platform.
+benchmark/prompt_opt_276/*.json        text eol=lf
+analysis_out/prompt_opt_276/**         text eol=lf
+benchmark/prompt_opt_276/neon_runs/**  -text
+# ...but never an image, should one be committed there (review 2 of PR 310).
+analysis_out/prompt_opt_276/**/*.jpg   binary
+analysis_out/prompt_opt_276/**/*.png   binary
+# The #276 prompt files: tests/test_neon_276.py hashes the r1 prompt's bytes (review of PR 310).
+benchmark/prompt_opt_276/prompts/*.txt text eol=lf
