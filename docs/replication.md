@@ -516,8 +516,8 @@ even when every split's imagery is absent, so the runner also FAILs that entry i
 every split is absent. Both guards are tested.
 
 **`--ci`** runs every entry that has no requirements (committed inputs, CPU, offline) and is not
-marked slow. Four entries are marked slow and run only with `--all`: `benchmark_power_135` (676 s
-of bootstrap on the desktop CPU, added in #236), `cascade_argon_35` (164 to 176 s, added in #289),
+marked slow. Five entries are marked slow and run only with `--all`: `benchmark_power_135` (676 s
+of bootstrap on the desktop CPU, added in #236), `cascade_argon_35` (164 to 176 s, added in #289), `ensemble_107` (256 s, #107),
 and `aug_finetune_82` and `control_arm_263`
 (minutes of paired bootstrap each; registered slow in #251 so the `checks` job keeps its time). `cascade_cost_35` was out of `--ci` in the first
 version of this gate, and is now in, because the measured CI time leaves room for it.
@@ -551,6 +551,7 @@ data are skipped unless `--allow local-cache` is given.
 | `lyon_topup_verify_278` | `lyon_topup_278.py verify --records-only` | the top-up bundle's draw agrees with the first draw, `ids.txt` is the sorted record ids, `never_train_ids.txt` and `exclude_ids.txt` cover the first draw plus every top-up id, the current code rebuilds `audit_plan.json` byte-identical, and no text file carries an email-shaped token (#278). The imagery half (staged ids against `panos/`, the manifest, `index.csv` and `nadir_band.json`) is a gap. Registered when main was merged into #251; its seconds are from a standalone run on the desktop (2026-11-16), not from `latest.json` | committed only | 0.4 |
 | `prompt_opt_276_splits` | `prompt_opt_276_splits.py --check` | `benchmark/prompt_opt_276/sao_paulo_split.json` (the seeded dev_train / dev_select halves) and `manual_gold_250.json` rebuild byte-identical from the committed sao_paulo and manual_gold bundles (#276). Registered and timed as for the entry above | committed only | 0.6 |
 | `two_scale_197` | `two_scale_197.py report --check` | `results.json` and `results.md` regenerate byte-identical from the committed #196 peak caches (#197) | committed only | 52.8 |
+| `ensemble_107` | `ensemble_107.py --check` | the gates of the two-arm ensemble study pass, and its `results.json`, `results.md`, figure and audit CSVs and `INPUTS_SHA256SUMS` regenerate byte-identical from the committed score caches and `verdicts.json` ([`ensemble_107.md`](ensemble_107.md), #107). It does not redraw the figures. **Slow: `--all` only.** Its seconds are from a standalone run (2026-12-14 UTC, same desktop, 4 threads), not from `latest.json` | committed only | 256 |
 | `merged_separation_263` | `merged_separation_263.py --check` | the Stage 0a merged-pair histogram and arm A / arm C triggers regenerate byte-identical from `analysis_out/op_cache` (#263). Seconds from a standalone run (2026-11-15), not from `latest.json` | committed only | 0.3 |
 | `horizon_band_263` | `horizon_band_263.py simulate --check` | the Stage 0b band simulation (exploratory) regenerates byte-identical from the committed #196 r2048, r3072 and u4096 caches (#263). Seconds as for the entry above | committed only | 61.4 |
 | `input_res_sweep_25` | `input_res_sweep_25.py sums`, then `input_res_sweep_25.py check --out {tmp}/instrument_check.json`, then `input_res_sweep_25.py report --out {tmp}/results.json`, then `input_res_sweep_25.py sums --root {tmp} --partial` | the committed outputs and caches match `SHA256SUMS`, and r2048 reproduces `analysis_out/op_cache` (the instrument check). `check` and `report`, regenerated into scratch, hash to the pinned values (#25) | committed only | 54.0 |
@@ -588,7 +589,7 @@ listed:
 - `analysis_out/op_cache/`: `seed_variance_read_51_135`, `operating_point_parity_51`, `laurens_paired_151`, `input_res_sweep_25`, `seam_nms_default_248`, `cascade_transfer_35`, `verifier_candidates_258`, `validator_fusion_258`, `validator_auc_258`, `cascade_cost_35`, `benchmark_power_135`, `cascade_confirm_35`
 - `analysis_out/input_res_sweep_25/cache/r2048/`: `manifests_sha256`, `laurens_paired_151`, `two_scale_197`, `input_res_sweep_25`, `seam_nms_default_248`, `cascade_transfer_35`
 - `benchmark/model_detections/`: `laurens_paired_151`, `yolo_rescore_benchmark_eval`, `cascade_transfer_35`, `scoreboard`, `cascade_cost_35`, `benchmark_power_135`, `export_model_cache_verify`, `cascade_confirm_35`
-- `benchmark/<split>/verdicts.json`: `dataset_cards_150`, `da3_calibration_101`, `seam_nms_default_248`, `yolo_rescore_benchmark_eval`, `cascade_transfer_35`, `scoreboard`, `verifier_candidates_258`, `validator_fusion_258`, `validator_auc_258`, `cascade_cost_35`, `benchmark_power_135`, `cascade_confirm_35`
+- `benchmark/<split>/verdicts.json`: `dataset_cards_150`, `da3_calibration_101`, `seam_nms_default_248`, `yolo_rescore_benchmark_eval`, `cascade_transfer_35`, `scoreboard`, `verifier_candidates_258`, `validator_fusion_258`, `validator_auc_258`, `cascade_cost_35`, `benchmark_power_135`, `cascade_confirm_35`, `ensemble_107`
 - `analysis_out/verifier_258/candidates/` and `analysis_out/verifier_258/validator_scores/`: `validator_fusion_258`, `validator_auc_258` (the candidates also `verifier_candidates_258`)
 - `benchmark/manual_gold/seam_verdicts__jon.json`: `seam_pairs_248`, `seam_nms_default_248`
 - `docs/data/benchmark_power_135.json`: `run_b_gate_135`, `benchmark_power_135`
