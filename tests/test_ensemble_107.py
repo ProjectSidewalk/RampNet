@@ -203,7 +203,7 @@ def test_planted_effect(ratio):
 
 
 def test_the_whole_build_runs_on_a_small_world(tmp_path):
-    """Tables, CSVs and (where matplotlib is installed, which CI is not) figures render from
+    """Tables, CSVs and (if matplotlib is installed; CI has none) figures render from
     synthetic caches, so a bug there shows before the real run."""
     data = synthetic(0.8, n_gt=560, n_clutter=1200, n_panos=140, seed=1)
     origins = {c: {p["pano"]: 1 for p in data[("a1_e1", c)]} for c in e107.SPLITS}
