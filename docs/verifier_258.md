@@ -491,7 +491,7 @@ Precision is in-sample, over all 125 panos, with unsure abstaining; recall is ov
 - In-sample, giving up 5% of TRUE rejects 5 ROLLED with the validator and 6 with RampNet; giving up 10%
   rejects 6 and 7.
 - Without the `top` panos: S 0.619 [0.451, 0.771], D −2 [−7, 2]. Without pano 1408697707119700, which holds
-  3 ROLLED: S 0.631 [0.474, 0.777], D −2 [−6, 3].
+  3 ROLLED: S 0.630 [0.474, 0.777], D −2 [−6, 3].
 - Only 2 of the 9 rolled-note panos hold both classes. Both scores rank the TRUE higher in 6 of their 7 pairs.
 - Median depth is 32.2 m on TRUE and 33.8 m on ROLLED, and the median crop half-size is 189 and 180.5 px.
 - Step 3's fused rule (cut 0.27) drops 0 of the 20 ROLLED, 0 TRUE and 1 other false. The plan expected
