@@ -50,15 +50,32 @@ def test_strata_and_sensitivity_sizes():
     assert (len(dropped), len({r["pano"] for r in dropped})) == (10, 9)
     moved = collections.Counter(r["class"] for r in ROWS if r["flags"]["relabel"])
     assert moved == {"TRUE": 5, "OTHER_FALSE": 1}
+    text = PLAN.decode("utf-8")
+    listed = text[text.index("(ii) Relabel to ROLLED:"):text.index("104 TRUE vs 26 ROLLED")]
+    assert {(r["pano"], r["index"]) for r in ROWS if r["flags"]["relabel"]} == {
+        (p, int(i)) for p, i in re.findall(r"(\d{15,})\[(\d+)\]", listed)}
+
+
+def test_table_matches_the_source_blobs():
+    """The build-side rules (note regex, relabel ids, unsure handling), when the commit is here."""
+    if rc.source_blob("verdicts.json") is None:
+        pytest.skip("PR #309's commit is not in this clone")
+    assert rc.main(["--verify-source"]) == 0
 
 
 def test_stratified_auc_weights_by_rolled_and_drops_empty_strata():
-    v = np.array([.9, .1, .5, .2, .8, .3, .4])
-    pos = np.array([1, 0, 1, 0, 0, 1, 1], bool)
-    stratum = np.array([0, 0, 1, 1, 1, 2, 2])       # stratum 2 has no negative: dropped
+    v = np.array([.9, .1, .5, .2, .8, .3, .4, .6, .7])
+    pos = np.array([1, 0, 1, 0, 0, 1, 1, 0, 0], bool)
+    stratum = np.array([0, 0, 1, 1, 1, 2, 2, 3, 3])  # dropped: 2 has no negative, 3 no positive
     # stratum 0: AUC 1.0, one negative; stratum 1: AUC 0.5, two negatives
     assert rc.stratified_auc(v, pos, stratum) == pytest.approx((1 * 1.0 + 2 * 0.5) / 3)
     assert np.isnan(rc.stratified_auc(v[5:], pos[5:], stratum[5:]))
+
+
+def test_interval_leaves_out_undefined_draws_and_counts_them():
+    data = rc.Data(rc.join(TABLE, synthetic(0.6)))
+    point, ci, undefined = data.interval(lambda idx: 1.0 if idx[0] % 2 else float("nan"))
+    assert ci == [1, 1] and 0 < undefined < rc.B
 
 
 def test_matched_threshold_ties_go_to_the_higher_threshold():
@@ -112,6 +129,49 @@ def test_reproduction_gate_passes():
     g = rc.gate(rc.load(rc.V258, "candidates", name), rc.load(rc.V258, "validator_scores", name),
                 rc.load(rc.DIR, "gate", name))
     assert g["passed"] and g["pred_same_at_055"] == g["n_rows_at_055"] == 111
+    assert g["auc_at_055"]["n"] == 108               # the 111 less 3 rows labelled ignored
+
+
+def toy_gate(shift=None, flip=(), crop=None):
+    """``gate`` on 374 toy rows (the first 111 at RampNet >= 0.55, alternating tp / fp): local
+    scores are the reference moved by ``shift`` (logits), ``flip`` (pred) and ``crop`` (half-size)."""
+    logit = np.linspace(-3, 3, 374)
+    logit[:111] = np.linspace(-3, 3, 111)
+    cand = {"candidates": [{"score": 0.6 if i < 111 else 0.2, "label": "tp" if i % 2 else "fp"}
+                           for i in range(374)]}
+
+    def scores(x, flipped, half):
+        rows = [{"pano": "p", "x": i, "y": 0, "p_correct": 1 / (1 + np.exp(-x[i])),
+                 "pred": "incorrect" if i in flipped else "correct",
+                 "crop_half": half.get(i, 1000)} for i in range(374)]
+        return {"rows": rows, "run": {"gpu": None, "versions": None}}
+
+    return rc.gate(cand, scores(logit, (), {}),
+                   scores(logit + (0 if shift is None else shift), flip, crop or {}))["passed"]
+
+
+def _shift(rows, by):
+    s = np.zeros(374)
+    s[rows] = by
+    return s
+
+
+_HI = np.arange(111)
+
+
+@pytest.mark.parametrize("inside,outside", [
+    # each pair straddles one of the plan's section 6 bounds and stays well inside the others
+    (dict(flip=range(200, 203)), dict(flip=range(200, 204))),             # pred on >= 99% of 374
+    (dict(flip=(0,)), dict(flip=(0, 1))),                                 # pred on >= 110 of 111
+    (dict(shift=_shift(_HI, .049)), dict(shift=_shift(_HI, .051))),       # median |d logit| 0.05
+    (dict(shift=_shift([50, 60], .54)), dict(shift=_shift([50, 60], .57))),   # 99th percentile 0.5
+    (dict(shift=_shift(_HI, np.where(_HI % 2, .02, -.02))),
+     dict(shift=_shift(_HI, np.where(_HI % 2, .049, -.049)))),            # AUC within 0.01
+    (dict(crop={i: 1020 for i in range(374)}), dict(crop={i: 1021 for i in range(374)})),   # 2%
+    (dict(crop={i: 1100 for i in range(3)}), dict(crop={i: 1100 for i in range(4)})),       # >= 99%
+])
+def test_each_gate_tolerance_binds(inside, outside):
+    assert toy_gate(**inside) and not toy_gate(**outside)
 
 
 def test_check_is_byte_exact():

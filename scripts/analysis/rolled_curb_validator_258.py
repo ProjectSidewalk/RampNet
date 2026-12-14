@@ -59,9 +59,12 @@ ROLLED = {"1190433036505365": [0], "1267826795267022": [0], "1408697707119700": 
           "2143733846456038": [1], "2323458221484641": [0], "2666951553680335": [0],
           "2793813900952922": [0], "3384112168407664": [0], "715517981498684": [0],
           "740930258875176": [0], "923686263500023": [0]}
-#: Sensitivity (ii): doubtful verdicts relabelled ROLLED (five TRUE, one other false).
-RELABEL = ("777997988695119", "925237646713156", "932094389159976", "1670916487228193",
-           "2437175733372908", "1548859339525753")
+#: Sensitivity (ii): doubtful verdicts relabelled ROLLED (five TRUE, one other false). Picked by
+#: hand from the rater's notes when the plan was reviewed; no mechanical rule.
+RELABEL = {"777997988695119": [0], "925237646713156": [0], "932094389159976": [0],
+           "1670916487228193": [0], "2437175733372908": [0], "1548859339525753": [0]}
+#: Post hoc (PR #321 review 1, finding 3): two more TRUE on panos with a rolled-curb note.
+POST_HOC_RELABEL = {"2143733846456038": [0], "1328536452364197": [0]}
 NOTE_RE = re.compile("rolled|sloped", re.I)
 LEAVE_OUT = "1408697707119700"
 
@@ -179,7 +182,7 @@ def build_table():
             rows.append({"pano": pid, "index": i, "x": d["x_normalized"], "y": d["y_normalized"],
                          "score": round(d["confidence"], 6), "verdict": verdict, "class": cls,
                          "group": e["group"],
-                         "flags": {"rolled_note": noted, "relabel": pid in RELABEL}})
+                         "flags": {"rolled_note": noted, "relabel": i in RELABEL.get(pid, ())}})
     return {"split": "rio_linda", "source_commit": SOURCE_COMMIT, "source_sha256": SOURCE_SHA256,
             "n_panos": len(records), "n_gt": n_gt, "n_candidates": len(rows), "candidates": rows}
 
@@ -336,6 +339,8 @@ def analyse(table, scores):
     sens = {k: endpoints(d) for k, d in sens.items()}
     row = outcome(primary["row"], [x["row"] for x in sens.values()])
 
+    post_hoc = Data(rows, cls=["ROLLED" if r["index"] in POST_HOC_RELABEL.get(r["pano"], ()) else c
+                               for r, c in zip(rows, relabelled)])
     not_top = Data(rows, panos={r["pano"] for r in rows if r["group"] != "top"})
     minus_one = Data(rows, panos={r["pano"] for r in rows} - {LEAVE_OUT})
     every_false = ("ROLLED", "OTHER_FALSE")
@@ -354,6 +359,7 @@ def analyse(table, scores):
         "outcome": {"row": row, "sentence": OUTCOMES[row], "primary_row": primary["row"],
                     "D_bar": D_BAR},
         "primary": primary, "strata": strata, "sensitivities": sens,
+        "post_hoc_not_in_plan": {"ii_plus_two_more_true_relabelled": endpoints(post_hoc)},
         "descriptive": {
             "raw_auc_true_vs_rolled": raw_aucs(main),
             "true_vs_all_false": {**raw_aucs(main, every_false),
@@ -398,7 +404,7 @@ def gate(cand, ref, new):
                                   "p99": round(float(np.percentile(d, 99)), 6),
                                   "max": round(float(d.max()), 6)},
             "p_correct_diff_max": round(float(np.abs(vb - va).max()), 6),
-            "auc_at_055": {"committed": r4(auc_ref), "local": r4(auc_new)},
+            "auc_at_055": {"committed": r4(auc_ref), "local": r4(auc_new), "n": int(k.sum())},
             "crop_half_within_2pct": int((crop <= 0.02).sum()),
             "crop_half_rel_diff_max": round(float(crop.max()), 6),
             "gpu": new["run"]["gpu"], "versions": new["run"]["versions"]}

@@ -454,7 +454,7 @@ RampNet's own score already does*, and whether its shipped cut beats simply rais
 The plan was [posted](https://github.com/ProjectSidewalk/RampNet/issues/258#issuecomment-7689138421) before
 any validator score existed on this split. It is committed verbatim as
 [`PLAN_FROZEN.md`](../analysis_out/verifier_258_rio_linda/PLAN_FROZEN.md) (sha256 `ad1a466a…`), and the
-code was committed at `fb85fc96` before scoring.
+code was committed and pushed at `fb85fc96` before scoring.
 
 **Classes**, over the 148 reviewed detections (all ≥ 0.55, on 100 panos): TRUE 109, ROLLED 20, other false
 15, unsure 4 (in no class). ROLLED means "rolled corners that RampNet called at ≥ 0.55 and that puzzled the
@@ -466,10 +466,31 @@ rater", from one rater at medium confidence. It does not mean rolled curbs in ge
 | (i) drop the 10 TRUE on the 9 rolled-note panos (99 vs 20) | 0.632 [0.495, 0.766] | −2 [−6, 3] | inconclusive at n = 20 |
 | (ii) relabel 6 doubtful verdicts ROLLED (104 vs 26) | 0.645 [0.519, 0.768] | −3 [−8, 3] | added information, no gate |
 
-Sensitivity (ii) lands in another row, so the plan's fifth sentence is the result. What changes between the
-rows is only whether the lower bound of S is above 0.50 (0.497 against 0.519). **The D bar (D ≥ 5 with a
-lower bound above 0) is missed in every read:** the shipped cut removed fewer rolled corners than the
-matched threshold.
+The plan's rows (section 5 of `PLAN_FROZEN.md`, which has the full sentences):
+
+| condition | reading |
+|---|---|
+| S lower > 0.50, S upper ≥ 0.70, D bar met | added information, and a gate is worth designing |
+| S lower > 0.50, S upper ≥ 0.70, D bar missed | added information, no gate |
+| S upper < 0.70 | no useful added separation |
+| anything else | inconclusive at n = 20 |
+| the row changes under (i) or (ii) | inconclusive: depends on how doubtful verdicts are labelled |
+
+Sensitivity (ii) lands in another row, so the fifth is the result. What changes between the rows is only
+whether the lower bound of S is above 0.50 (0.497 against 0.519). The primary bound sits close to that
+line, but the rows do not depend on the seed: over 40 other bootstrap seeds (PR #321, review 1) it was 0.480
+to 0.4996, and (ii)'s was 0.510 to 0.528. **The D bar (D ≥ 5 with a lower bound above 0) is missed in every
+read:** the shipped cut removed fewer rolled corners than the matched threshold.
+
+**How the six verdicts of (ii) were picked.** By judgement, not by a mechanical rule. The plan's adversarial
+review read the rater's notes and named five TRUE detections whose notes do not support a real ramp (for
+example "Could be just a rolled curb", "Sloped curbs") and one other false detection noted "Rolled curbs
+here" that is not in ROLLED. The set was fixed before any validator score existed. The line it draws is not
+sharp: two TRUE detections on panos with similar notes were left as TRUE, 2143733846456038[0] ("Rolled curbs
+here") and 1328536452364197[0] ("Rolled curb + too far in distance"). *Post hoc, not in the plan:*
+relabelling those two as well (102 vs 28) gives S 0.617 [0.502, 0.725] and D −3 [−8, 3], the same row as
+(ii), so the outcome would not change. Sensitivity (i) is mechanical (the note matches `rolled|sloped`), so it
+also drops 1869081520638531[0], whose note says these are grooved curb ramps.
 
 | on the 148 | TRUE kept | ROLLED kept | other false kept | precision | recall |
 |---|--:|--:|--:|--:|--:|
@@ -478,6 +499,10 @@ matched threshold.
 | RampNet at 0.581, matched on TRUE kept | 107 | 14 | 10 | 0.817 | 0.665 |
 
 Precision is in-sample, over all 125 panos, with unsure abstaining; recall is over the 161 reviewed ramps.
+**The 0.581 row is an optimistic comparison:** that threshold was fitted to this split's own verdicts, by
+matching its TRUE count to the shipped cut's 107, while the shipped cut was fixed beforehand. Its 14 ROLLED
+kept and precision 0.817 do not estimate what a threshold chosen on other data would give, and 0.581 is not a
+recommended value.
 
 **Descriptive reads; no rule uses them.**
 
@@ -500,8 +525,8 @@ Precision is in-sample, over all 125 panos, with unsure abstaining; recall is ov
 **Reproduction gate (passed before any new code was written).** The local stack (RTX 3070, torch 2.6.0,
 transformers 5.14.1) is not the one behind the committed scores (L40S, torch 2.14.1, transformers 5.15.1).
 The unmodified scorer, re-run on laurens_mapillary's 374 candidates, gave the same `pred` on all 374. On the
-111 at RampNet ≥ 0.55 the AUC is 0.8154 in both, and |Δ logit| has median 0, 99th percentile 0.0013 and
-maximum 0.0147. Every crop half-size is within 0.07%.
+111 at RampNet ≥ 0.55, |Δ logit| has median 0, 99th percentile 0.0013 and maximum 0.0147, and the AUC is
+0.8154 in both (over 108: 3 rows are labelled `ignored`). Every crop half-size is within 0.07%.
 
 **What this result may not be used for:** a new cut, new weights or a gate shipped from this split; lifting
 or keeping the city's hold by itself; any claim about rolled curbs in other cities, or that the validator
@@ -513,10 +538,12 @@ operating points.
 merged. A later change to a verdict means a dated amendment here, not a silent re-run.
 
 **Where each number lives** (`analysis_out/verifier_258_rio_linda/`): every number above is in
-`rolled_curb.json`, except 0.739, from PR #309's `docs/rio_linda_split_309.md`, and the 161 reviewed ramps
-(`n_gt` in `detections.json`).
+`rolled_curb.json`, except 0.739 (PR #309's `docs/rio_linda_split_309.md`), the 161 reviewed ramps (`n_gt` in
+`detections.json`) and the 40-seed ranges (PR #321, review 1; no committed script). The post hoc read is under
+`post_hoc_not_in_plan`.
 `detections.json` is the 148-row table with the source commit and blob hashes,
-`validator_scores/rio_linda.json` the scores, and `gate/laurens_mapillary.json` the gate's local scores.
+`validator_scores/rio_linda.json` the scores, and `gate/laurens_mapillary.json` the gate's local scores. Both
+score files are as the scorer wrote them, except that `host` was set to "local workstation" afterwards.
 
 **Replicate.** The first two commands need only a clean clone:
 

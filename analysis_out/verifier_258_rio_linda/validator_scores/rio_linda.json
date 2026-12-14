@@ -10,7 +10,7 @@
    "model": "Depth-Anything-V2 metric vkitti vitb"
   },
   "gpu": "NVIDIA GeForce RTX 3070",
-  "host": "jonfhome",
+  "host": "local workstation",
   "repo_commit": "fb85fc963b9f9e2a953926475d3ea6e888fcb378",
   "script": "scripts/analysis/validator_score_258.py",
   "serving": "https://github.com/ProjectSidewalk/sidewalk-ai-api@745e0c5",

@@ -189,7 +189,8 @@
  "gate": {
   "auc_at_055": {
    "committed": 0.8154,
-   "local": 0.8154
+   "local": 0.8154,
+   "n": 108
   },
   "crop_half_rel_diff_max": 0.000641,
   "crop_half_within_2pct": 374,
@@ -220,6 +221,32 @@
   "sentence": "Inconclusive: the result depends on how doubtful verdicts are labelled."
  },
  "plan_sha256": "ad1a466aa8e1505c35ad9f7ff53cb0c72feb2c2da725b446757d8711b060a0c0",
+ "post_hoc_not_in_plan": {
+  "ii_plus_two_more_true_relabelled": {
+   "D": -3,
+   "D_ci": [
+    -8.0,
+    3.0
+   ],
+   "S": 0.6173,
+   "S_ci": [
+    0.5022,
+    0.7253
+   ],
+   "matched_threshold": 0.580736,
+   "n": {
+    "OTHER_FALSE": 14,
+    "ROLLED": 28,
+    "TRUE": 102,
+    "UNSURE": 4
+   },
+   "row": "no_gate",
+   "undefined_draws": {
+    "D": 0,
+    "S": 0
+   }
+  }
+ },
  "primary": {
   "D": -2,
   "D_ci": [
