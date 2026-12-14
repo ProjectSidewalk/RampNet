@@ -333,7 +333,8 @@ Table 2 remains. The gap is positive for all three pairs on both summaries, and 
 | manual_gold | 0.9125 | 0.9107 | -0.0018 | 0.8938 | 0.9157 | +0.0219 |
 
 **What thirteen runs can support.** Three DINOv3 seeds are few. The pools overlap (laurens_mapillary is
-in all 14, in open-rig 4 and in US pooled), and nothing is corrected for looking at several. sao_paulo is a development split only for the sao_paulo-selected columns.
+in all 14, in open-rig 4 and in US pooled), and nothing is corrected for looking at several. sao_paulo
+is a development split only for the sao_paulo-selected columns.
 
 **The parity protocol.** [`seed_variance_51_135.md`](seed_variance_51_135.md) reads models at the
 threshold each selects on sao_paulo, averaged over the seven US splits (US7). On that scale the nine V2
@@ -502,8 +503,8 @@ The DINOv3 backbone is ConvNeXt V1 and has no GlobalResponseNorm (GRN), which th
 plan](detector_phase1_263.md) lists as an unmeasured risk of its horizon strip. Nothing in this study
 measures strip against full panorama, and the missing GRN is not offered as the reason for the lead.
 
-Phase 1 stays on ConvNeXt V2 as written. This result is a reason to rerun this comparison with the training-data copy matched
-before Phase 1's decision point.
+Phase 1 stays on ConvNeXt V2 as written. This result is a reason to rerun this comparison with the
+training-data copy matched before Phase 1's decision point.
 
 ## Compute
 
