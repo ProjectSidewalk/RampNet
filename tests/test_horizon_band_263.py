@@ -279,6 +279,33 @@ def test_guard_extract_refusals(tmp_path):
         g(["bend"], False, hb.CACHE_0C, cal, 3, False)
 
 
+@pytest.mark.parametrize("content,reason", [
+    ('{"meta": {"calibration_sha256": "%s"}}' % ("0" * 64), "under calibration 0000"),
+    ('{"meta": {"calibration_sha256": null}}', "no readable calibration sha256"),
+    ('{"meta": {}}', "no readable calibration sha256"),
+    ('{"panos": []}', "no readable calibration sha256"),
+    ('[]', "no readable calibration sha256"),
+    ('{"meta": {"calibration_sha', "no readable calibration sha256"),
+    ('', "no readable calibration sha256"),
+], ids=["other", "null", "no-key", "no-meta", "not-an-object", "truncated", "empty"])
+def test_guard_extract_compares_the_other_held_out_caches(tmp_path, content, reason):
+    """A hand-run read of juneau and bayonne beside a manual_gold cache: allowed under the
+    calibration that cache records (the resume), refused under any other or when it names none."""
+    root, cal = str(tmp_path), str(tmp_path / "calibration.json")
+    _cal(cal)
+    sha = hb.sha256_file(cal)
+    with open(hb.cache_file(root, "manual_gold"), "w", encoding="utf-8") as f:
+        json.dump({"meta": {"calibration_sha256": sha}}, f)
+    args = (["juneau", "bayonne"], True, root, cal, 0, False)
+    assert hb.guard_extract(*args) == sha
+    with open(hb.cache_file(root, "manual_gold"), "w", encoding="utf-8") as f:
+        f.write(content)
+    for despite in (False, True):                # the context override does not lift this
+        with pytest.raises(SystemExit, match=f"manual_gold.*{reason}"):
+            hb.guard_extract(*args, despite)
+    assert hb.guard_extract(["bend"], False, root, cal, 0, False) is None   # selection: no check
+
+
 def test_simulate_never_reads_a_held_out_split():
     touched = set(hb.S7 + hb.REPORT_ONLY)
     assert not touched & set(hb.HELD_OUT)
@@ -480,6 +507,36 @@ def test_calibrate_refuses_without_1x_in_core_detections(tmp_path):
         hb.build_calibration(root)
 
 
+def test_smoke_calibrate_records_a_null_threshold_that_gates_nothing(tmp_path, monkeypatch):
+    """The same caches under ``--smoke`` (one or two panos often have no 1x in-core detection):
+    a null band threshold instead of the refusal, and every held-out consumer refuses the file."""
+    root = str(tmp_path)
+    for s in hb.SELECTION:
+        _write_cache(root, s, one_x=lambda i: [(*NEAR, 0.8), (*FAR, 0.08)])
+    path = os.path.join(root, "calibration.json")
+    smoke = ["calibrate", "--cache-root", root, "--out", path, "--smoke"]
+    assert hb.main(smoke) == 0 and hb.main(smoke + ["--check"]) == 0
+    with open(path, encoding="utf-8") as f:
+        cal = json.load(f)
+    assert cal["smoke"] is True and cal["context"][hb.PRIMARY_0C]["passes"]
+    for cfg in hb.CONFIGS_0C:
+        c = cal["calibration"][cfg]
+        assert c["n_1x_in_core_at_030"] == 0
+        assert c["precision_1x_in_core_at_030"] is c["threshold_set"] is c["band_threshold"] is None
+        assert c["precision_strip_in_core_at_030"] == pytest.approx(24 / 27, abs=1e-6)
+    for despite in (False, True):
+        with pytest.raises(SystemExit, match="smoke calibration"):
+            hb.guard_extract(["juneau"], True, root, path, 0, False, despite)
+    with pytest.raises(SystemExit, match="non-smoke"):
+        hb.build_gate(root, path)
+    # run0c does not treat it as frozen: it recalibrates for real, which refuses as before
+    calls = []
+    monkeypatch.setattr(hb, "cmd_extract", _fake_extract(calls))
+    with pytest.raises(SystemExit, match="no 1x in-core detection"):
+        _run0c(root)
+    assert calls == [list(hb.SELECTION)]
+
+
 def test_context_bars():
     full = [(0.009 * i, 0.52, 0.5) for i in range(100)]             # 100 reference peaks
     assert hb.context_stats([(full, full[6:])], RSQ)["passes"] is False     # 94%
@@ -615,6 +672,9 @@ def test_run0c_refuses_a_held_out_cache_from_another_calibration(tmp_path, monke
     monkeypatch.setattr(hb, "cmd_report", lambda args: pytest.fail("report must not run"))
     assert _run0c(root) != 0
     assert calls == [list(hb.SELECTION)]
+    open(hb.cache_file(root, "manual_gold"), "w").close()           # unreadable: the same stop
+    assert _run0c(root) != 0
+    assert calls == [list(hb.SELECTION)] * 2
 
 
 # --------------------------------------------------------------------------- #

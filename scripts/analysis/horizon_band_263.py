@@ -37,7 +37,8 @@ Subcommands:
 **Held-out rule.** manual_gold, juneau and bayonne are read ONCE, at Stage 0c, after
 calibration.json is frozen. ``extract`` refuses a held-out split without
 ``--heldout-read-once``, without a (non-smoke) calibration.json, with ``--limit`` or
-``--force``, mixed with selection splits, or when its cache already exists. ``simulate``
+``--force``, mixed with selection splits, when its cache already exists, or when another
+held-out split's cache does not record the current calibration.json's sha256. ``simulate``
 never reads them (no committed upscaled cache exists for them). laurens_mapillary is reported
 only, never pooled and never in a band rule.
 
@@ -978,6 +979,27 @@ def load_calibration(path):
         return json.load(f)
 
 
+def calibration_conflict(cache_root, cal_sha):
+    """Why the held-out caches present forbid a read under ``cal_sha``, or None: each must
+    record exactly that calibration. Caches are renamed into place when complete and always
+    record it, so a missing or unreadable sha256 is never a died run: it is a conflict too."""
+    for s in HELD_OUT:
+        path = cache_file(cache_root, s)
+        if not os.path.exists(path):
+            continue
+        try:
+            with open(path, encoding="utf-8") as f:
+                got = json.load(f)["meta"]["calibration_sha256"]
+        except (OSError, ValueError, KeyError, TypeError):
+            got = None
+        if got is None:
+            return f"{path} has no readable calibration sha256. Nothing was read; Jon decides."
+        if got != cal_sha:
+            return (f"{path} was read under calibration {got}, not the current {cal_sha}. "
+                    "Nothing was read; Jon decides.")
+    return None
+
+
 def guard_extract(splits, heldout_flag, cache_root, calibration_path, limit, force,
                   despite_failed_context=False):
     """Refuse anything that would break the held-out rule. Returns the calibration sha256
@@ -1009,7 +1031,11 @@ def guard_extract(splits, heldout_flag, cache_root, calibration_path, limit, for
     done = [s for s in ho if os.path.exists(cache_file(cache_root, s))]
     if done:
         raise SystemExit(f"{done}: held-out cache already exists -- these splits were read once")
-    return sha256_file(calibration_path)
+    cal_sha = sha256_file(calibration_path)
+    conflict = calibration_conflict(cache_root, cal_sha)
+    if conflict:
+        raise SystemExit(conflict)
+    return cal_sha
 
 
 def cache_file(cache_root, split):
@@ -1294,11 +1320,12 @@ def build_calibration(cache_root, smoke=False):
             shifts += paired_shifts([q for q in p["passes"]["r2048"] if in_core(q[1], CORES[core])],
                                     p["passes"][f"strip@{cfg}"], rsq)
         c1 = tsc.counts(base_core, rsq)
-        if not c1["tp"] + c1["fp"]:
+        n1 = c1["tp"] + c1["fp"]
+        if not n1 and not smoke:
             raise SystemExit(f"calibrate: no 1x in-core detection at {T_OP:.2f} on {CALIB_SPLIT} "
                              f"for {cfg}, so there is no 1x precision for the band threshold to "
                              "equal. Refused; this needs a look before any held-out read.")
-        p1 = c1["tp"] / (c1["tp"] + c1["fp"])
+        p1 = c1["tp"] / n1 if n1 else None          # None: --smoke only, no rule to apply
         prec = {}
         for t in MATCH_GRID:
             cs = tsc.counts([{"pano": p["pano"], "gt": p["gt"],
@@ -1306,12 +1333,15 @@ def build_calibration(cache_root, smoke=False):
                              for p in panos], rsq)
             prec[t] = cs["tp"] / (cs["tp"] + cs["fp"]) if cs["tp"] + cs["fp"] else None
         med = float(np.median(shifts)) if shifts else 0.0
-        trig = calibration_rule(med, prec[T_OP] or 0.0, p1)
-        t_band = band_threshold(prec, p1) if trig else T_OP
+        if p1 is None:
+            trig = t_band = None
+        else:
+            trig = calibration_rule(med, prec[T_OP] or 0.0, p1)
+            t_band = band_threshold(prec, p1) if trig else T_OP
         calib[cfg] = {"n_paired": len(shifts), "median_paired_shift": rnd(med, 6),
                       "precision_1x_in_core_at_030": rnd(p1, 6),
                       "precision_strip_in_core_at_030": rnd(prec[T_OP], 6),
-                      "n_1x_in_core_at_030": c1["tp"] + c1["fp"],
+                      "n_1x_in_core_at_030": n1,
                       "threshold_set": trig, "band_threshold": t_band,
                       "strip_precision_by_threshold": {f"{t:.2f}": rnd(v, 6)
                                                        for t, v in prec.items()}}
@@ -1509,20 +1539,12 @@ def cmd_run0c(args):
     # Resume: a held-out split whose cache exists was read once already and is not named
     # again (extract's guard would refuse it); it must have been read under this calibration.
     # A split that died mid-read wrote no cache, so it is read from the start.
-    cal_sha = sha256_file(args.calibration)
-    done, todo = [], []
-    for s in HELD_OUT:
-        path = cache_file(args.cache_root, s)
-        if not os.path.exists(path):
-            todo.append(s)
-            continue
-        with open(path, encoding="utf-8") as f:
-            got = json.load(f)["meta"].get("calibration_sha256")
-        if got != cal_sha:
-            print(f"STOP: {path} was read under calibration {got}, not the current {cal_sha}. "
-                  "Nothing was read; Jon decides.", flush=True)
-            return 5
-        done.append(s)
+    conflict = calibration_conflict(args.cache_root, sha256_file(args.calibration))
+    if conflict:
+        print(f"STOP: {conflict}", flush=True)
+        return 5
+    done = [s for s in HELD_OUT if os.path.exists(cache_file(args.cache_root, s))]
+    todo = [s for s in HELD_OUT if s not in done]
     if done:
         print(f"{done}: already read once under this calibration; not read again", flush=True)
     if todo:
@@ -1578,7 +1600,9 @@ def main(argv=None):
     common_0c(c, panos=False)
     c.add_argument("--out", default=CALIBRATION)
     c.add_argument("--smoke", action="store_true",
-                   help="accept partial/--limit caches; the output can never gate a held-out read")
+                   help="accept partial/--limit caches, and record a null band threshold where "
+                        f"{CALIB_SPLIT} has no 1x in-core detection; the output can never gate a "
+                        "held-out read")
     c.add_argument("--check", action="store_true")
 
     r = sub.add_parser("report", help="Stage 0c gate (CPU)")
