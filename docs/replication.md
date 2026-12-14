@@ -516,10 +516,10 @@ even when every split's imagery is absent, so the runner also FAILs that entry i
 every split is absent. Both guards are tested.
 
 **`--ci`** runs every entry that has no requirements (committed inputs, CPU, offline) and is not
-marked slow. Four entries are marked slow and run only with `--all`: `benchmark_power_135` (676 s
+marked slow. Five entries are marked slow and run only with `--all`: `benchmark_power_135` (676 s
 of bootstrap on the desktop CPU, added in #236), `cascade_argon_35` (164 to 176 s, added in #289),
-and `aug_finetune_82` and `control_arm_263`
-(minutes of paired bootstrap each; registered slow in #251 so the `checks` job keeps its time). `cascade_cost_35` was out of `--ci` in the first
+and `aug_finetune_82`, `control_arm_263` and `dinov3_107`
+(minutes of paired bootstrap each; the first two registered slow in #251, the third in #302, so the `checks` job keeps its time). `cascade_cost_35` was out of `--ci` in the first
 version of this gate, and is now in, because the measured CI time leaves room for it.
 On GitHub's runner at `9671aa2` the whole `checks` job took 6m19s: 17 PASS and 2 SKIP, with 312.6 s inside `check_all.py`, 214.2 s of it `cascade_cost_35`. The runner was faster than the desktop (342 s for the same entry), so the first version's claim that this entry would push a 2-core runner over budget was wrong. The job runs in parallel with the two pytest jobs (8-9 min each), has
 `timeout-minutes: 30`, and passes `--timeout 1200` per step. Entries that need git-ignored local
@@ -571,6 +571,7 @@ data are skipped unless `--allow local-cache` is given.
 | `cascade_cost_35` | `cascade_cost_35.py --check` | all 142 per-pair cascade files regenerate byte-identical from their recorded args (#35) | committed only | 341.7 |
 | `aug_finetune_82` | `aug_finetune_82.py --check` | `finetune_results.json` and `.md` re-derive from the committed per-checkpoint caches in `analysis_out/aug_transfer_82/finetune/` and the #151 pairs (#82). **Slow: `--all` only** (#251) | committed only | 176.5 |
 | `control_arm_263` | `control_arm_263.py --check` | `analysis_out/control_arm_263/results.json` and `.md` re-derive from the committed caches, the #82 controls, `op_cache` and the verdicts' strata (#263). **Slow: `--all` only** (#251) | committed only | 282.9 |
+| `dinov3_107` | `dinov3_107.py --check` | `docs/data/dinov3_107/results.json`, `.md` and the figure CSVs re-derive from the committed score caches and logs, every interval included (#107). **Slow: `--all` only** | committed only | 489 |
 | `cascade_argon_35` | `cascade_argon_35.py --check` | the 37 Argon and YOLO cascade pair files under `analysis_out/cascade_cost_35/argon/` and `argon_pairs.json` (incl. the unique-point / blind-GT comparison and the scoreboard reconciliation) regenerate byte-identical (#35). **Slow: `--all` only.** Its seconds are from a standalone `--check` run (2026-11-15, same desktop), not from `latest.json` | committed only | 176 |
 | `argon_teacher_s0` | `argon_teacher_s0.py --check` | `results.json` (leak, feature table, 80 candidates, LOSO gates) regenerates byte-identical from the committed `neighbours.json` and `heatmap_features.json`. It does not rebuild those two, which need the labeler runs and the GPU ([`argon_teacher.md`](argon_teacher.md), Replication). Its seconds are from a standalone run (2026-11-15, same desktop), not from `latest.json` | committed only | 0.6 |
 | `cascade_confirm_35` | `cascade_confirm_35.py --check` | Stage 0 of the open-weight cascade confirmation (#35, option B1): `analysis_out/cascade_confirm_35/stage0.json` (the leave-one-split-out N / T / C results with selection-aware intervals, the rule bars and verdicts, the readings of "pooled", the rig key test and the Laurens concentration) and `inputs.json` (the sha256 of its 24 inputs, CRLF read as LF) regenerate byte-identical from the committed op_caches, YOLO pano detections, records and verdicts of the four GoPro Max splits ([`cascade_confirm_35.md`](cascade_confirm_35.md)). It does not regenerate the figure. Its seconds are from a standalone `--check` on the desktop (2026-11-24), not from `latest.json` | committed only | 2.3 |
@@ -628,7 +629,7 @@ artifact.
 | `bayonne_159 band` and `lyon_review_159 band` | they re-measure each pano's nadir band (`benchmark/<split>/nadir_band.json`) from the imagery, which is git-ignored | a `local-cache` entry with `needs_paths` on `{local_root}/benchmark/<split>/panos`. The scripts read the panos from the tree they run in, so from a worktree the entry also needs a way to point at the main checkout's panos while keeping this tree's committed files |
 | `lyon_topup_278 verify` (without `--records-only`), `band` and `score` | `verify` and `band` read the top-up's staged panos, which are git-ignored. `score` exits 1 until the review's first look file (`verdicts_backups/look1.json`) is committed | stage the top-up imagery for a `local-cache` entry (as for the `band` row above); register `score` once the looks are committed |
 | `lyon_review_159 verify` (without `--records-only`) and `artifacts` | `verify` exits 1 until the Lyon imagery is staged and pinned; `artifacts` reads the labeler run's `results.jsonl` | stage and pin the Lyon imagery; a `labeler-root` entry for `artifacts` |
-| `aug_probe_82 stats` / `extract`, the `aug_finetune_82` and `control_arm_263` caches, `crop_decode_221 extract` | they need the panos, a GPU or the checkpoints on klone; the checks start from the committed caches and extracts | same as the op_caches row above |
+| `aug_probe_82 stats` / `extract`, the `aug_finetune_82`, `control_arm_263` and `dinov3_107` caches, `crop_decode_221 extract` | they need the panos, a GPU or the checkpoints on klone; the checks start from the committed caches and extracts | same as the op_caches row above |
 | `aug_probe_82 report --check` | it compares `probe_results.json` only; `probe_results.md` is not compared | have `report --check` also compare the markdown, as `aug_finetune_82 --check` does |
 
 Some grep hits are **not** check modes and are left out on purpose. `operating_point_curve.py`,

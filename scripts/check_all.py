@@ -34,10 +34,10 @@ Entry fields:
                        never runs against nothing.
   * ``nothing_verified`` -- a function of the entry's output returning a reason when the
                        script exited 0 without comparing anything; that is a FAIL.
-  * ``slow``        -- runs only with ``--all``. Four entries are slow: ``benchmark_power_135``
+  * ``slow``        -- runs only with ``--all``. Five entries are slow: ``benchmark_power_135``
                        (about 11 minutes; see the doc), ``cascade_argon_35``, and
-                       ``aug_finetune_82`` and ``control_arm_263`` (minutes of paired
-                       bootstrap each, #251).
+                       ``aug_finetune_82``, ``control_arm_263`` and ``dinov3_107``
+                       (minutes of paired bootstrap each, #251).
 
 Placeholders in an argv: ``{tmp}`` (a fresh scratch directory per entry, deleted
 afterwards) and ``{local_root}`` (``--local-root``, default the repo root).
@@ -131,7 +131,8 @@ REGISTRY: list = [
             "analysis_out/input_res_sweep_25/", "analysis_out/recall_by_depth_112.json",
             "docs/data/rampnet1_stage1_run/", "docs/data/rampnet1_stage2_run/",
             "docs/data/seed_variance_51_135/", "stage_two/cosine_rung_135_events/",
-            "stage_two/run_a_84_events/", "analysis_out/stage1_crosswalk_detector_274/")),
+            "stage_two/run_a_84_events/", "analysis_out/stage1_crosswalk_detector_274/",
+            "docs/data/dinov3_107/")),
     E("sourcing_tables", (AN + "sourcing_tables.py", "--check"),
       "generated tables in the data-sourcing docs re-render identical from committed files (#145)",
       pins=("docs/location_precision_assessment_96.md", "docs/curb_ramp_data_sourcing.md",
@@ -407,6 +408,14 @@ REGISTRY: list = [
       "controls and op_cache (#263)",
       pins=("analysis_out/control_arm_263/", "analysis_out/aug_transfer_82/finetune/",
             "analysis_out/op_cache/", "benchmark/*/verdicts.json"),
+      slow=True),
+    E("dinov3_107", (AN + "dinov3_107.py", "--check"),
+      "the #107 DINOv3 backbone arm's results.json/.md and figure CSVs re-derive from the "
+      "committed caches, the seed-sweep caches and op_cache",
+      pins=("docs/data/dinov3_107/", "docs/data/seed_variance_51_135/",
+            "docs/data/seed_variance_51_135.json", "analysis_out/control_arm_263/caches/released/",
+            "analysis_out/op_cache/", "stage_two/run_a_84_events/",
+            "benchmark/laurens_mapillary/imagery_manifest.json"),
       slow=True),
     # Slow: 164 s on the desktop for an exploratory side read, so --all only, not --ci.
     E("cascade_argon_35", (AN + "cascade_argon_35.py", "--check"),
