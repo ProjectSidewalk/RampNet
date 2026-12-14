@@ -72,7 +72,6 @@ FIXED_TAGS = ["missing-tactile-warning", "narrow", "not-enough-landing-space", "
 SNAPSHOT_EPOCHS = (4, 9, 19, 49)
 #: sidewalk-tagger-ai commit every number in docs/tag_benchmark_86.md was produced with.
 TAGGER_SHA = "3b7405cd3206ece631cb7a65e22b1ab219df4b75"
-UA = {"User-Agent": "Mozilla/5.0 (RampNet research; #86 tag benchmark)"}
 
 #: HF filename city token (underscore -> hyphen) -> Project Sidewalk deployment id.
 #: Same mapping PR #175's audit derived (analysis_out/ps_audit/hf_validated_join.json).
@@ -82,7 +81,10 @@ HF_CITY_TO_DEPLOYMENT = {
     "pittsburgh": "pittsburgh-pa", "seattle": "seattle-wa", "spgg": "spgg",
     "walla-walla": "walla-walla",
 }
-CITIES_API = "https://sidewalk-sea.cs.washington.edu/v3/api/cities?filetype=csv"
+# utm_source=team makes Project Sidewalk's admin API Analytics page count a /v3/api call as ours
+# rather than outside use; the User-Agent says which script made it (#311).
+UA = {"User-Agent": "RampNet tag_benchmark_86.py (+https://github.com/ProjectSidewalk/RampNet)"}
+CITIES_API = "https://sidewalk-sea.cs.washington.edu/v3/api/cities?filetype=csv&utm_source=team"
 
 #: Tagger evaluation defaults (notebooks/evaluate.py at TAGGER_SHA).
 MIN_INSTANCES = 10
@@ -250,7 +252,7 @@ def fetch_raw_labels(city, dest):
     row = cities[cities.city_id == city]
     base = (row.url.iloc[0] if len(row) and isinstance(row.url.iloc[0], str)
             else f"https://sidewalk-{city}.cs.washington.edu").rstrip("/")
-    r = requests.get(base + "/v3/api/rawLabels?filetype=csv&labelType=CurbRamp", headers=UA, timeout=900)
+    r = requests.get(base + "/v3/api/rawLabels?filetype=csv&labelType=CurbRamp&utm_source=team", headers=UA, timeout=900)
     r.raise_for_status()
     with open(dest, "wb") as fh:
         fh.write(r.content)

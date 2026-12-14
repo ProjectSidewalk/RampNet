@@ -1,0 +1,309 @@
+{
+ "models": {
+  "crosswalk_s5": {
+   "threshold": 0.26,
+   "weighted": {
+    "detector": {
+     "precision": 0.769842341,
+     "recall": 0.676339372,
+     "f1": 0.720068136,
+     "mcc": 0.628268853,
+     "tp_w": 2465.933281,
+     "fp_w": 737.23333,
+     "fn_w": 1180.066619,
+     "tn_w": 9166.76657
+    },
+    "osm": {
+     "precision": 0.814271504,
+     "recall": 0.898244663,
+     "f1": 0.854199273,
+     "mcc": 0.798724286,
+     "tp_w": 3274.99995,
+     "fp_w": 747.0,
+     "fn_w": 370.99995,
+     "tn_w": 9156.9999
+    },
+    "either": {
+     "precision": 0.754158994,
+     "recall": 0.938738351,
+     "f1": 0.836386179,
+     "mcc": 0.77622467,
+     "tp_w": 3422.639933,
+     "fp_w": 1115.71333,
+     "fn_w": 223.359967,
+     "tn_w": 8788.28657
+    },
+    "always_yes": {
+     "precision": 0.269077487,
+     "recall": 1.0,
+     "f1": 0.424052101,
+     "mcc": null,
+     "tp_w": 3645.9999,
+     "fp_w": 9903.9999,
+     "fn_w": 0,
+     "tn_w": 0
+    }
+   },
+   "f1_diff_detector_minus_osm_95": [
+    -0.185935179,
+    -0.08657926
+   ],
+   "f1_diff_or_minus_osm_95": [
+    -0.044041724,
+    0.005455151
+   ],
+   "passes": false,
+   "secondary_detector_ge_osm": false,
+   "per_cell": {
+    "marked|0": {
+     "n": 150,
+     "detector_yes": 74,
+     "osm_yes": 150
+    },
+    "marked|1": {
+     "n": 150,
+     "detector_yes": 106,
+     "osm_yes": 150
+    },
+    "unknown|0": {
+     "n": 150,
+     "detector_yes": 3,
+     "osm_yes": 0
+    },
+    "unknown|1": {
+     "n": 126,
+     "detector_yes": 87,
+     "osm_yes": 51
+    },
+    "unmarked|0": {
+     "n": 150,
+     "detector_yes": 7,
+     "osm_yes": 0
+    },
+    "unmarked|1": {
+     "n": 150,
+     "detector_yes": 51,
+     "osm_yes": 0
+    }
+   },
+   "true_nodes_by_pano_year": {
+    "2023+": {
+     "n_true": 56,
+     "detector_hit": 26
+    },
+    "2019-2022": {
+     "n_true": 328,
+     "detector_hit": 198
+    },
+    "<=2018": {
+     "n_true": 42,
+     "detector_hit": 20
+    }
+   }
+  },
+  "crosswalk_s4": {
+   "threshold": 0.23,
+   "weighted": {
+    "detector": {
+     "precision": 0.793953269,
+     "recall": 0.727844217,
+     "f1": 0.759462807,
+     "mcc": 0.677252663,
+     "tp_w": 2653.719943,
+     "fp_w": 688.69333,
+     "fn_w": 992.279957,
+     "tn_w": 9215.30657
+    },
+    "osm": {
+     "precision": 0.814271504,
+     "recall": 0.898244663,
+     "f1": 0.854199273,
+     "mcc": 0.798724286,
+     "tp_w": 3274.99995,
+     "fp_w": 747.0,
+     "fn_w": 370.99995,
+     "tn_w": 9156.9999
+    },
+    "either": {
+     "precision": 0.765582413,
+     "recall": 0.942534291,
+     "f1": 0.844892712,
+     "mcc": 0.787980028,
+     "tp_w": 3436.479931,
+     "fp_w": 1052.23333,
+     "fn_w": 209.519969,
+     "tn_w": 8851.76657
+    },
+    "always_yes": {
+     "precision": 0.269077487,
+     "recall": 1.0,
+     "f1": 0.424052101,
+     "mcc": null,
+     "tp_w": 3645.9999,
+     "fp_w": 9903.9999,
+     "fn_w": 0,
+     "tn_w": 0
+    }
+   },
+   "f1_diff_detector_minus_osm_95": [
+    -0.141299807,
+    -0.050691529
+   ],
+   "f1_diff_or_minus_osm_95": [
+    -0.033133732,
+    0.011511166
+   ],
+   "passes": false,
+   "secondary_detector_ge_osm": false,
+   "per_cell": {
+    "marked|0": {
+     "n": 150,
+     "detector_yes": 77,
+     "osm_yes": 150
+    },
+    "marked|1": {
+     "n": 150,
+     "detector_yes": 114,
+     "osm_yes": 150
+    },
+    "unknown|0": {
+     "n": 150,
+     "detector_yes": 5,
+     "osm_yes": 0
+    },
+    "unknown|1": {
+     "n": 126,
+     "detector_yes": 91,
+     "osm_yes": 51
+    },
+    "unmarked|0": {
+     "n": 150,
+     "detector_yes": 5,
+     "osm_yes": 0
+    },
+    "unmarked|1": {
+     "n": 150,
+     "detector_yes": 57,
+     "osm_yes": 0
+    }
+   },
+   "true_nodes_by_pano_year": {
+    "2023+": {
+     "n_true": 56,
+     "detector_hit": 32
+    },
+    "2019-2022": {
+     "n_true": 328,
+     "detector_hit": 209
+    },
+    "<=2018": {
+     "n_true": 42,
+     "detector_hit": 21
+    }
+   }
+  },
+  "released": {
+   "threshold": 0.1,
+   "weighted": {
+    "detector": {
+     "precision": 0.33289263,
+     "recall": 0.868769427,
+     "f1": 0.48134488,
+     "mcc": 0.220976358,
+     "tp_w": 3167.533245,
+     "fp_w": 6347.646617,
+     "fn_w": 478.466655,
+     "tn_w": 3556.353283
+    },
+    "osm": {
+     "precision": 0.814271504,
+     "recall": 0.898244663,
+     "f1": 0.854199273,
+     "mcc": 0.798724286,
+     "tp_w": 3274.99995,
+     "fp_w": 747.0,
+     "fn_w": 370.99995,
+     "tn_w": 9156.9999
+    },
+    "either": {
+     "precision": 0.355927006,
+     "recall": 0.987767417,
+     "f1": 0.523293233,
+     "mcc": 0.336277519,
+     "tp_w": 3601.399905,
+     "fp_w": 6516.966617,
+     "fn_w": 44.599995,
+     "tn_w": 3387.033283
+    },
+    "always_yes": {
+     "precision": 0.269077487,
+     "recall": 1.0,
+     "f1": 0.424052101,
+     "mcc": null,
+     "tp_w": 3645.9999,
+     "fp_w": 9903.9999,
+     "fn_w": 0,
+     "tn_w": 0
+    }
+   },
+   "f1_diff_detector_minus_osm_95": [
+    -0.400701153,
+    -0.345776685
+   ],
+   "f1_diff_or_minus_osm_95": [
+    -0.349417959,
+    -0.312194252
+   ],
+   "passes": false,
+   "secondary_detector_ge_osm": false,
+   "per_cell": {
+    "marked|0": {
+     "n": 150,
+     "detector_yes": 116,
+     "osm_yes": 150
+    },
+    "marked|1": {
+     "n": 150,
+     "detector_yes": 130,
+     "osm_yes": 150
+    },
+    "unknown|0": {
+     "n": 150,
+     "detector_yes": 36,
+     "osm_yes": 0
+    },
+    "unknown|1": {
+     "n": 126,
+     "detector_yes": 107,
+     "osm_yes": 51
+    },
+    "unmarked|0": {
+     "n": 150,
+     "detector_yes": 113,
+     "osm_yes": 0
+    },
+    "unmarked|1": {
+     "n": 150,
+     "detector_yes": 135,
+     "osm_yes": 0
+    }
+   },
+   "true_nodes_by_pano_year": {
+    "2023+": {
+     "n_true": 56,
+     "detector_hit": 51
+    },
+    "2019-2022": {
+     "n_true": 328,
+     "detector_hit": 286
+    },
+    "<=2018": {
+     "n_true": 42,
+     "detector_hit": 35
+    }
+   }
+  }
+ },
+ "n_nodes": 876,
+ "scored_utc": "2026-11-10T05:35:30Z"
+}
