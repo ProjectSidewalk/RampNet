@@ -141,7 +141,7 @@ thresholds above the floor, so it does not depend on calibration.
   360-degree seam (Table K), so this study uses its klone caches throughout.
 - The first scoring submission on 2026-11-24 passed the split list through `sbatch --export`, which
   cuts a value at the first comma. It scored annapolis only, and the jobs were resubmitted. For 11 of
-  the 16 klone labels the annapolis cache comes from that first job, which was correct for the one
+  the 16 checkpoints scored entirely on klone, the annapolis cache comes from that first job, which was correct for the one
   split it did.
 - Every cache embeds the same ground truth, checked per split across all checkpoints and against
   `analysis_out/op_cache/`.
@@ -414,7 +414,7 @@ found by no run. The extra recall does not come with extra false positives on th
 runs find and at most one of nine ConvNeXt V2 runs finds.](figures/dinov3_107/examples_dinov3_only.jpg)
 
 **Figure 3. Ramps that only DINOv3 finds.** 12 of the 17, drawn with a fixed seed. laurens_mapillary has the
-largest per-split gap; a typical split has far fewer of these. Images: GIS_ISG / Mapillary, CC BY-SA 4.0.
+largest per-split gap, so it is not a typical split. The other splits were not counted. Images: GIS_ISG / Mapillary, CC BY-SA 4.0.
 
 ![One street-level crop with a ring on a curb ramp that at least eight of nine ConvNeXt V2 runs find and
 no DINOv3 run finds.](figures/dinov3_107/examples_v2_only.jpg)
