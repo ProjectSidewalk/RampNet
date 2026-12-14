@@ -663,8 +663,9 @@ def test_calibrate_never_strands_a_held_out_read(tmp_path):
     assert hb.main(cli) == 0                         # nothing read yet: recalibrating is fine
     new = hb.sha256_file(path)
     assert new != old
-    _write_cache(root, "manual_gold", cal_sha=new)
-    assert hb.main(cli) == 0                         # same bytes
+    for sha in ("0" * 64, new):
+        _write_cache(root, "manual_gold", cal_sha=sha)
+        assert hb.main(cli) == 0                     # same bytes, whatever the cache records
     _write_cache(root, "bend")
     with pytest.raises(SystemExit, match="held-out"):
         hb.main(cli)
