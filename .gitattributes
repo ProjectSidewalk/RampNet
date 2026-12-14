@@ -155,3 +155,9 @@ docs/data/hf_cards/*.md text eol=lf
 
 # #248 seam NMS default study: JSON / markdown only (no images are committed)
 analysis_out/seam_nms_default_248/** text eol=lf
+
+# #107 DINOv3 backbone write-up: the caches, klone logs and as-run scripts are hash-pinned in
+# docs/data/dinov3_107/SHA256SUMS and kept exactly as klone wrote them, and
+# dinov3_107.py --check compares results.json, results.md and the figure CSVs it writes (LF).
+docs/data/dinov3_107/** -text
+docs/dinov3_backbone_107.md text eol=lf
