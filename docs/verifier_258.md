@@ -478,19 +478,22 @@ The plan's rows (section 5 of `PLAN_FROZEN.md`, which has the full sentences):
 
 Sensitivity (ii) lands in another row, so the fifth is the result. What changes between the rows is only
 whether the lower bound of S is above 0.50 (0.497 against 0.519). The primary bound sits close to that
-line, but the rows do not depend on the seed: over 40 other bootstrap seeds (PR #321, review 1) it was 0.480
-to 0.4996, and (ii)'s was 0.510 to 0.528. **The D bar (D ≥ 5 with a lower bound above 0) is missed in every
-read:** the shipped cut removed fewer rolled corners than the matched threshold.
+line, but the rows do not depend on the seed: over 40 other bootstrap seeds, run by the reviewer (PR #321,
+review 1), it was 0.480 to 0.4996, and (ii)'s was 0.510 to 0.528. **The D bar (D ≥ 5 with a lower bound
+above 0) is missed in every read:** the shipped cut removed fewer rolled corners than the matched
+threshold.
 
-**How the six verdicts of (ii) were picked.** By judgement, not by a mechanical rule. The plan's adversarial
-review read the rater's notes and named five TRUE detections whose notes do not support a real ramp (for
-example "Could be just a rolled curb", "Sloped curbs") and one other false detection noted "Rolled curbs
-here" that is not in ROLLED. The set was fixed before any validator score existed. The line it draws is not
-sharp: two TRUE detections on panos with similar notes were left as TRUE, 2143733846456038[0] ("Rolled curbs
-here") and 1328536452364197[0] ("Rolled curb + too far in distance"). *Post hoc, not in the plan:*
-relabelling those two as well (102 vs 28) gives S 0.617 [0.502, 0.725] and D −3 [−8, 3], the same row as
-(ii), so the outcome would not change. Sensitivity (i) is mechanical (the note matches `rolled|sloped`), so it
-also drops 1869081520638531[0], whose note says these are grooved curb ramps.
+**How the six verdicts of (ii) were picked.** By judgement, not by a mechanical rule. The set was fixed in
+the plan before any score existed: five TRUE detections with doubtful notes (for example "Could be just a
+rolled curb", "Sloped curbs") and one other false detection noted "Rolled curbs here" that is not in
+ROLLED. The line it draws is not sharp: two TRUE detections on panos with similar notes were left as TRUE,
+2143733846456038[0] ("Rolled curbs here") and 1328536452364197[0] ("Rolled curb + too far in distance").
+*Post hoc, not in the plan:* relabelling those two as well (102 vs 28) gives S 0.617 [0.502, 0.725] and D
+−3 [−8, 3]. Its lower bound sits on the 0.50 line, so its row depends on the bootstrap seed: "no gate" at
+the plan's seed 258 (the row recorded in the JSON), but below 0.50, so "inconclusive", for about one seed
+in five (PR #321, review 2). The outcome does not depend on this read, because (ii) alone already differs
+from the primary row. Sensitivity (i) is mechanical (the note matches `rolled|sloped`), so it also drops
+1869081520638531[0], whose note says these are grooved curb ramps.
 
 | on the 148 | TRUE kept | ROLLED kept | other false kept | precision | recall |
 |---|--:|--:|--:|--:|--:|
@@ -538,12 +541,12 @@ operating points.
 merged. A later change to a verdict means a dated amendment here, not a silent re-run.
 
 **Where each number lives** (`analysis_out/verifier_258_rio_linda/`): every number above is in
-`rolled_curb.json`, except 0.739 (PR #309's `docs/rio_linda_split_309.md`), the 161 reviewed ramps (`n_gt` in
-`detections.json`) and the 40-seed ranges (PR #321, review 1; no committed script). The post hoc read is under
-`post_hoc_not_in_plan`.
-`detections.json` is the 148-row table with the source commit and blob hashes,
-`validator_scores/rio_linda.json` the scores, and `gate/laurens_mapillary.json` the gate's local scores. Both
-score files are as the scorer wrote them, except that `host` was set to "local workstation" afterwards.
+`rolled_curb.json`, except 0.739 (PR #309's `docs/rio_linda_split_309.md`), the 161 reviewed ramps (`n_gt`
+in `detections.json`) and the results over other seeds (the reviewer's, PR #321, reviews 1 and 2; no
+committed script). The post hoc read is under `post_hoc_not_in_plan`. `detections.json` is the 148-row
+table with the source commit and blob hashes, `validator_scores/rio_linda.json` the scores, and
+`gate/laurens_mapillary.json` the gate's local scores. Both score files are as the scorer wrote them,
+except that `host` was set to "local workstation" afterwards.
 
 **Replicate.** The first two commands need only a clean clone:
 

@@ -59,8 +59,8 @@ ROLLED = {"1190433036505365": [0], "1267826795267022": [0], "1408697707119700": 
           "2143733846456038": [1], "2323458221484641": [0], "2666951553680335": [0],
           "2793813900952922": [0], "3384112168407664": [0], "715517981498684": [0],
           "740930258875176": [0], "923686263500023": [0]}
-#: Sensitivity (ii): doubtful verdicts relabelled ROLLED (five TRUE, one other false). Picked by
-#: hand from the rater's notes when the plan was reviewed; no mechanical rule.
+#: Sensitivity (ii): doubtful verdicts relabelled ROLLED (five TRUE, one other false). A
+#: judgement fixed in the plan before any score existed; no mechanical rule.
 RELABEL = {"777997988695119": [0], "925237646713156": [0], "932094389159976": [0],
            "1670916487228193": [0], "2437175733372908": [0], "1548859339525753": [0]}
 #: Post hoc (PR #321 review 1, finding 3): two more TRUE on panos with a rolled-curb note.

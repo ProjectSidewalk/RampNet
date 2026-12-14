@@ -52,8 +52,9 @@ def test_strata_and_sensitivity_sizes():
     assert moved == {"TRUE": 5, "OTHER_FALSE": 1}
     text = PLAN.decode("utf-8")
     listed = text[text.index("(ii) Relabel to ROLLED:"):text.index("104 TRUE vs 26 ROLLED")]
-    assert {(r["pano"], r["index"]) for r in ROWS if r["flags"]["relabel"]} == {
-        (p, int(i)) for p, i in re.findall(r"(\d{15,})\[(\d+)\]", listed)}
+    ids = {(p, int(i)) for p, i in re.findall(r"(\d{15,})\[(\d+)\]", listed)}
+    assert {(r["pano"], r["index"]) for r in ROWS if r["flags"]["relabel"]} == ids
+    assert {(p, i) for p, ix in rc.RELABEL.items() for i in ix} == ids
 
 
 def test_table_matches_the_source_blobs():
@@ -159,14 +160,19 @@ def _shift(rows, by):
 _HI = np.arange(111)
 
 
+def _swap(n):
+    """Shifts that reorder ``n`` adjacent (tp, fp) pairs, each moving the AUC by 1 / (55 * 56):
+    30 pairs move it by 0.0097 and 31 by 0.0101."""
+    return _shift(np.arange(1, 2 * n + 1), np.tile([.049, -.049], n))
+
+
 @pytest.mark.parametrize("inside,outside", [
     # each pair straddles one of the plan's section 6 bounds and stays well inside the others
     (dict(flip=range(200, 203)), dict(flip=range(200, 204))),             # pred on >= 99% of 374
     (dict(flip=(0,)), dict(flip=(0, 1))),                                 # pred on >= 110 of 111
     (dict(shift=_shift(_HI, .049)), dict(shift=_shift(_HI, .051))),       # median |d logit| 0.05
     (dict(shift=_shift([50, 60], .54)), dict(shift=_shift([50, 60], .57))),   # 99th percentile 0.5
-    (dict(shift=_shift(_HI, np.where(_HI % 2, .02, -.02))),
-     dict(shift=_shift(_HI, np.where(_HI % 2, .049, -.049)))),            # AUC within 0.01
+    (dict(shift=_swap(30)), dict(shift=_swap(31))),                       # AUC within 0.01
     (dict(crop={i: 1020 for i in range(374)}), dict(crop={i: 1021 for i in range(374)})),   # 2%
     (dict(crop={i: 1100 for i in range(3)}), dict(crop={i: 1100 for i in range(4)})),       # >= 99%
 ])
