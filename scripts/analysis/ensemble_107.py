@@ -843,7 +843,7 @@ def figures(src=OUT_DIR, fig_dir=FIG_DIR):
         ax.axhline(0, color="black", lw=0.8, zorder=1)
         ax.axhline(BAR, color="#555555", lw=0.9, ls="--", zorder=1)
         ax.set_xlim(-0.65, 1.5)
-        ax.set_xticks([0, 1], ["D_div\n(different errors)", "D_mix\n(V+D minus D+D)"])
+        ax.set_xticks([0, 1], ["D_div\n(Q1: errors)", "D_mix\n(V+D \u2212 D+D)"])
         ax.grid(axis="x", visible=False)
     axes[1][0].set_ylabel("max-F1 difference (dashed: the 0.005 bar;\n"
                           "open circles: one D seed left out)")
