@@ -1,0 +1,66 @@
+# klone clone as-run tree, captured 2026-12-09T19:10:12-08:00 on klone-login01 by read-only commands
+path: /gscratch/scrubbed/jfroehli/RampNet107
+HEAD: e3337dbd72c8147367011ae27fc093198ae30796
+branch: exp/dinov3-convnext-107
+remote: https://github.com/ProjectSidewalk/RampNet.git
+--- git log -5
+e3337dbd72c8147367011ae27fc093198ae30796 2026-11-19 19:36:08 -0800 Selectable backbone for the DINOv3-ConvNeXt comparison (#107)
+2a52673c7f77cc5d4d80c5dde3113638bb6bdcca 2026-11-16 20:04:13 -0800 Merge pull request #283 from ProjectSidewalk/housekeeping/check-all-251
+2e0fe6efbda240e4d9ae3ebd7892a5cb9ef66a10 2026-11-16 19:36:47 -0800 Merge origin/main (7e23b039) into housekeeping/check-all-251
+7e23b0392438c0f424acc72e57f708c246d6a7e0 2026-11-16 19:36:06 -0800 Merge pull request #269 from ProjectSidewalk/analysis/validator-verifier-258
+d9a2ba66340c9e349cae827b23a44891a30508d3 2026-11-16 18:48:17 -0800 Merge origin/main (aae54c24) into housekeeping/check-all-251
+--- git status --porcelain --ignored
+ M stage_two/run_train_dinov3_107.slurm
+?? benchmark/annapolis/panos
+?? benchmark/bayonne/panos
+?? benchmark/bend/panos
+?? benchmark/budapest_district5/panos
+?? benchmark/clovis/panos
+?? benchmark/gainesville/panos
+?? benchmark/juneau/panos
+?? benchmark/laurens_gsv/panos
+?? benchmark/laurens_mapillary/panos
+?? benchmark/manual_gold/panos
+?? benchmark/morgantown/panos
+?? benchmark/paterson/panos
+?? benchmark/richmond/panos
+?? benchmark/sao_paulo/panos
+!! logs/
+--- git diff --stat
+ stage_two/run_train_dinov3_107.slurm | 29 +++++++++++++++++++++++++----
+ 1 file changed, 25 insertions(+), 4 deletions(-)
+--- sha256 of 'git diff' output: 08c742cdeafccd4d3f45d53eb1e134c767394466ae9b1ecc017e0e3705e23b7e
+--- launcher sha256 (worktree)
+19c96502459f6de79517aa951a9a1edee42588d42f9442a2ccf4091abc61f1ab  stage_two/run_train_dinov3_107.slurm
+--- launcher sha256 at HEAD (committed e3337dbd)
+505cfe5d3d65083bcbf91195557296d2b9a606e28e092edd4057612aa381b7ca  -
+--- launcher_used.sha256 in the seed run dirs
+19c96502459f6de79517aa951a9a1edee42588d42f9442a2ccf4091abc61f1ab  /gscratch/scrubbed/jfroehli/RampNet107/stage_two/run_train_dinov3_107.slurm
+19c96502459f6de79517aa951a9a1edee42588d42f9442a2ccf4091abc61f1ab  /gscratch/scrubbed/jfroehli/RampNet107/stage_two/run_train_dinov3_107.slurm
+--- untracked: benchmark panos symlinks (target, entry count); pano contents not hashed (they live on /gscratch/makelab, not scrubbed)
+benchmark/annapolis/panos -> /gscratch/makelab/jonf/rampnet_benchmark/annapolis/panos n=125
+benchmark/bayonne/panos -> /gscratch/makelab/jonf/rampnet_benchmark/bayonne/panos n=125
+benchmark/bend/panos -> /gscratch/makelab/jonf/rampnet_benchmark/bend/panos n=110
+benchmark/budapest_district5/panos -> /gscratch/makelab/jonf/rampnet_benchmark/budapest_district5/panos n=125
+benchmark/clovis/panos -> /gscratch/makelab/jonf/rampnet_benchmark/clovis/panos n=125
+benchmark/gainesville/panos -> /gscratch/makelab/jonf/rampnet_benchmark/gainesville/panos n=125
+benchmark/juneau/panos -> /gscratch/makelab/jonf/rampnet_benchmark/juneau/panos n=125
+benchmark/laurens_gsv/panos -> /gscratch/makelab/jonf/rampnet_benchmark/laurens_gsv/panos n=86
+benchmark/laurens_mapillary/panos -> /gscratch/makelab/jonf/rampnet_benchmark/laurens_mapillary/panos n=94
+benchmark/manual_gold/panos -> /gscratch/makelab/jonf/rampnet_benchmark/manual_gold/panos n=1000
+benchmark/morgantown/panos -> /gscratch/makelab/jonf/rampnet_benchmark/morgantown/panos n=125
+benchmark/paterson/panos -> /gscratch/makelab/jonf/rampnet_benchmark/paterson/panos n=125
+benchmark/richmond/panos -> /gscratch/makelab/jonf/rampnet_benchmark/richmond/panos n=124
+benchmark/sao_paulo/panos -> /gscratch/makelab/jonf/rampnet_benchmark/sao_paulo/panos n=125
+--- ignored: logs/ (copied to clone_logs/)
+total 401
+drwxr-xr-x  2 jfroehli all   512 Nov 19 20:48 .
+drwxr-xr-x 17 jfroehli all  8192 Nov 19 19:33 ..
+-rw-r--r--  1 jfroehli all 27491 Nov 19 20:47 download_107_43407600.err
+-rw-r--r--  1 jfroehli all   496 Nov 19 20:47 download_107_43407600.out
+-rw-r--r--  1 jfroehli all     0 Nov 19 20:48 restage_pq263_43407601.err
+-rw-r--r--  1 jfroehli all 26989 Nov 19 22:36 restage_pq263_43407601.out
+--- mtimes of tree (oldest worktree file sets the scrub clock)
+2026-11-19 19:33:28.927927000 -0800 .
+2026-12-09 19:08:45.400587000 -0800 .git
+2026-11-25 04:31:18.971123850 -0800 stage_two/run_train_dinov3_107.slurm

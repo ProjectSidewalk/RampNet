@@ -1,0 +1,9 @@
+job 43502875 restarts 0 node g3080 labels: runa_e8
+NVIDIA A100 80GB PCIe, 81920 MiB
+=== dinov3_107 scoring (job 43502875) 2026-11-24T06:47:21-08:00 host g3080 repo commit e3337dbd
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A100 80GB PCIe, 0 MiB, 81920 MiB 
+splits: annapolis,bayonne,bend,budapest_district5,clovis,gainesville,juneau,laurens_gsv,laurens_mapillary,manual_gold,morgantown,paterson,richmond,sao_paulo
+--- runa_e8: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_runa/runa_e8.pth sha256 6c8c21157d348429
+--- runa_e8 exit=0 splits=14 elapsed=2489s
+=== done 2026-11-24T07:30:04-08:00 status=0

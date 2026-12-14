@@ -1,0 +1,26 @@
+# HF Hub cache entry for the DINOv3 backbone weights, captured 2026-12-09T19:21:17-08:00
+HF_HOME used by the launcher: /gscratch/scrubbed/jfroehli/hf
+=== models--timm--convnext_base.dinov3_lvd1689m
+refs:
+  main = 8e953102486d832f58e073cb4080f04001bb71ca
+snapshots:
+total 3
+drwxr-xr-x 3 jfroehli all 512 Nov 19 22:41 .
+drwxr-xr-x 5 jfroehli all 512 Nov 19 22:41 ..
+drwxr-xr-x 2 jfroehli all 512 Nov 19 22:41 8e953102486d832f58e073cb4080f04001bb71ca
+  /gscratch/scrubbed/jfroehli/hf/hub/models--timm--convnext_base.dinov3_lvd1689m/snapshots/8e953102486d832f58e073cb4080f04001bb71ca/model.safetensors -> ../../blobs/afa69ae6094b5b04a48810de78c52c92d4cbb6d9436462f07bf36defb09e26c1 size=350300064 mtime=2026-11-19 22:41:56.077106061 -0800
+  sha256 afa69ae6094b5b04a48810de78c52c92d4cbb6d9436462f07bf36defb09e26c1
+=== models--projectsidewalk--rampnet-model
+refs:
+snapshots:
+total 3
+drwxr-xr-x 3 jfroehli all 512 Jul 26 19:48 .
+drwxr-xr-x 5 jfroehli all 512 Jul 26 19:48 ..
+drwxr-xr-x 2 jfroehli all 512 Jul 26 19:48 606a11956743f7eb328d9207769034752f6191f4
+stat: cannot statx '/gscratch/scrubbed/jfroehli/hf/hub/models--projectsidewalk--rampnet-model/snapshots/606a11956743f7eb328d9207769034752f6191f4/model.safetensors': No such file or directory
+stat: cannot statx '/gscratch/scrubbed/jfroehli/hf/hub/models--projectsidewalk--rampnet-model/snapshots/606a11956743f7eb328d9207769034752f6191f4/model.safetensors': No such file or directory
+  /gscratch/scrubbed/jfroehli/hf/hub/models--projectsidewalk--rampnet-model/snapshots/606a11956743f7eb328d9207769034752f6191f4/model.safetensors -> ../../blobs/f2119e3becb0b551fa1470f7b7ba85b82122a3f73a6ed2a85609dd57617866b5 size= mtime=
+sha256sum: /mmfs1/gscratch/scrubbed/jfroehli/hf/hub/blobs/79/793813b5f2e356c4cd21788cf5509b732616240c7159853a4b516a1113270c94: No such file or directory
+  sha256 
+=== hub listing (timm models only)
+/gscratch/scrubbed/jfroehli/hf/hub/models--timm--convnext_base.dinov3_lvd1689m

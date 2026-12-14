@@ -1,0 +1,5 @@
+host n3112  start 2026-11-20T03:38:43Z  HF_HOME /gscratch/scrubbed/jfroehli/hf  revision ee882e3f3c779dc13182f307bca616e50d9b8c5c  restart 0
+[32m✓ Downloaded[0m
+  path: /mmfs1/gscratch/scrubbed/jfroehli/hf/hub/datasets--projectsidewalk--rampnet-dataset/snapshots/ee882e3f3c779dc13182f307bca616e50d9b8c5c
+snapshot /gscratch/scrubbed/jfroehli/hf/hub/datasets--projectsidewalk--rampnet-dataset/snapshots/ee882e3f3c779dc13182f307bca616e50d9b8c5c: 384 parquet files, 431G
+end 2026-11-20T04:47:46Z
