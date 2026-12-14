@@ -1,0 +1,9 @@
+job 43502711 restarts 0 node g3075 labels: runa_e6
+NVIDIA A40, 46068 MiB
+=== dinov3_107 scoring (job 43502711) 2026-11-24T06:21:06-08:00 host g3075 repo commit e3337dbd
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis
+--- runa_e6: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_runa/runa_e6.pth sha256 a5fc5e4ff941e34e
+--- runa_e6 exit=0 splits=1 elapsed=154s
+=== done 2026-11-24T06:23:53-08:00 status=0

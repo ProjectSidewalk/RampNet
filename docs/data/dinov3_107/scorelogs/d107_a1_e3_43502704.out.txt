@@ -1,0 +1,9 @@
+job 43502704 restarts 0 node g3075 labels: a1_e3
+NVIDIA A40, 46068 MiB
+=== dinov3_107 scoring (job 43502704) 2026-11-24T06:12:17-08:00 host g3075 repo commit e3337dbd
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis
+--- a1_e3: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_a1/a1_e3.pth sha256 b5d1a3634ea09c24
+--- a1_e3 exit=0 splits=1 elapsed=149s
+=== done 2026-11-24T06:16:01-08:00 status=0
