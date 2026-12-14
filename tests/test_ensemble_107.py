@@ -5,6 +5,7 @@ The cases and the planted-effect sizes are section 8 of the frozen plan
 implementation. Synthetic peaks only, except the last test, which reads the committed outputs.
 ``ensemble_107.py --check`` (in ``check_all.py --all``) is the byte-for-byte rebuild.
 """
+import importlib.util
 import json
 import os
 import sys
@@ -202,8 +203,8 @@ def test_planted_effect(ratio):
 
 
 def test_the_whole_build_runs_on_a_small_world(tmp_path):
-    """Tables, CSVs and figures render from synthetic caches, so a bug there shows before the
-    real run."""
+    """Tables, CSVs and (where matplotlib is installed, which CI is not) figures render from
+    synthetic caches, so a bug there shows before the real run."""
     data = synthetic(0.8, n_gt=560, n_clutter=1200, n_panos=140, seed=1)
     origins = {c: {p["pano"]: 1 for p in data[("a1_e1", c)]} for c in e107.SPLITS}
     rep, csvs = e107.analyse(data, origins, n_reps=20)
@@ -213,8 +214,9 @@ def test_the_whole_build_runs_on_a_small_world(tmp_path):
     assert sum(n for o in t.values() for row in o for n in row) == 560
     for k, text in out.items():
         (tmp_path / k).write_text(text, encoding="utf-8", newline="")
-    e107.figures(str(tmp_path), str(tmp_path / "fig"))
-    assert len(list((tmp_path / "fig").iterdir())) == 4
+    if importlib.util.find_spec("matplotlib"):
+        e107.figures(str(tmp_path), str(tmp_path / "fig"))
+        assert len(list((tmp_path / "fig").iterdir())) == 4
 
 
 # ---------------------------------------------------------------------------------------------- #
