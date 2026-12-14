@@ -37,8 +37,9 @@ Subcommands:
 **Held-out rule.** manual_gold, juneau and bayonne are read ONCE, at Stage 0c, after
 calibration.json is frozen. ``extract`` refuses a held-out split without
 ``--heldout-read-once``, without a (non-smoke) calibration.json, with ``--limit`` or
-``--force``, mixed with selection splits, when its cache already exists, or when another
-held-out split's cache does not record the current calibration.json's sha256. ``simulate``
+``--force``, mixed with selection splits, when its cache already exists, when another
+held-out split's cache does not record the current calibration.json's sha256, or when
+``--configs`` or calibration.json lacks one of the 0c configs. ``simulate``
 never reads them (no committed upscaled cache exists for them). laurens_mapillary is reported
 only, never pooled and never in a band rule.
 
@@ -1001,7 +1002,7 @@ def calibration_conflict(cache_root, cal_sha):
 
 
 def guard_extract(splits, heldout_flag, cache_root, calibration_path, limit, force,
-                  despite_failed_context=False):
+                  despite_failed_context=False, configs=CONFIGS_0C):
     """Refuse anything that would break the held-out rule. Returns the calibration sha256
     for a held-out run (recorded in each held-out cache), else None."""
     unknown = [s for s in splits if s not in SELECTION + HELD_OUT]
@@ -1023,8 +1024,12 @@ def guard_extract(splits, heldout_flag, cache_root, calibration_path, limit, for
     cal = load_calibration(calibration_path)
     if cal is None:
         raise SystemExit(f"no {calibration_path}: run calibrate (and commit it) first")
-    if cal.get("smoke"):
+    if cal.get("smoke") is not False:
         raise SystemExit(f"{calibration_path} is a smoke calibration: refused for a held-out read")
+    for where, have in (("--configs", configs), (calibration_path, cal.get("calibration", {}))):
+        lacking = [c for c in CONFIGS_0C if c not in have]
+        if lacking:             # the caches cannot be topped up, and report would fail or drop them
+            raise SystemExit(f"{lacking} missing from {where}: a held-out read runs every 0c config")
     if not cal["context"][PRIMARY_0C]["passes"] and not despite_failed_context:
         raise SystemExit(f"the context rule FAILED for {PRIMARY_0C}: the held-out read is not "
                          "spent on it. Jon decides; --despite-failed-context overrides")
@@ -1132,7 +1137,7 @@ def cmd_extract(args):
     for c in configs:
         config_parts(c)
     cal_sha = guard_extract(splits, args.heldout_read_once, args.cache_root, args.calibration,
-                            args.limit, args.force, args.despite_failed_context)
+                            args.limit, args.force, args.despite_failed_context, configs)
     if args.usage_log.lower() == "none" and not args.allow_unrecorded_spend:
         raise SystemExit("--usage-log none drops the GPU-time record; pass "
                          "--allow-unrecorded-spend if that is really intended")
@@ -1301,6 +1306,10 @@ def build_calibration(cache_root, smoke=False):
         panos, meta, sha = read_cache_0c(cache_root, s)
         if meta.get("limit") and not smoke:
             raise SystemExit(f"{s}: a --limit cache; calibrate needs complete caches")
+        lacking = [c for c in CONFIGS_0C if c not in meta["configs"]]
+        if lacking and not smoke:
+            raise SystemExit(f"{s}: its cache lacks {lacking}; calibrate needs every 0c config "
+                             "(re-extract that split with --force)")
         data[s], inputs[s] = (panos, meta), sha
     configs = data[present[0]][1]["configs"]
     for cfg in configs:
@@ -1356,6 +1365,11 @@ def build_calibration(cache_root, smoke=False):
 
 
 def cmd_calibrate(args):
+    if args.smoke and not args.check:
+        cal = load_calibration(args.out)
+        if cal is not None and cal.get("smoke") is not True:
+            raise SystemExit(f"{args.out} is a frozen calibration: --smoke will not overwrite it; "
+                             "pass a scratch --out")
     rep = build_calibration(args.cache_root, args.smoke)
     js = json.dumps(rep, indent=1) + "\n"
     if not args.check:
@@ -1369,7 +1383,7 @@ def cmd_calibrate(args):
 def build_gate(cache_root, calibration_path):
     rsq = radius_sq_for()
     cal = load_calibration(calibration_path)
-    if cal is None or cal.get("smoke"):
+    if cal is None or cal.get("smoke") is not False:
         raise SystemExit("report needs the frozen, non-smoke calibration.json")
     cal_sha = sha256_file(calibration_path)
     data, inputs = {}, {}

@@ -186,7 +186,9 @@ the `benchmark/*/panos/` row), so a clean clone cannot re-run that part of 0c. U
    equal. Under `calibrate --smoke` it records null for that config's 1× precision, `threshold_set`
    and band threshold instead, because a smoke calibration on a few panos (one per split, as in the
    local test below) often has no such detection. A smoke calibration, with or without a null, never
-   gates a held-out read: `extract` and `report` refuse it and `run0c` replaces it.
+   gates a held-out read: `extract` and `report` refuse it and `run0c` replaces it. `--smoke` does
+   not overwrite a frozen `calibration.json`; give it a scratch `--out`. A selection cache that lacks
+   one of the three configs is refused, except under `--smoke`.
    On a re-run, an existing non-smoke `calibration.json` is **not rewritten**: `run0c` runs
    `calibrate --check` instead and stops if it does not reproduce from the selection caches.
 3. If the context rule fails for 1.5x-wide, `run0c` **stops** and the held-out splits stay unread.
@@ -254,6 +256,8 @@ whole feature map, so the context rule measures context plus that statistic (ame
 - it is mixed with selection splits;
 - `--limit` or `--force` is given;
 - `calibration.json` is absent or from a `--smoke` calibrate;
+- `--configs` or `calibration.json` lacks one of the three 0c configs (the read could not be topped
+  up, and `report` would fail on the missing config or leave it out);
 - the context rule failed for 1.5x-wide (`--despite-failed-context` overrides; Jon's call);
 - its cache already exists;
 - another held-out split's cache records a different calibration sha256, or none that can be read
@@ -376,7 +380,7 @@ The cost of this reading is that a strip which then fails could spend the held-o
 of the strict one would be stopping a usable band before calibration can correct its scores. No
 code change follows from this decision.
 
-**Fixes required before 0c runs: both done** ([PR #319](https://github.com/ProjectSidewalk/RampNet/pull/319), after PR #295 merged).
+**Fixes required before 0c runs: both done** ([PR #319](https://github.com/ProjectSidewalk/RampNet/pull/319)).
 Starting 0c is still Jon's.
 
 - Done. The calibration refusal also fired under `calibrate --smoke` (step 2 above). Smoke mode now
@@ -386,6 +390,12 @@ Starting 0c is still Jon's.
   `calibration.json`; only `run0c` did. `report` refused such a mix, so no mixed result could come
   out, but the one read of juneau and bayonne would have been spent. `guard_extract` now makes the
   comparison, with the same function `run0c` uses.
+
+The same PR closes two more ways to waste the one read, found while the spec was reviewed. A held-out
+`extract` with part of the configs (`--configs 1.5x-wide`) was allowed, and a selection cache with
+part of them froze a calibration without 2x-wide; both are now refused. `calibrate --smoke` could
+overwrite a frozen `calibration.json`, after which `run0c` recalibrated without its `--check`; it no
+longer can.
 
 ## Reproduction
 
