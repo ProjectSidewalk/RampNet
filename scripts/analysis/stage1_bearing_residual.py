@@ -104,11 +104,13 @@ def wrap_deg(d):
 def fwd_azimuth_deg(lat1, lng1, lat2, lng2):
     """Great-circle initial bearing from point 1 to point 2, in degrees.
 
-    Stage 1 uses ``pyproj.Geod.inv``. Over the 35 m inclusion radius the
-    great-circle and geodesic azimuths differ by far less than 0.01°, which is
-    two orders of magnitude below the ~3° residual being measured, so this
-    dependency-free form is used instead. Pinned by a test against pyproj when
-    it is installed.
+    Stage 1 uses ``pyproj.Geod.inv``. This form is spherical and Geod is
+    ellipsoidal (WGS84), so over the 35 m inclusion radius their azimuths
+    differ by up to about (1 - M/N) / 2 rad, M and N being the meridional and
+    prime-vertical radii: about 0.11° at 40.7° N and at most about 0.19°, at
+    the equator. That is more than ten times below the ~3° residual being
+    measured, so this dependency-free form is used instead. Pinned at 0.25° by
+    a test against pyproj (tests/test_stage1_bearing_residual.py).
     """
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dl = math.radians(lng2 - lng1)

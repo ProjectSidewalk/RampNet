@@ -82,7 +82,7 @@ def test_b1_x_matches_the_production_renderer():
 
 def _load_crowd_arm():
     """crowd_arm, loaded from its file. It imports pilot, whose pyproj geodesic is built on first use (pilot.geod),
-    so this needs no pyproj: CI's requirements-dev.txt has none, and explained() does not use it."""
+    so this needs no pyproj (explained() does not use it), and runs the same with or without it."""
     path = os.path.join(REPO, "scripts", "analysis", "stage1_crosswalk_sdot_274", "crowd_arm.py")
     spec = importlib.util.spec_from_file_location("crowd_arm274", path)
     mod = importlib.util.module_from_spec(spec)
