@@ -1,0 +1,39 @@
+s1 annapolis    0.30 klone (247, 37, 47) makelab2 (247, 37, 47) OK
+s1 annapolis    0.55 klone (221, 6, 73) makelab2 (221, 6, 73) OK
+s1 bend         0.30 klone (270, 30, 57) makelab2 (270, 30, 57) OK
+s1 bend         0.55 klone (235, 11, 92) makelab2 (235, 11, 92) OK
+s1 clovis       0.30 klone (165, 60, 30) makelab2 (165, 60, 30) OK
+s1 clovis       0.55 klone (127, 23, 68) makelab2 (127, 23, 68) OK
+s1 gainesville  0.30 klone (216, 45, 56) makelab2 (216, 45, 56) OK
+s1 gainesville  0.55 klone (171, 19, 101) makelab2 (171, 19, 101) OK
+s1 manual_gold  0.30 klone (3507, 365, 412) makelab2 (3507, 365, 412) OK
+s1 manual_gold  0.55 klone (3330, 169, 589) makelab2 (3330, 169, 589) OK
+s1 morgantown   0.30 klone (207, 36, 60) makelab2 (207, 36, 60) OK
+s1 morgantown   0.55 klone (168, 9, 99) makelab2 (168, 9, 99) OK
+s1 paterson     0.30 klone (289, 17, 106) makelab2 (289, 17, 106) OK
+s1 paterson     0.55 klone (276, 9, 119) makelab2 (276, 9, 119) OK
+s1 richmond     0.30 klone (257, 33, 53) makelab2 (257, 33, 53) OK
+s1 richmond     0.55 klone (230, 5, 80) makelab2 (230, 5, 80) OK
+s1 sao_paulo    0.30 klone (214, 69, 67) makelab2 (214, 69, 67) OK
+s1 sao_paulo    0.55 klone (179, 18, 102) makelab2 (179, 18, 102) OK
+s1 pooled F1@0.30 klone 0.871795 makelab2 0.871795 diff +0.000000
+s2 annapolis    0.30 klone (243, 30, 51) makelab2 (243, 30, 51) OK
+s2 annapolis    0.55 klone (222, 9, 72) makelab2 (222, 9, 72) OK
+s2 bend         0.30 klone (278, 27, 49) makelab2 (278, 27, 49) OK
+s2 bend         0.55 klone (253, 13, 74) makelab2 (253, 13, 74) OK
+s2 clovis       0.30 klone (149, 29, 46) makelab2 (149, 29, 46) OK
+s2 clovis       0.55 klone (118, 13, 77) makelab2 (118, 13, 77) OK
+s2 gainesville  0.30 klone (211, 43, 61) makelab2 (211, 43, 61) OK
+s2 gainesville  0.55 klone (173, 17, 99) makelab2 (173, 17, 99) OK
+s2 manual_gold  0.30 klone (3525, 331, 394) makelab2 (3525, 331, 394) OK
+s2 manual_gold  0.55 klone (3336, 152, 583) makelab2 (3336, 152, 583) OK
+s2 morgantown   0.30 klone (209, 24, 58) makelab2 (209, 24, 58) OK
+s2 morgantown   0.55 klone (179, 6, 88) makelab2 (179, 6, 88) OK
+s2 paterson     0.30 klone (289, 20, 106) makelab2 (289, 20, 106) OK
+s2 paterson     0.55 klone (263, 8, 132) makelab2 (263, 8, 132) OK
+s2 richmond     0.30 klone (263, 45, 47) makelab2 (263, 45, 47) OK
+s2 richmond     0.55 klone (239, 12, 71) makelab2 (239, 12, 71) OK
+s2 sao_paulo    0.30 klone (219, 60, 62) makelab2 (219, 60, 62) OK
+s2 sao_paulo    0.55 klone (185, 20, 96) makelab2 (185, 20, 96) OK
+s2 pooled F1@0.30 klone 0.878988 makelab2 0.878988 diff +0.000000
+VERDICT: PASS
