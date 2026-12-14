@@ -244,7 +244,8 @@ def test_passes_for():
 # --------------------------------------------------------------------------- #
 def _cal(path, passes=True, smoke=False):
     with open(path, "w", encoding="utf-8") as f:
-        json.dump({"smoke": smoke, "context": {hb.PRIMARY_0C: {"passes": passes}}}, f)
+        json.dump({"smoke": smoke, "context": {hb.PRIMARY_0C: {"passes": passes}},
+                   "calibration": dict.fromkeys(hb.CONFIGS_0C, {})}, f)
 
 
 def test_guard_extract_refusals(tmp_path):
@@ -277,6 +278,98 @@ def test_guard_extract_refusals(tmp_path):
         g(["juneau", "bayonne"], True, root, cal, 0, False)
     with pytest.raises(SystemExit, match="scratch"):
         g(["bend"], False, hb.CACHE_0C, cal, 3, False)
+
+
+@pytest.mark.parametrize("content,reason", [
+    ('{"meta": {"calibration_sha256": "%s"}}' % ("0" * 64), "under calibration 0000"),
+    ('{"meta": {"calibration_sha256": null}}', "no readable calibration sha256"),
+    ('{"meta": {}}', "no readable calibration sha256"),
+    ('{"panos": []}', "no readable calibration sha256"),
+    ('[]', "no readable calibration sha256"),
+    ('{"meta": {"calibration_sha', "no readable calibration sha256"),
+    ('', "no readable calibration sha256"),
+    (None, "no readable calibration sha256"),
+], ids=["other", "null", "no-key", "no-meta", "not-an-object", "truncated", "empty", "directory"])
+def test_guard_extract_compares_the_other_held_out_caches(tmp_path, content, reason):
+    """A hand-run read of juneau and bayonne beside a manual_gold cache: allowed under the
+    calibration that cache records (the resume), refused under any other or when it names none."""
+    root, cal = str(tmp_path), str(tmp_path / "calibration.json")
+    _cal(cal)
+    sha = hb.sha256_file(cal)
+    with open(hb.cache_file(root, "manual_gold"), "w", encoding="utf-8") as f:
+        json.dump({"meta": {"calibration_sha256": sha}}, f)
+    args = (["juneau", "bayonne"], True, root, cal, 0, False)
+    assert hb.guard_extract(*args) == sha
+    os.remove(hb.cache_file(root, "manual_gold"))
+    if content is None:
+        os.mkdir(hb.cache_file(root, "manual_gold"))
+    else:
+        with open(hb.cache_file(root, "manual_gold"), "w", encoding="utf-8") as f:
+            f.write(content)
+    for despite in (False, True):                # the context override does not lift this
+        with pytest.raises(SystemExit, match=f"manual_gold.*{reason}"):
+            hb.guard_extract(*args, despite)
+    assert hb.guard_extract(["bend"], False, root, cal, 0, False) is None   # selection: no check
+
+
+@pytest.mark.parametrize("configs", ["1.5x-wide", ""])
+def test_a_held_out_read_needs_every_0c_config(tmp_path, configs):
+    """Through the real ``extract``: a read without one of the configs ``report`` scores could
+    not be topped up later. It stops in the guard, before the panos are looked for."""
+    pytest.importorskip("torch")
+    root, cal = str(tmp_path), str(tmp_path / "calibration.json")
+    _cal(cal)
+    cli = ["extract", "--splits", "juneau,bayonne", "--heldout-read-once", "--cache-root", root,
+           "--panos-root", root, "--calibration", cal, "--usage-log",
+           os.path.join(root, "usage.jsonl")]
+    with pytest.raises(SystemExit, match="2x-wide.*missing from --configs"):
+        hb.main(cli + ["--configs", configs])
+    with pytest.raises(SystemExit, match="panos missing"):      # all configs: past the guard
+        hb.main(cli)
+
+
+def test_guard_extract_compares_every_held_out_split(tmp_path):
+    """The last split's cache alone is enough: an absent manual_gold and juneau do not end it."""
+    root, cal = str(tmp_path), str(tmp_path / "calibration.json")
+    _cal(cal)
+    with open(hb.cache_file(root, "bayonne"), "w", encoding="utf-8") as f:
+        json.dump({"meta": {"calibration_sha256": "0" * 64}}, f)
+    with pytest.raises(SystemExit, match="bayonne.*under calibration 0000"):
+        hb.guard_extract(["manual_gold", "juneau"], True, root, cal, 0, False)
+
+
+@pytest.mark.parametrize("content", [
+    '', '{"smoke": false, "cal', '[]', 'null', '{"smoke": false, "context": {}, "calibration": null}',
+    '{"smoke": false, "context": {}, "calibration": "1.5x-wide 1.5x-narrow 2x-wide"}'])
+def test_a_malformed_calibration_is_refused_by_name(tmp_path, content):
+    root, path = str(tmp_path), str(tmp_path / "calibration.json")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+    for s in hb.SELECTION:
+        _write_cache(root, s)
+    for use in (lambda: hb.guard_extract(["juneau"], True, root, path, 0, False),
+                lambda: hb.build_gate(root, path),
+                lambda: hb.main(["calibrate", "--cache-root", root, "--out", path, "--smoke"])):
+        with pytest.raises(SystemExit, match="calibration.json is not a readable calibration"):
+            use()
+    with open(path, encoding="utf-8") as f:
+        assert f.read() == content
+
+
+def test_guard_extract_refuses_an_incomplete_calibration(tmp_path):
+    """No config may be missing from the calibration, and only ``"smoke": false`` is a real one."""
+    root, path = str(tmp_path), str(tmp_path / "calibration.json")
+    for key, reason in (("2x-wide", "2x-wide.*missing from"), ("smoke", "smoke calibration")):
+        _cal(path)
+        with open(path, encoding="utf-8") as f:
+            cal = json.load(f)
+        (cal if key == "smoke" else cal["calibration"]).pop(key)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(cal, f)
+        with pytest.raises(SystemExit, match=reason):
+            hb.guard_extract(["juneau"], True, root, path, 0, False)
+    with pytest.raises(SystemExit, match="non-smoke"):              # the one without "smoke"
+        hb.build_gate(root, path)
 
 
 def test_simulate_never_reads_a_held_out_split():
@@ -480,6 +573,107 @@ def test_calibrate_refuses_without_1x_in_core_detections(tmp_path):
         hb.build_calibration(root)
 
 
+def test_smoke_calibrate_records_a_null_threshold_that_gates_nothing(tmp_path, monkeypatch):
+    """The same caches under ``--smoke`` (one or two panos often have no 1x in-core detection):
+    a null band threshold instead of the refusal, and every held-out consumer refuses the file."""
+    root = str(tmp_path)
+    for s in hb.SELECTION:
+        _write_cache(root, s, one_x=lambda i: [(*NEAR, 0.8), (*FAR, 0.08)])
+    path = os.path.join(root, "calibration.json")
+    smoke = ["calibrate", "--cache-root", root, "--out", path, "--smoke"]
+    assert hb.main(smoke) == 0 and hb.main(smoke + ["--check"]) == 0
+    with open(path, encoding="utf-8") as f:
+        cal = json.load(f)
+    assert cal["smoke"] is True and cal["context"][hb.PRIMARY_0C]["passes"]
+    for cfg in hb.CONFIGS_0C:
+        c = cal["calibration"][cfg]
+        assert c["n_1x_in_core_at_030"] == 0
+        assert c["precision_1x_in_core_at_030"] is c["threshold_set"] is c["band_threshold"] is None
+        assert c["precision_strip_in_core_at_030"] == pytest.approx(24 / 27, abs=1e-6)
+    for despite in (False, True):
+        with pytest.raises(SystemExit, match="smoke calibration"):
+            hb.guard_extract(["juneau"], True, root, path, 0, False, despite)
+    with pytest.raises(SystemExit, match="non-smoke"):
+        hb.build_gate(root, path)
+    # run0c does not treat it as frozen: it recalibrates for real, which refuses as before
+    calls = []
+    monkeypatch.setattr(hb, "cmd_extract", _fake_extract(calls))
+    with pytest.raises(SystemExit, match="no 1x in-core detection"):
+        _run0c(root)
+    assert calls == [list(hb.SELECTION)]
+
+
+def test_smoke_null_is_per_config(tmp_path):
+    """One config without a 1x in-core detection leaves the others' calibration as it was: here
+    the 1x peak sits in the wide core only."""
+    root, at = str(tmp_path), (0.80, 0.58)
+    for s in hb.SELECTION:
+        _write_cache(root, s, one_x=lambda i: [(*NEAR, 0.8), (*at, 0.7)],
+                     strip=lambda name, i: [(*FAR, 0.6), (*at, 0.7)])
+    cal = hb.build_calibration(root, smoke=True)["calibration"]
+    assert cal["1.5x-narrow"]["band_threshold"] is None
+    for cfg in ("1.5x-wide", "2x-wide"):
+        assert cal[cfg]["n_1x_in_core_at_030"] == 12
+        assert cal[cfg]["threshold_set"] is not None and cal[cfg]["band_threshold"] is not None
+
+
+def test_calibrate_refuses_a_selection_cache_without_every_config(tmp_path):
+    """A cache left by a hand-run ``extract --configs 1.5x-wide`` would freeze a calibration
+    without 2x-wide, and the held-out read would be spent without it. Any position, not just
+    the first split."""
+    root = str(tmp_path)
+    for split in (hb.SELECTION[0], hb.SELECTION[-1]):
+        for s in hb.SELECTION:
+            _write_cache(root, s)
+        with open(hb.cache_file(root, split), encoding="utf-8") as f:
+            payload = json.load(f)
+        payload["meta"]["configs"] = ["1.5x-wide"]
+        for p in payload["panos"]:
+            p["passes"] = {k: v for k, v in p["passes"].items()
+                           if k in ("r2048", "full@1.5x", "strip@1.5x-wide")}
+        with open(hb.cache_file(root, split), "w", encoding="utf-8") as f:
+            json.dump(payload, f)
+        with pytest.raises(SystemExit, match=f"{split}.*2x-wide"):
+            hb.build_calibration(root)
+        # --smoke calibrates the configs every cache has
+        assert list(hb.build_calibration(root, smoke=True)["calibration"]) == ["1.5x-wide"]
+
+
+def test_smoke_calibrate_never_overwrites_a_frozen_calibration(tmp_path):
+    """run0c recalibrates over a smoke file without the --check it gives a frozen one, so a
+    smoke run must not turn the frozen file into a smoke one."""
+    root = str(tmp_path)
+    path, sha = _calibrate(root)
+    cli = ["calibrate", "--cache-root", root, "--smoke", "--out"]
+    with pytest.raises(SystemExit, match="frozen"):
+        hb.main(cli + [path])
+    assert hb.main(cli + [path, "--check"]) != 0                    # writes nothing: a plain FAIL
+    assert hb.sha256_file(path) == sha
+    scratch = os.path.join(root, "smoke.json")
+    assert hb.main(cli + [scratch]) == 0 and hb.main(cli + [scratch]) == 0     # smoke over smoke
+
+
+def test_calibrate_never_strands_a_held_out_read(tmp_path):
+    """Once a held-out split is read, a plain ``calibrate`` may not replace the frozen file by
+    one the held-out cache does not record; before that, and back to the recorded one, it may."""
+    root = str(tmp_path)
+    path, old = _calibrate(root)
+    cli = ["calibrate", "--cache-root", root, "--out", path]
+    _write_cache(root, "bend", s_base=1.0)           # same peaks, another timing: other bytes
+    assert hb.main(cli) == 0                         # nothing read yet: recalibrating is fine
+    new = hb.sha256_file(path)
+    assert new != old
+    for sha in ("0" * 64, new):
+        _write_cache(root, "manual_gold", cal_sha=sha)
+        assert hb.main(cli) == 0                     # same bytes, whatever the cache records
+    _write_cache(root, "bend")
+    with pytest.raises(SystemExit, match="held-out"):
+        hb.main(cli)
+    assert hb.sha256_file(path) == new
+    _write_cache(root, "manual_gold", cal_sha=old)   # the file on disk is the wrong one
+    assert hb.main(cli) == 0 and hb.sha256_file(path) == old
+
+
 def test_context_bars():
     full = [(0.009 * i, 0.52, 0.5) for i in range(100)]             # 100 reference peaks
     assert hb.context_stats([(full, full[6:])], RSQ)["passes"] is False     # 94%
@@ -509,7 +703,7 @@ def _fake_extract(calls, die_at=None, **cache_kw):
         calls.append(splits)
         sha = hb.guard_extract(splits, args.heldout_read_once, args.cache_root,
                                args.calibration, args.limit, args.force,
-                               args.despite_failed_context)
+                               args.despite_failed_context, args.configs.split(","))
         for s in splits:
             if os.path.exists(hb.cache_file(args.cache_root, s)):
                 continue
@@ -605,16 +799,27 @@ def test_run0c_with_every_split_read_reads_nothing_more(tmp_path, monkeypatch):
     assert calls == [list(hb.SELECTION)]
 
 
-def test_run0c_refuses_a_held_out_cache_from_another_calibration(tmp_path, monkeypatch):
+def test_run0c_refuses_a_held_out_cache_from_another_calibration(tmp_path, monkeypatch, capsys):
+    """Exit 5, with one held-out split read (the rest to do) and with all three read: no
+    held-out extract, no report, and no claim that the caches match this calibration."""
     root = str(tmp_path)
     calls = []
     monkeypatch.setattr(hb, "cmd_extract", _fake_extract(calls))
     for s in hb.SELECTION:
         _write_cache(root, s)
-    _write_cache(root, "manual_gold", n=30, cal_sha="0" * 64)
     monkeypatch.setattr(hb, "cmd_report", lambda args: pytest.fail("report must not run"))
-    assert _run0c(root) != 0
-    assert calls == [list(hb.SELECTION)]
+    for read in (("manual_gold",), hb.HELD_OUT):
+        for s in read:
+            _write_cache(root, s, n=30, cal_sha="0" * 64)
+        assert _run0c(root) == 5
+    for s in hb.OPEN_RIG:
+        os.remove(hb.cache_file(root, s))
+    open(hb.cache_file(root, "manual_gold"), "w").close()           # unreadable: the same stop
+    assert _run0c(root) == 5
+    assert calls == [list(hb.SELECTION)] * 3
+    out = capsys.readouterr().out
+    assert out.count("STOP: ") == 3 and "already read once" not in out
+    assert out.count("no readable calibration sha256") == 1
 
 
 # --------------------------------------------------------------------------- #

@@ -183,19 +183,25 @@ the `benchmark/*/panos/` row), so a clean clone cannot re-run that part of 0c. U
 2. `calibrate` freezes the context rule (S7) and the band thresholds (sao_paulo) into
    `analysis_out/horizon_band_263/calibration.json`. It refuses when sao_paulo has no 1× in-core
    detection at 0.30 for a config, since there is then no 1× precision for the band threshold to
-   equal. This refusal is not skipped for `calibrate --smoke`, so a smoke calibration on a few
-   panos (one per split, as in the local test below) can stop on it when its sao_paulo pano has no
-   1× in-core detection at 0.30. That is harmless: a smoke calibration can never gate a held-out
-   read. Extract more sao_paulo panos (`--limit`) for a smoke run that gets through.
+   equal. Under `calibrate --smoke` it records null for that config's 1× precision, `threshold_set`
+   and band threshold instead, because a smoke calibration on a few panos (one per split, as in the
+   local test below) often has no such detection. A smoke calibration, with or without a null, never
+   gates a held-out read: `extract` and `report` refuse it and `run0c` replaces it. `--smoke` does
+   not overwrite a frozen `calibration.json`; give it a scratch `--out`. A selection cache that lacks
+   one of the three configs is refused; `--smoke` instead calibrates the configs every cache has.
+   Once a held-out split is read, a plain `calibrate` by hand does not replace a frozen file with one
+   that the held-out cache does not record, because `report` would then refuse that read.
    On a re-run, an existing non-smoke `calibration.json` is **not rewritten**: `run0c` runs
    `calibrate --check` instead and stops if it does not reproduce from the selection caches.
 3. If the context rule fails for 1.5x-wide, `run0c` **stops** and the held-out splits stay unread.
 4. Otherwise it runs `extract --heldout-read-once` on each held-out split that has no cache yet. Each
    held-out cache records the sha256 of the calibration it was read under. A held-out split whose
    cache exists was read once already and is not named again; if its recorded sha256 differs from
-   the current `calibration.json`, `run0c` stops. A split that died part way wrote no cache, so it
-   is read again from its first pano; nothing from the partial read was written or seen.
-   `extract`'s guard is unchanged: it still refuses any named held-out split whose cache exists.
+   the current `calibration.json`, or is missing or unreadable, `run0c` stops. A split that died part
+   way wrote no cache, so it is read again from its first pano; nothing from the partial read was
+   written or seen. `extract`'s guard makes the same sha256 check (one function), so a hand-run
+   `extract` cannot read the remaining splits under another calibration either, and it refuses any
+   named held-out split whose cache exists.
 5. `report` writes `gate_0c.json` / `gate_0c.md` (`--out` moves them). The decision line follows
    1.5x-wide's verdict. When that config passes the gate but its measured cost is over the limit, it
    reads "passes the gate; over the 1.75x cost limit (…x), Jon's call"; when the held-out read ran
@@ -252,8 +258,12 @@ whole feature map, so the context rule measures context plus that statistic (ame
 - it is mixed with selection splits;
 - `--limit` or `--force` is given;
 - `calibration.json` is absent or from a `--smoke` calibrate;
+- `--configs` or `calibration.json` lacks one of the three 0c configs (the read could not be topped
+  up, and `report` would fail on the missing config or leave it out);
 - the context rule failed for 1.5x-wide (`--despite-failed-context` overrides; Jon's call);
-- its cache already exists.
+- its cache already exists;
+- another held-out split's cache records a different calibration sha256, or none that can be read
+  (a complete cache always records one, and a died run leaves no cache, so no resume is blocked).
 
 `report` refuses a held-out cache whose recorded calibration sha256 differs from the current
 `calibration.json`. `tests/test_horizon_band_263.py` covers each refusal. It also runs calibrate and
@@ -314,7 +324,8 @@ not the CPU as intended (see Deviations). Not verified: A40 time and memory, and
 11. **No 1× in-core detection on sao_paulo** (added after review 1). The calibration rule sets the
     band threshold to equal the 1× in-core precision at 0.30, which does not exist when sao_paulo has
     no 1× in-core detection at 0.30. `calibrate` then refuses, so the held-out splits stay unread
-    until someone looks. It used to return the grid floor, 0.05.
+    until someone looks. It used to return the grid floor, 0.05. `calibrate --smoke` records a null
+    threshold instead.
 
 ## Deviations
 
@@ -371,14 +382,22 @@ The cost of this reading is that a strip which then fails could spend the held-o
 of the strict one would be stopping a usable band before calibration can correct its scores. No
 code change follows from this decision.
 
-**Open before 0c runs (to be fixed in a follow-up PR before 0c can run; none is done in this PR).**
+**Fixes required before 0c runs: both done** ([PR #319](https://github.com/ProjectSidewalk/RampNet/pull/319)).
+Starting 0c is still Jon's.
 
-- The calibration refusal also fires under `calibrate --smoke` (step 2 above). The fix: in smoke
-  mode, record a null band threshold instead of refusing.
-- A hand-run `extract --splits juneau,bayonne --heldout-read-once` does not compare the calibration
-  sha256 recorded by the other held-out splits' caches with the current `calibration.json`; only
-  `run0c` does. `report` refuses such a mix, so no mixed result can come out, but the one read of
-  juneau and bayonne would be spent. The fix: move `run0c`'s sha256 comparison into `guard_extract`.
+- Done. The calibration refusal also fired under `calibrate --smoke` (step 2 above). Smoke mode now
+  records a null band threshold instead of refusing.
+- Done. A hand-run `extract --splits juneau,bayonne --heldout-read-once` did not compare the
+  calibration sha256 recorded by the other held-out splits' caches with the current
+  `calibration.json`; only `run0c` did. `report` refused such a mix, so no mixed result could come
+  out, but the one read of juneau and bayonne would have been spent. `guard_extract` now makes the
+  comparison, with the same function `run0c` uses.
+
+The same PR closes two more ways to waste the one read, found while the spec was reviewed. A held-out
+`extract` with part of the configs (`--configs 1.5x-wide`) was allowed, and a selection cache with
+part of them froze a calibration without 2x-wide; both are now refused. `calibrate --smoke` could
+overwrite a frozen `calibration.json`, after which `run0c` recalibrated without its `--check`; it no
+longer can.
 
 ## Reproduction
 

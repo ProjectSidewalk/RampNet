@@ -37,7 +37,9 @@ Subcommands:
 **Held-out rule.** manual_gold, juneau and bayonne are read ONCE, at Stage 0c, after
 calibration.json is frozen. ``extract`` refuses a held-out split without
 ``--heldout-read-once``, without a (non-smoke) calibration.json, with ``--limit`` or
-``--force``, mixed with selection splits, or when its cache already exists. ``simulate``
+``--force``, mixed with selection splits, when its cache already exists, when another
+held-out split's cache does not record the current calibration.json's sha256, or when
+``--configs`` or calibration.json lacks one of the 0c configs. ``simulate``
 never reads them (no committed upscaled cache exists for them). laurens_mapillary is reported
 only, never pooled and never in a band rule.
 
@@ -972,14 +974,44 @@ def resolve_splits(s):
 
 
 def load_calibration(path):
+    """The parsed calibration, or None if there is no file. A malformed one is refused by name."""
     if not os.path.exists(path):
         return None
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(path, encoding="utf-8") as f:
+            cal = json.load(f)
+    except (OSError, ValueError):
+        cal = None
+    if not (isinstance(cal, dict) and isinstance(cal.get("context"), dict)
+            and isinstance(cal.get("calibration"), dict)):
+        raise SystemExit(f"{path} is not a readable calibration: restore the committed file, or "
+                         "delete it if there is none")
+    return cal
+
+
+def calibration_conflict(cache_root, cal_sha):
+    """Why the held-out caches present forbid a read under ``cal_sha``, or None: each must
+    record exactly that calibration. Caches are renamed into place when complete and always
+    record it, so a missing or unreadable sha256 is never a died run: it is a conflict too."""
+    for s in HELD_OUT:
+        path = cache_file(cache_root, s)
+        if not os.path.exists(path):
+            continue
+        try:
+            with open(path, encoding="utf-8") as f:
+                got = json.load(f)["meta"]["calibration_sha256"]
+        except (OSError, ValueError, KeyError, TypeError):
+            got = None
+        if got is None:
+            return f"{path} has no readable calibration sha256. Nothing was read; Jon decides."
+        if got != cal_sha:
+            return (f"{path} was read under calibration {got}, not the current {cal_sha}. "
+                    "Nothing was read; Jon decides.")
+    return None
 
 
 def guard_extract(splits, heldout_flag, cache_root, calibration_path, limit, force,
-                  despite_failed_context=False):
+                  despite_failed_context=False, configs=CONFIGS_0C):
     """Refuse anything that would break the held-out rule. Returns the calibration sha256
     for a held-out run (recorded in each held-out cache), else None."""
     unknown = [s for s in splits if s not in SELECTION + HELD_OUT]
@@ -1001,15 +1033,23 @@ def guard_extract(splits, heldout_flag, cache_root, calibration_path, limit, for
     cal = load_calibration(calibration_path)
     if cal is None:
         raise SystemExit(f"no {calibration_path}: run calibrate (and commit it) first")
-    if cal.get("smoke"):
+    if cal.get("smoke") is not False:
         raise SystemExit(f"{calibration_path} is a smoke calibration: refused for a held-out read")
+    for where, have in (("--configs", configs), (calibration_path, cal["calibration"])):
+        lacking = [c for c in CONFIGS_0C if c not in have]
+        if lacking:             # the caches cannot be topped up, and report would fail or drop them
+            raise SystemExit(f"{lacking} missing from {where}: a held-out read runs every 0c config")
     if not cal["context"][PRIMARY_0C]["passes"] and not despite_failed_context:
         raise SystemExit(f"the context rule FAILED for {PRIMARY_0C}: the held-out read is not "
                          "spent on it. Jon decides; --despite-failed-context overrides")
     done = [s for s in ho if os.path.exists(cache_file(cache_root, s))]
     if done:
         raise SystemExit(f"{done}: held-out cache already exists -- these splits were read once")
-    return sha256_file(calibration_path)
+    cal_sha = sha256_file(calibration_path)
+    conflict = calibration_conflict(cache_root, cal_sha)
+    if conflict:
+        raise SystemExit(conflict)
+    return cal_sha
 
 
 def cache_file(cache_root, split):
@@ -1106,7 +1146,7 @@ def cmd_extract(args):
     for c in configs:
         config_parts(c)
     cal_sha = guard_extract(splits, args.heldout_read_once, args.cache_root, args.calibration,
-                            args.limit, args.force, args.despite_failed_context)
+                            args.limit, args.force, args.despite_failed_context, configs)
     if args.usage_log.lower() == "none" and not args.allow_unrecorded_spend:
         raise SystemExit("--usage-log none drops the GPU-time record; pass "
                          "--allow-unrecorded-spend if that is really intended")
@@ -1275,8 +1315,13 @@ def build_calibration(cache_root, smoke=False):
         panos, meta, sha = read_cache_0c(cache_root, s)
         if meta.get("limit") and not smoke:
             raise SystemExit(f"{s}: a --limit cache; calibrate needs complete caches")
+        lacking = [c for c in CONFIGS_0C if c not in meta["configs"]]
+        if lacking and not smoke:
+            raise SystemExit(f"{s}: its cache lacks {lacking}; calibrate needs every 0c config "
+                             "(re-extract that split with --force)")
         data[s], inputs[s] = (panos, meta), sha
-    configs = data[present[0]][1]["configs"]
+    configs = [c for c in data[present[0]][1]["configs"]        # --smoke: what every cache has
+               if all(c in meta["configs"] for _, meta in data.values())]
     for cfg in configs:
         scale, core = config_parts(cfg)
         pairs = [([p for p in pd["passes"][f"full@{scale}"] if in_core(p[1], CORES[core])],
@@ -1294,11 +1339,12 @@ def build_calibration(cache_root, smoke=False):
             shifts += paired_shifts([q for q in p["passes"]["r2048"] if in_core(q[1], CORES[core])],
                                     p["passes"][f"strip@{cfg}"], rsq)
         c1 = tsc.counts(base_core, rsq)
-        if not c1["tp"] + c1["fp"]:
+        n1 = c1["tp"] + c1["fp"]
+        if not n1 and not smoke:
             raise SystemExit(f"calibrate: no 1x in-core detection at {T_OP:.2f} on {CALIB_SPLIT} "
                              f"for {cfg}, so there is no 1x precision for the band threshold to "
                              "equal. Refused; this needs a look before any held-out read.")
-        p1 = c1["tp"] / (c1["tp"] + c1["fp"])
+        p1 = c1["tp"] / n1 if n1 else None          # None: --smoke only, no rule to apply
         prec = {}
         for t in MATCH_GRID:
             cs = tsc.counts([{"pano": p["pano"], "gt": p["gt"],
@@ -1306,12 +1352,15 @@ def build_calibration(cache_root, smoke=False):
                              for p in panos], rsq)
             prec[t] = cs["tp"] / (cs["tp"] + cs["fp"]) if cs["tp"] + cs["fp"] else None
         med = float(np.median(shifts)) if shifts else 0.0
-        trig = calibration_rule(med, prec[T_OP] or 0.0, p1)
-        t_band = band_threshold(prec, p1) if trig else T_OP
+        if p1 is None:
+            trig = t_band = None
+        else:
+            trig = calibration_rule(med, prec[T_OP] or 0.0, p1)
+            t_band = band_threshold(prec, p1) if trig else T_OP
         calib[cfg] = {"n_paired": len(shifts), "median_paired_shift": rnd(med, 6),
                       "precision_1x_in_core_at_030": rnd(p1, 6),
                       "precision_strip_in_core_at_030": rnd(prec[T_OP], 6),
-                      "n_1x_in_core_at_030": c1["tp"] + c1["fp"],
+                      "n_1x_in_core_at_030": n1,
                       "threshold_set": trig, "band_threshold": t_band,
                       "strip_precision_by_threshold": {f"{t:.2f}": rnd(v, 6)
                                                        for t, v in prec.items()}}
@@ -1326,8 +1375,18 @@ def build_calibration(cache_root, smoke=False):
 
 
 def cmd_calibrate(args):
+    cal = None if args.check else load_calibration(args.out)
+    frozen = cal is not None and cal.get("smoke") is not True
+    if frozen and args.smoke:
+        raise SystemExit(f"{args.out} is a frozen calibration: --smoke will not overwrite it; "
+                         "pass a scratch --out")
     rep = build_calibration(args.cache_root, args.smoke)
     js = json.dumps(rep, indent=1) + "\n"
+    sha = hashlib.sha256(js.encode("utf-8")).hexdigest()
+    if frozen and sha != sha256_file(args.out) and calibration_conflict(args.cache_root, sha):
+        raise SystemExit(f"{args.out} would change, and a held-out cache under {args.cache_root} "
+                         "does not record the new bytes: not overwritten, or that read could not "
+                         "be used. Restore the selection caches, or pass another --out")
     if not args.check:
         print(js)
     return check_or_write(((args.out, js),), args.check, "calibration.json")
@@ -1339,7 +1398,7 @@ def cmd_calibrate(args):
 def build_gate(cache_root, calibration_path):
     rsq = radius_sq_for()
     cal = load_calibration(calibration_path)
-    if cal is None or cal.get("smoke"):
+    if cal is None or cal.get("smoke") is not False:
         raise SystemExit("report needs the frozen, non-smoke calibration.json")
     cal_sha = sha256_file(calibration_path)
     data, inputs = {}, {}
@@ -1509,20 +1568,12 @@ def cmd_run0c(args):
     # Resume: a held-out split whose cache exists was read once already and is not named
     # again (extract's guard would refuse it); it must have been read under this calibration.
     # A split that died mid-read wrote no cache, so it is read from the start.
-    cal_sha = sha256_file(args.calibration)
-    done, todo = [], []
-    for s in HELD_OUT:
-        path = cache_file(args.cache_root, s)
-        if not os.path.exists(path):
-            todo.append(s)
-            continue
-        with open(path, encoding="utf-8") as f:
-            got = json.load(f)["meta"].get("calibration_sha256")
-        if got != cal_sha:
-            print(f"STOP: {path} was read under calibration {got}, not the current {cal_sha}. "
-                  "Nothing was read; Jon decides.", flush=True)
-            return 5
-        done.append(s)
+    conflict = calibration_conflict(args.cache_root, sha256_file(args.calibration))
+    if conflict:
+        print(f"STOP: {conflict}", flush=True)
+        return 5
+    done = [s for s in HELD_OUT if os.path.exists(cache_file(args.cache_root, s))]
+    todo = [s for s in HELD_OUT if s not in done]
     if done:
         print(f"{done}: already read once under this calibration; not read again", flush=True)
     if todo:
@@ -1578,7 +1629,9 @@ def main(argv=None):
     common_0c(c, panos=False)
     c.add_argument("--out", default=CALIBRATION)
     c.add_argument("--smoke", action="store_true",
-                   help="accept partial/--limit caches; the output can never gate a held-out read")
+                   help="accept partial/--limit caches, and record a null band threshold where "
+                        f"{CALIB_SPLIT} has no 1x in-core detection; the output can never gate a "
+                        "held-out read")
     c.add_argument("--check", action="store_true")
 
     r = sub.add_parser("report", help="Stage 0c gate (CPU)")
