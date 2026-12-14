@@ -481,10 +481,10 @@ Precision is in-sample, over all 125 panos, with unsure abstaining; recall is ov
 
 **Descriptive reads; no rule uses them.**
 
-- **RampNet's own score separates the classes better than the validator does:** raw AUC 0.767
-  [0.667, 0.872] for RampNet, 0.686 [0.577, 0.796] for the validator, difference −0.082 [−0.219, 0.037].
-  Against all 35 false detections: 0.784, 0.655 and −0.130 [−0.236, −0.030]. The validator's stratified AUC
-  there is 0.598 [0.476, 0.719].
+- **On TRUE vs ROLLED the validator's raw AUC is not above RampNet's own:** 0.686 [0.577, 0.796] against
+  0.767 [0.667, 0.872], a difference of −0.082 [−0.219, 0.037] that is not resolved. Against all 35 false
+  detections the validator is worse: 0.655 against 0.784, difference −0.130 [−0.236, −0.030]. Its
+  stratified AUC there is 0.598 [0.476, 0.719].
 - By RampNet score stratum ([0.55, 0.65), [0.65, 0.80), [0.80, 1]) the validator's AUC is 0.633, 0.660 and
   0.545, on 11, 7 and 2 ROLLED.
 - The median P(correct) is 0.9996 on TRUE and 0.994 on ROLLED: the validator calls most rolled corners correct.
