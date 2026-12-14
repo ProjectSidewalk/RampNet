@@ -114,7 +114,6 @@ def test_reproduction_gate_passes():
     assert g["passed"] and g["pred_same_at_055"] == g["n_rows_at_055"] == 111
 
 
-@pytest.mark.skipif(not os.path.exists(os.path.join(rc.DIR, "validator_scores")),
-                    reason="the 148 detections are not scored yet")
 def test_check_is_byte_exact():
     assert rc.main(["--check"]) == 0
+    assert rc.load(rc.DIR, "rolled_curb.json")["outcome"]["row"] == "label_dependent"
