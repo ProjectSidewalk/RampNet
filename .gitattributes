@@ -25,6 +25,12 @@ stage_two/run_a_84_events/events.out.tfevents.* binary
 # the cluster wrote them, on every platform.
 docs/data/rampnet1_stage1_run/* -text
 
+# #107 score caches: hash-pinned, kept exactly as klone wrote them.
+docs/data/dinov3_107/** -text
+# #107 ensemble study: ensemble_107.py --check compares its outputs byte for byte (written LF),
+# and the frozen plan's sha256 is quoted in docs/ensemble_107.md.
+docs/data/ensemble_107/** -text
+
 # The committed sacct dump is the replication input for analysis_out/compute_log.jsonl
 # and its sha256 is pinned in docs/compute_cost.md and asserted by
 # tests/test_slurm_usage.py. Same reasoning: a core.autocrlf=true clone would check it
