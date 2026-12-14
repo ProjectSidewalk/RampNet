@@ -974,10 +974,19 @@ def resolve_splits(s):
 
 
 def load_calibration(path):
+    """The parsed calibration, or None if there is no file. A malformed one is refused by name."""
     if not os.path.exists(path):
         return None
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(path, encoding="utf-8") as f:
+            cal = json.load(f)
+    except (OSError, ValueError):
+        cal = None
+    if not (isinstance(cal, dict) and isinstance(cal.get("context"), dict)
+            and isinstance(cal.get("calibration"), dict)):
+        raise SystemExit(f"{path} is not a readable calibration: restore the committed file, or "
+                         "delete it if there is none")
+    return cal
 
 
 def calibration_conflict(cache_root, cal_sha):
@@ -1026,7 +1035,7 @@ def guard_extract(splits, heldout_flag, cache_root, calibration_path, limit, for
         raise SystemExit(f"no {calibration_path}: run calibrate (and commit it) first")
     if cal.get("smoke") is not False:
         raise SystemExit(f"{calibration_path} is a smoke calibration: refused for a held-out read")
-    for where, have in (("--configs", configs), (calibration_path, cal.get("calibration", {}))):
+    for where, have in (("--configs", configs), (calibration_path, cal["calibration"])):
         lacking = [c for c in CONFIGS_0C if c not in have]
         if lacking:             # the caches cannot be topped up, and report would fail or drop them
             raise SystemExit(f"{lacking} missing from {where}: a held-out read runs every 0c config")
@@ -1311,7 +1320,8 @@ def build_calibration(cache_root, smoke=False):
             raise SystemExit(f"{s}: its cache lacks {lacking}; calibrate needs every 0c config "
                              "(re-extract that split with --force)")
         data[s], inputs[s] = (panos, meta), sha
-    configs = data[present[0]][1]["configs"]
+    configs = [c for c in data[present[0]][1]["configs"]        # --smoke: what every cache has
+               if all(c in meta["configs"] for _, meta in data.values())]
     for cfg in configs:
         scale, core = config_parts(cfg)
         pairs = [([p for p in pd["passes"][f"full@{scale}"] if in_core(p[1], CORES[core])],
@@ -1365,13 +1375,18 @@ def build_calibration(cache_root, smoke=False):
 
 
 def cmd_calibrate(args):
-    if args.smoke and not args.check:
-        cal = load_calibration(args.out)
-        if cal is not None and cal.get("smoke") is not True:
-            raise SystemExit(f"{args.out} is a frozen calibration: --smoke will not overwrite it; "
-                             "pass a scratch --out")
+    cal = None if args.check else load_calibration(args.out)
+    frozen = cal is not None and cal.get("smoke") is not True
+    if frozen and args.smoke:
+        raise SystemExit(f"{args.out} is a frozen calibration: --smoke will not overwrite it; "
+                         "pass a scratch --out")
     rep = build_calibration(args.cache_root, args.smoke)
     js = json.dumps(rep, indent=1) + "\n"
+    sha = hashlib.sha256(js.encode("utf-8")).hexdigest()
+    if frozen and sha != sha256_file(args.out) and calibration_conflict(args.cache_root, sha):
+        raise SystemExit(f"{args.out} would change, and a held-out cache under {args.cache_root} "
+                         "does not record the new bytes: not overwritten, or that read could not "
+                         "be used. Restore the selection caches, or pass another --out")
     if not args.check:
         print(js)
     return check_or_write(((args.out, js),), args.check, "calibration.json")
