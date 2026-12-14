@@ -51,6 +51,8 @@ KLONE_DUMP_CONTROL = os.path.join(REPO_ROOT, "docs", "data", "compute",
                                   "sacct_klone_2026-10-22_control263.txt")
 KLONE_DUMP_CW274 = os.path.join(REPO_ROOT, "docs", "data", "compute",
                                 "sacct_klone_2026-11-24_crosswalk274.txt")
+KLONE_DUMP_D107 = os.path.join(REPO_ROOT, "docs", "data", "compute",
+                               "sacct_klone_2026-12-13_dinov3_107.txt")
 HYAKUSAGE_REPORT = os.path.join(REPO_ROOT, "docs", "data", "compute",
                                 "hyakusage_tillicum_2026-09-21.txt")
 
@@ -379,7 +381,8 @@ def test_the_committed_ledger_is_exactly_what_the_committed_dump_parses_to():
     # failed on a bad node, and five scoring jobs); then the klone pulls of 2026-10-22, the #258
     # validator scoring job and its richmond 4096 resolution control (appended after #263's
     # rows when main was merged into the #258 branch); then the klone pull of 2026-11-24, the 62
-    # records of the #274 crosswalk detector (s1 to s5, run 2026-11-04 to 2026-11-09).
+    # records of the #274 crosswalk detector (s1 to s5, run 2026-11-04 to 2026-11-09); then the
+    # klone pull of 2026-12-13, the 49 records of the #107 DINOv3 backbone arm.
     parsed, stamps = [], []
     for dump, cluster, stamp in ((KLONE_DUMP, "klone", "2026-08-19T"),
                                  (TILLICUM_DUMP, "tillicum", "2026-09-21T"),
@@ -395,7 +398,8 @@ def test_the_committed_ledger_is_exactly_what_the_committed_dump_parses_to():
                                  (KLONE_DUMP_CONTROL, "klone", "2026-10-22T"),
                                  (KLONE_DUMP_V258, "klone", "2026-10-22T"),
                                  (KLONE_DUMP_V258_4096, "klone", "2026-10-22T"),
-                                 (KLONE_DUMP_CW274, "klone", "2026-11-25T")):  # 2026-11-24 Pacific
+                                 (KLONE_DUMP_CW274, "klone", "2026-11-25T"),   # 2026-11-24 Pacific
+                                 (KLONE_DUMP_D107, "klone", "2026-12-14T")):   # 2026-12-13 Pacific
         with open(dump, encoding="utf-8") as fh:
             rows = parse_sacct(fh.read(), cluster=cluster, user="jfroehli")
         parsed += rows
@@ -403,7 +407,15 @@ def test_the_committed_ledger_is_exactly_what_the_committed_dump_parses_to():
     committed = ledger.read_rows(os.path.join(REPO_ROOT, "analysis_out",
                                               "compute_log.jsonl"))
     assert len(committed) == len(parsed) == (3990 + 38 + 3 + 5 + 5 + 10 + 1 + 3 + 43 + 11 + 3
-                                             + 11 + 1 + 1 + 62)
+                                             + 11 + 1 + 1 + 62 + 49)
+    # The #107 backbone arm (docs/compute_cost.md, klone 2026-12-13): 49 records, 210.82
+    # GPU-hours, all free; four training records (194.21 GPU-h, seed 42 requeued once).
+    d107 = [r for r in committed if r["cluster"] == "klone" and r["recorded_at"].startswith("2026-12-14T")]
+    assert len(d107) == 49 and all(r["est_cost_usd"] == 0.0 for r in d107)
+    assert round(sum(r["gpu_hours"] for r in d107), 2) == 210.82
+    d_train = [r for r in d107 if r["gpus"] >= 4]
+    assert [r["state"] for r in d_train] == ["REQUEUED", "COMPLETED", "COMPLETED", "COMPLETED"]
+    assert round(sum(r["gpu_hours"] for r in d_train), 2) == 194.21
     # The #263 control arm (docs/control_arm_263.md, klone 2026-10-22): 34.20 GPU-hours of
     # training (3.48 of it the three runs that failed on g3110) and 3.10 of scoring, all free.
     # Selected by job name: the #258 rows below were pulled the same day.
@@ -440,7 +452,8 @@ def test_the_committed_ledger_is_exactly_what_the_committed_dump_parses_to():
     # The #263 re-stage (docs/restage_263.md, klone 2026-10-21): three CPU-only incarnations,
     # 0 GPU-hours, 6.89 wall-hours, all free.
     rst = [r for r in committed if r["cluster"] == "klone"
-           and r["job_name"].startswith("rampnet_restage")]
+           and r["job_name"].startswith("rampnet_restage")
+           and r["recorded_at"].startswith("2026-10-21T")]
     assert len(rst) == 3 and all(r["gpus"] == 0 and r["est_cost_usd"] == 0.0 for r in rst)
     assert round(sum(r["elapsed_s"] for r in rst) / 3600, 2) == 6.89
     # The #82 screen (docs/compute_cost.md, klone 2026-10-03): 108.66 GPU-hours, all free.

@@ -568,3 +568,38 @@ L40s. s5 seed 1 was preempted at 50 min and resumed from its checkpoint, so part
 1's 3.35 GPU-hours carried into the finished run. The #274 work that ran on the local RTX 3070
 (the Vistas placement passes, `bprime-prep`, the klone-vs-local inference check) has no Slurm
 record and no `usage_log.jsonl` row; the study doc says so beside those steps.
+
+## klone, 2026-11-19 to 2026-12-09: the #107 DINOv3 backbone arm, 210.82 GPU-hours, $0
+
+Every klone allocation of the backbone comparison
+([`dinov3_backbone_107.md`](dinov3_backbone_107.md)): the download and re-stage of the dataset,
+the smoke test, one five-epoch training run, two one-epoch seed replicates, and the scoring of
+every checkpoint. All on `ckpt` or `ckpt-all`, so free. Pulled on 2026-12-13 (Pacific; the rows'
+`recorded_at` is 2026-12-14 UTC). That pull used another column list, without `Cluster` and
+`QOS`, so `docs/data/compute/sacct_klone_2026-12-13_dinov3_107.txt` (8,459 bytes, sha256
+`55a25d9884165171ffaf42d0a5265eb1f7f581b4f90b27bc8d3f4f364d7b9962`) is the pull with its columns
+put in the parser's order, `klone` filled in, and the QOS left blank. To pull it again directly:
+
+```bash
+sacct -X -D -P -n -j 43407600,43407601,43407602,43407603,43502701-43502713,43502864-43502875,\
+43509720,43509721,43517395-43517403,43527574,43527575,43527583-43527586,43998859,43998860 \
+    --format=JobID,JobName%60,Cluster,Partition,QOS,State,Submit,Start,End,ElapsedRaw,AllocTRES,NNodes,ExitCode
+python scripts/analysis/slurm_usage.py --cluster klone --user jfroehli \
+    --from-file docs/data/compute/sacct_klone_2026-12-13_dinov3_107.txt \
+    --out analysis_out/compute_log.jsonl --by-name
+```
+
+| jobs | what | records | GPUs | wall-clock | GPU-h |
+| :--- | :--- | ---: | :--- | ---: | ---: |
+| 43407603, incarnation 1 | seed 42, epochs 1 to 4 and part of 5; requeued | 1 | 16 A40 | 8 h 07 m 31 s | 130.00 |
+| 43407603, incarnation 2 | seed 42, the rest of epoch 5 | 1 | 16 A40 | 1 h 34 m 47 s | 25.28 |
+| 43527574 | seed 1, one epoch | 1 | 4 A100 | 3 h 39 m 12 s | 14.61 |
+| 43527575 | seed 2, one epoch | 1 | 4 A40 | 6 h 04 m 45 s | 24.32 |
+| 43407602 | smoke test | 1 | 1 A40 | 15 m 28 s | 0.26 |
+| 43502702-43502713 | first scoring submission: one split scored, then stopped by a list bug | 12 | 1 each | | 0.62 |
+| 43502864-43502875, 43509721, 43527584, 43527586 | score 15 checkpoints on 14 splits | 15 | 1 each | | 10.79 |
+| 43517395-43517403 | score the nine ConvNeXt V2 seeds on five splits | 9 | 1 each | | 1.74 |
+| 43998859, 43998860 | re-score two of those seeds on the other nine splits (host check) | 2 | 1 each | | 3.19 |
+| 43407600, 43407601, and four hash jobs | dataset download and re-stage; checkpoint hashes | 6 | none | | 0 |
+
+Training is 194.21 GPU-h; scoring is 16.34 GPU-h and the smoke test 0.26.
