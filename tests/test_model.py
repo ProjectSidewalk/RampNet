@@ -99,6 +99,12 @@ def test_dinov3_convnext_same_head_and_stride():
     with torch.no_grad():
         assert model.feature_extractor(x).shape == (1, 1024, 4, 8)
         assert model(x).shape == (1, 1, *PANO_HEATMAP_SIZE)
+    # It is ConvNeXt V1: LayerScale in all 36 blocks and no GRN, where V2 has a GRN in each.
+    default = KeypointModel(pretrained_backbone=False, backbone_name=BACKBONE_NAME)
+    grn = [sum(type(m).__name__ == "GlobalResponseNorm" for m in k.modules())
+           for k in (model, default)]
+    assert grn == [0, 36]
+    assert sum(n.endswith("gamma") for n, _ in model.named_parameters()) == 36
 
 
 def test_checkpoints_do_not_cross_backbones():

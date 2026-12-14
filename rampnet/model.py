@@ -8,8 +8,9 @@ BACKBONE_NAME = 'convnextv2_base.fcmae_ft_in22k_in1k_384'
 
 # Issue #107's candidate: the same ConvNeXt-base size (87.6 M parameters), pretrained by
 # DINOv3 distillation. It is ConvNeXt V1, so it has no GRN parameters and its checkpoints do
-# not load into the default model, nor the default's into it. The weights are gated on the
-# Hugging Face Hub and carry the DINOv3 License, which a fine-tuned checkpoint inherits.
+# not load into the default model, nor the default's into it. timm's copy of the
+# weights is not gated on the Hugging Face Hub. They carry the DINOv3 License, which a fine-tuned
+# checkpoint inherits.
 DINOV3_CONVNEXT_BASE = 'convnext_base.dinov3_lvd1689m'
 
 # Setting this environment variable changes the backbone KeypointModel() builds when no
