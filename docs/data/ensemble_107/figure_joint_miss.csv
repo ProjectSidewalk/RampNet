@@ -1,0 +1,293 @@
+pool,family,pair,ratio
+all 14,VV,rampnet_s1+rampnet_s2,3.82265
+all 14,VV,rampnet_s1+rampnet_s3,3.78067
+all 14,VV,rampnet_s1+rampnet_s4,3.75444
+all 14,VV,rampnet_s1+rampnet_s5,3.75968
+all 14,VV,rampnet_s1+rampnet_s6,3.82527
+all 14,VV,rampnet_s1+rampnet_s7,3.77018
+all 14,VV,rampnet_s1+rampnet_s8,3.71508
+all 14,VV,rampnet_s1+rampnet_s9,3.80953
+all 14,VV,rampnet_s2+rampnet_s3,3.7177
+all 14,VV,rampnet_s2+rampnet_s4,3.84364
+all 14,VV,rampnet_s2+rampnet_s5,3.87775
+all 14,VV,rampnet_s2+rampnet_s6,3.83839
+all 14,VV,rampnet_s2+rampnet_s7,3.79641
+all 14,VV,rampnet_s2+rampnet_s8,3.80953
+all 14,VV,rampnet_s2+rampnet_s9,3.78854
+all 14,VV,rampnet_s3+rampnet_s4,3.7282
+all 14,VV,rampnet_s3+rampnet_s5,3.76231
+all 14,VV,rampnet_s3+rampnet_s6,3.71508
+all 14,VV,rampnet_s3+rampnet_s7,3.74919
+all 14,VV,rampnet_s3+rampnet_s8,3.67573
+all 14,VV,rampnet_s3+rampnet_s9,3.83314
+all 14,VV,rampnet_s4+rampnet_s5,3.83314
+all 14,VV,rampnet_s4+rampnet_s6,3.84102
+all 14,VV,rampnet_s4+rampnet_s7,3.76755
+all 14,VV,rampnet_s4+rampnet_s8,3.83052
+all 14,VV,rampnet_s4+rampnet_s9,3.78592
+all 14,VV,rampnet_s5+rampnet_s6,3.84889
+all 14,VV,rampnet_s5+rampnet_s7,3.77542
+all 14,VV,rampnet_s5+rampnet_s8,3.79904
+all 14,VV,rampnet_s5+rampnet_s9,3.72033
+all 14,VV,rampnet_s6+rampnet_s7,3.77018
+all 14,VV,rampnet_s6+rampnet_s8,3.78854
+all 14,VV,rampnet_s6+rampnet_s9,3.74919
+all 14,VV,rampnet_s7+rampnet_s8,3.74394
+all 14,VV,rampnet_s7+rampnet_s9,3.74394
+all 14,VV,rampnet_s8+rampnet_s9,3.68884
+all 14,VD,a1_e1+rampnet_s1,3.34252
+all 14,VD,a1_e1+rampnet_s2,3.41336
+all 14,VD,a1_e1+rampnet_s3,3.31629
+all 14,VD,a1_e1+rampnet_s4,3.38975
+all 14,VD,a1_e1+rampnet_s5,3.36089
+all 14,VD,a1_e1+rampnet_s6,3.36614
+all 14,VD,a1_e1+rampnet_s7,3.41599
+all 14,VD,a1_e1+rampnet_s8,3.395
+all 14,VD,a1_e1+rampnet_s9,3.36351
+all 14,VD,a1s1_e1+rampnet_s2,3.43697
+all 14,VD,a1s1_e1+rampnet_s3,3.37401
+all 14,VD,a1s1_e1+rampnet_s4,3.395
+all 14,VD,a1s1_e1+rampnet_s5,3.40549
+all 14,VD,a1s1_e1+rampnet_s6,3.46846
+all 14,VD,a1s1_e1+rampnet_s7,3.40549
+all 14,VD,a1s1_e1+rampnet_s8,3.37663
+all 14,VD,a1s1_e1+rampnet_s9,3.34515
+all 14,VD,a1s2_e1+rampnet_s1,3.40549
+all 14,VD,a1s2_e1+rampnet_s3,3.34515
+all 14,VD,a1s2_e1+rampnet_s4,3.44485
+all 14,VD,a1s2_e1+rampnet_s5,3.42386
+all 14,VD,a1s2_e1+rampnet_s6,3.47633
+all 14,VD,a1s2_e1+rampnet_s7,3.43435
+all 14,VD,a1s2_e1+rampnet_s8,3.37925
+all 14,VD,a1s2_e1+rampnet_s9,3.35826
+all 14,DD,a1_e1+a1s1_e1,3.69672
+all 14,DD,a1_e1+a1s2_e1,3.64949
+all 14,DD,a1s1_e1+a1s2_e1,3.75181
+all 14,runa_e1+V,rampnet_s1+runa_e1,3.8279
+all 14,runa_e1+V,rampnet_s2+runa_e1,3.83314
+all 14,runa_e1+V,rampnet_s3+runa_e1,3.73345
+all 14,runa_e1+V,rampnet_s4+runa_e1,3.80953
+all 14,runa_e1+V,rampnet_s5+runa_e1,3.83577
+all 14,runa_e1+V,rampnet_s6+runa_e1,3.87775
+all 14,runa_e1+V,rampnet_s7+runa_e1,3.83314
+all 14,runa_e1+V,rampnet_s8+runa_e1,3.80691
+all 14,runa_e1+V,rampnet_s9+runa_e1,3.7728
+open-rig 4,VV,rampnet_s1+rampnet_s2,1.99274
+open-rig 4,VV,rampnet_s1+rampnet_s3,1.96235
+open-rig 4,VV,rampnet_s1+rampnet_s4,1.92761
+open-rig 4,VV,rampnet_s1+rampnet_s5,1.96669
+open-rig 4,VV,rampnet_s1+rampnet_s6,1.96669
+open-rig 4,VV,rampnet_s1+rampnet_s7,1.94498
+open-rig 4,VV,rampnet_s1+rampnet_s8,1.96235
+open-rig 4,VV,rampnet_s1+rampnet_s9,1.96235
+open-rig 4,VV,rampnet_s2+rampnet_s3,1.93196
+open-rig 4,VV,rampnet_s2+rampnet_s4,1.94932
+open-rig 4,VV,rampnet_s2+rampnet_s5,2.01444
+open-rig 4,VV,rampnet_s2+rampnet_s6,1.96669
+open-rig 4,VV,rampnet_s2+rampnet_s7,1.94498
+open-rig 4,VV,rampnet_s2+rampnet_s8,1.98839
+open-rig 4,VV,rampnet_s2+rampnet_s9,1.97537
+open-rig 4,VV,rampnet_s3+rampnet_s4,1.95366
+open-rig 4,VV,rampnet_s3+rampnet_s5,1.97971
+open-rig 4,VV,rampnet_s3+rampnet_s6,1.95366
+open-rig 4,VV,rampnet_s3+rampnet_s7,1.97103
+open-rig 4,VV,rampnet_s3+rampnet_s8,1.93196
+open-rig 4,VV,rampnet_s3+rampnet_s9,2.00576
+open-rig 4,VV,rampnet_s4+rampnet_s5,1.99274
+open-rig 4,VV,rampnet_s4+rampnet_s6,2.02747
+open-rig 4,VV,rampnet_s4+rampnet_s7,1.96669
+open-rig 4,VV,rampnet_s4+rampnet_s8,2.00142
+open-rig 4,VV,rampnet_s4+rampnet_s9,1.97537
+open-rig 4,VV,rampnet_s5+rampnet_s6,2.01879
+open-rig 4,VV,rampnet_s5+rampnet_s7,1.97971
+open-rig 4,VV,rampnet_s5+rampnet_s8,1.97103
+open-rig 4,VV,rampnet_s5+rampnet_s9,1.97103
+open-rig 4,VV,rampnet_s6+rampnet_s7,1.97103
+open-rig 4,VV,rampnet_s6+rampnet_s8,2.00142
+open-rig 4,VV,rampnet_s6+rampnet_s9,2.0101
+open-rig 4,VV,rampnet_s7+rampnet_s8,1.93196
+open-rig 4,VV,rampnet_s7+rampnet_s9,1.96235
+open-rig 4,VV,rampnet_s8+rampnet_s9,1.958
+open-rig 4,VD,a1_e1+rampnet_s1,1.73659
+open-rig 4,VD,a1_e1+rampnet_s2,1.76698
+open-rig 4,VD,a1_e1+rampnet_s3,1.74093
+open-rig 4,VD,a1_e1+rampnet_s4,1.79303
+open-rig 4,VD,a1_e1+rampnet_s5,1.76264
+open-rig 4,VD,a1_e1+rampnet_s6,1.79737
+open-rig 4,VD,a1_e1+rampnet_s7,1.78435
+open-rig 4,VD,a1_e1+rampnet_s8,1.78869
+open-rig 4,VD,a1_e1+rampnet_s9,1.78869
+open-rig 4,VD,a1s1_e1+rampnet_s2,1.81908
+open-rig 4,VD,a1s1_e1+rampnet_s3,1.78435
+open-rig 4,VD,a1s1_e1+rampnet_s4,1.80171
+open-rig 4,VD,a1s1_e1+rampnet_s5,1.78435
+open-rig 4,VD,a1s1_e1+rampnet_s6,1.83644
+open-rig 4,VD,a1s1_e1+rampnet_s7,1.81039
+open-rig 4,VD,a1s1_e1+rampnet_s8,1.79737
+open-rig 4,VD,a1s1_e1+rampnet_s9,1.79737
+open-rig 4,VD,a1s2_e1+rampnet_s1,1.77132
+open-rig 4,VD,a1s2_e1+rampnet_s3,1.78435
+open-rig 4,VD,a1s2_e1+rampnet_s4,1.82342
+open-rig 4,VD,a1s2_e1+rampnet_s5,1.79303
+open-rig 4,VD,a1s2_e1+rampnet_s6,1.83644
+open-rig 4,VD,a1s2_e1+rampnet_s7,1.79737
+open-rig 4,VD,a1s2_e1+rampnet_s8,1.80171
+open-rig 4,VD,a1s2_e1+rampnet_s9,1.78
+open-rig 4,DD,a1_e1+a1s1_e1,1.84513
+open-rig 4,DD,a1_e1+a1s2_e1,1.89288
+open-rig 4,DD,a1s1_e1+a1s2_e1,1.91025
+open-rig 4,runa_e1+V,rampnet_s1+runa_e1,1.97537
+open-rig 4,runa_e1+V,rampnet_s2+runa_e1,1.99708
+open-rig 4,runa_e1+V,rampnet_s3+runa_e1,1.94932
+open-rig 4,runa_e1+V,rampnet_s4+runa_e1,1.95366
+open-rig 4,runa_e1+V,rampnet_s5+runa_e1,1.99708
+open-rig 4,runa_e1+V,rampnet_s6+runa_e1,2.0101
+open-rig 4,runa_e1+V,rampnet_s7+runa_e1,1.97537
+open-rig 4,runa_e1+V,rampnet_s8+runa_e1,1.98839
+open-rig 4,runa_e1+V,rampnet_s9+runa_e1,1.98405
+manual_gold,VV,rampnet_s1+rampnet_s2,6.44095
+manual_gold,VV,rampnet_s1+rampnet_s3,6.58846
+manual_gold,VV,rampnet_s1+rampnet_s4,6.39178
+manual_gold,VV,rampnet_s1+rampnet_s5,6.39178
+manual_gold,VV,rampnet_s1+rampnet_s6,6.58846
+manual_gold,VV,rampnet_s1+rampnet_s7,6.60484
+manual_gold,VV,rampnet_s1+rampnet_s8,6.34262
+manual_gold,VV,rampnet_s1+rampnet_s9,6.53929
+manual_gold,VV,rampnet_s2+rampnet_s3,6.44095
+manual_gold,VV,rampnet_s2+rampnet_s4,6.65401
+manual_gold,VV,rampnet_s2+rampnet_s5,6.73596
+manual_gold,VV,rampnet_s2+rampnet_s6,6.65401
+manual_gold,VV,rampnet_s2+rampnet_s7,6.5229
+manual_gold,VV,rampnet_s2+rampnet_s8,6.57207
+manual_gold,VV,rampnet_s2+rampnet_s9,6.5229
+manual_gold,VV,rampnet_s3+rampnet_s4,6.44095
+manual_gold,VV,rampnet_s3+rampnet_s5,6.53929
+manual_gold,VV,rampnet_s3+rampnet_s6,6.30984
+manual_gold,VV,rampnet_s3+rampnet_s7,6.45734
+manual_gold,VV,rampnet_s3+rampnet_s8,6.27706
+manual_gold,VV,rampnet_s3+rampnet_s9,6.6704
+manual_gold,VV,rampnet_s4+rampnet_s5,6.63762
+manual_gold,VV,rampnet_s4+rampnet_s6,6.55568
+manual_gold,VV,rampnet_s4+rampnet_s7,6.49012
+manual_gold,VV,rampnet_s4+rampnet_s8,6.49012
+manual_gold,VV,rampnet_s4+rampnet_s9,6.65401
+manual_gold,VV,rampnet_s5+rampnet_s6,6.65401
+manual_gold,VV,rampnet_s5+rampnet_s7,6.50651
+manual_gold,VV,rampnet_s5+rampnet_s8,6.60484
+manual_gold,VV,rampnet_s5+rampnet_s9,6.40817
+manual_gold,VV,rampnet_s6+rampnet_s7,6.45734
+manual_gold,VV,rampnet_s6+rampnet_s8,6.30984
+manual_gold,VV,rampnet_s6+rampnet_s9,6.3754
+manual_gold,VV,rampnet_s7+rampnet_s8,6.30984
+manual_gold,VV,rampnet_s7+rampnet_s9,6.44095
+manual_gold,VV,rampnet_s8+rampnet_s9,6.3754
+manual_gold,VD,a1_e1+rampnet_s1,5.83455
+manual_gold,VD,a1_e1+rampnet_s2,5.81816
+manual_gold,VD,a1_e1+rampnet_s3,5.83455
+manual_gold,VD,a1_e1+rampnet_s4,5.78538
+manual_gold,VD,a1_e1+rampnet_s5,5.78538
+manual_gold,VD,a1_e1+rampnet_s6,5.71983
+manual_gold,VD,a1_e1+rampnet_s7,5.88372
+manual_gold,VD,a1_e1+rampnet_s8,5.81816
+manual_gold,VD,a1_e1+rampnet_s9,5.86733
+manual_gold,VD,a1s1_e1+rampnet_s2,5.88372
+manual_gold,VD,a1s1_e1+rampnet_s3,5.90011
+manual_gold,VD,a1s1_e1+rampnet_s4,5.85094
+manual_gold,VD,a1s1_e1+rampnet_s5,5.98206
+manual_gold,VD,a1s1_e1+rampnet_s6,5.96567
+manual_gold,VD,a1s1_e1+rampnet_s7,5.85094
+manual_gold,VD,a1s1_e1+rampnet_s8,5.71983
+manual_gold,VD,a1s1_e1+rampnet_s9,5.75261
+manual_gold,VD,a1s2_e1+rampnet_s1,5.90011
+manual_gold,VD,a1s2_e1+rampnet_s3,5.68705
+manual_gold,VD,a1s2_e1+rampnet_s4,5.78538
+manual_gold,VD,a1s2_e1+rampnet_s5,5.78538
+manual_gold,VD,a1s2_e1+rampnet_s6,5.80177
+manual_gold,VD,a1s2_e1+rampnet_s7,5.81816
+manual_gold,VD,a1s2_e1+rampnet_s8,5.6051
+manual_gold,VD,a1s2_e1+rampnet_s9,5.68705
+manual_gold,DD,a1_e1+a1s1_e1,6.35901
+manual_gold,DD,a1_e1+a1s2_e1,6.30984
+manual_gold,DD,a1s1_e1+a1s2_e1,6.50651
+manual_gold,runa_e1+V,rampnet_s1+runa_e1,6.57207
+manual_gold,runa_e1+V,rampnet_s2+runa_e1,6.57207
+manual_gold,runa_e1+V,rampnet_s3+runa_e1,6.47373
+manual_gold,runa_e1+V,rampnet_s4+runa_e1,6.55568
+manual_gold,runa_e1+V,rampnet_s5+runa_e1,6.70318
+manual_gold,runa_e1+V,rampnet_s6+runa_e1,6.63762
+manual_gold,runa_e1+V,rampnet_s7+runa_e1,6.6704
+manual_gold,runa_e1+V,rampnet_s8+runa_e1,6.3754
+manual_gold,runa_e1+V,rampnet_s9+runa_e1,6.47373
+other 9,VV,rampnet_s1+rampnet_s2,3.07657
+other 9,VV,rampnet_s1+rampnet_s3,2.98059
+other 9,VV,rampnet_s1+rampnet_s4,3.06647
+other 9,VV,rampnet_s1+rampnet_s5,3.021
+other 9,VV,rampnet_s1+rampnet_s6,3.11193
+other 9,VV,rampnet_s1+rampnet_s7,3.04626
+other 9,VV,rampnet_s1+rampnet_s8,2.95533
+other 9,VV,rampnet_s1+rampnet_s9,3.06142
+other 9,VV,rampnet_s2+rampnet_s3,2.94017
+other 9,VV,rampnet_s2+rampnet_s4,3.07657
+other 9,VV,rampnet_s2+rampnet_s5,3.07152
+other 9,VV,rampnet_s2+rampnet_s6,3.08667
+other 9,VV,rampnet_s2+rampnet_s7,3.08162
+other 9,VV,rampnet_s2+rampnet_s8,3.0311
+other 9,VV,rampnet_s2+rampnet_s9,3.04121
+other 9,VV,rampnet_s3+rampnet_s4,2.94017
+other 9,VV,rampnet_s3+rampnet_s5,2.98059
+other 9,VV,rampnet_s3+rampnet_s6,2.99069
+other 9,VV,rampnet_s3+rampnet_s7,2.99574
+other 9,VV,rampnet_s3+rampnet_s8,2.95533
+other 9,VV,rampnet_s3+rampnet_s9,3.04626
+other 9,VV,rampnet_s4+rampnet_s5,3.05131
+other 9,VV,rampnet_s4+rampnet_s6,3.03616
+other 9,VV,rampnet_s4+rampnet_s7,3.01595
+other 9,VV,rampnet_s4+rampnet_s8,3.06647
+other 9,VV,rampnet_s4+rampnet_s9,3.01595
+other 9,VV,rampnet_s5+rampnet_s6,3.04626
+other 9,VV,rampnet_s5+rampnet_s7,3.00079
+other 9,VV,rampnet_s5+rampnet_s8,3.04626
+other 9,VV,rampnet_s5+rampnet_s9,2.96543
+other 9,VV,rampnet_s6+rampnet_s7,3.02605
+other 9,VV,rampnet_s6+rampnet_s8,3.04121
+other 9,VV,rampnet_s6+rampnet_s9,3.00079
+other 9,VV,rampnet_s7+rampnet_s8,3.03616
+other 9,VV,rampnet_s7+rampnet_s9,3.0109
+other 9,VV,rampnet_s8+rampnet_s9,2.93512
+other 9,VD,a1_e1+rampnet_s1,2.67748
+other 9,VD,a1_e1+rampnet_s2,2.7381
+other 9,VD,a1_e1+rampnet_s3,2.65727
+other 9,VD,a1_e1+rampnet_s4,2.72799
+other 9,VD,a1_e1+rampnet_s5,2.7381
+other 9,VD,a1_e1+rampnet_s6,2.69768
+other 9,VD,a1_e1+rampnet_s7,2.77346
+other 9,VD,a1_e1+rampnet_s8,2.76336
+other 9,VD,a1_e1+rampnet_s9,2.68253
+other 9,VD,a1s1_e1+rampnet_s2,2.72294
+other 9,VD,a1s1_e1+rampnet_s3,2.65222
+other 9,VD,a1s1_e1+rampnet_s4,2.69263
+other 9,VD,a1s1_e1+rampnet_s5,2.68758
+other 9,VD,a1s1_e1+rampnet_s6,2.72799
+other 9,VD,a1s1_e1+rampnet_s7,2.73305
+other 9,VD,a1s1_e1+rampnet_s8,2.71789
+other 9,VD,a1s1_e1+rampnet_s9,2.64211
+other 9,VD,a1s2_e1+rampnet_s1,2.71284
+other 9,VD,a1s2_e1+rampnet_s3,2.64716
+other 9,VD,a1s2_e1+rampnet_s4,2.76841
+other 9,VD,a1s2_e1+rampnet_s5,2.72799
+other 9,VD,a1s2_e1+rampnet_s6,2.79367
+other 9,VD,a1s2_e1+rampnet_s7,2.71284
+other 9,VD,a1s2_e1+rampnet_s8,2.72294
+other 9,VD,a1s2_e1+rampnet_s9,2.66232
+other 9,DD,a1_e1+a1s1_e1,3.0311
+other 9,DD,a1_e1+a1s2_e1,2.95533
+other 9,DD,a1s1_e1+a1s2_e1,2.98564
+other 9,runa_e1+V,rampnet_s1+runa_e1,3.05636
+other 9,runa_e1+V,rampnet_s2+runa_e1,3.10183
+other 9,runa_e1+V,rampnet_s3+runa_e1,2.96038
+other 9,runa_e1+V,rampnet_s4+runa_e1,3.05131
+other 9,runa_e1+V,rampnet_s5+runa_e1,3.03616
+other 9,runa_e1+V,rampnet_s6+runa_e1,3.13214
+other 9,runa_e1+V,rampnet_s7+runa_e1,3.09173
+other 9,runa_e1+V,rampnet_s8+runa_e1,3.10183
+other 9,runa_e1+V,rampnet_s9+runa_e1,2.98564
