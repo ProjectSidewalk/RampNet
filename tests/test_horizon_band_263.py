@@ -340,11 +340,16 @@ def test_guard_extract_compares_every_held_out_split(tmp_path):
 
 @pytest.mark.parametrize("content", [
     '', '{"smoke": false, "cal', '[]', 'null', '{"smoke": false, "context": {}, "calibration": null}',
-    '{"smoke": false, "context": {}, "calibration": "1.5x-wide 1.5x-narrow 2x-wide"}'])
+    '{"smoke": false, "context": {}, "calibration": "1.5x-wide 1.5x-narrow 2x-wide"}',
+    '{"smoke": false, "calibration": {"1.5x-wide": {}, "1.5x-narrow": {}, "2x-wide": {}}}',
+    None])                                       # None: a directory at that path
 def test_a_malformed_calibration_is_refused_by_name(tmp_path, content):
     root, path = str(tmp_path), str(tmp_path / "calibration.json")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(content)
+    if content is None:
+        os.mkdir(path)
+    else:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(content)
     for s in hb.SELECTION:
         _write_cache(root, s)
     for use in (lambda: hb.guard_extract(["juneau"], True, root, path, 0, False),
@@ -352,6 +357,9 @@ def test_a_malformed_calibration_is_refused_by_name(tmp_path, content):
                 lambda: hb.main(["calibrate", "--cache-root", root, "--out", path, "--smoke"])):
         with pytest.raises(SystemExit, match="calibration.json is not a readable calibration"):
             use()
+    if content is None:
+        assert os.path.isdir(path)
+        return
     with open(path, encoding="utf-8") as f:
         assert f.read() == content
 
@@ -637,6 +645,38 @@ def test_calibrate_refuses_a_selection_cache_without_every_config(tmp_path):
             hb.build_calibration(root)
         # --smoke calibrates the configs every cache has
         assert list(hb.build_calibration(root, smoke=True)["calibration"]) == ["1.5x-wide"]
+
+
+def test_smoke_calibrate_refuses_when_there_is_nothing_to_calibrate(tmp_path):
+    """No selection cache, or caches with no config in common: a refusal by name, never an
+    IndexError or an empty calibration."""
+    root = str(tmp_path)
+    with pytest.raises(SystemExit, match="no selection cache"):
+        hb.build_calibration(root, smoke=True)
+    keep = {hb.SELECTION[0]: "1.5x-wide", hb.SELECTION[1]: "2x-wide"}
+    for s, cfg in keep.items():
+        _write_cache(root, s)
+        with open(hb.cache_file(root, s), encoding="utf-8") as f:
+            payload = json.load(f)
+        payload["meta"]["configs"] = [cfg]
+        with open(hb.cache_file(root, s), "w", encoding="utf-8") as f:
+            json.dump(payload, f)
+    with pytest.raises(SystemExit, match="no 0c config is in every selection cache"):
+        hb.build_calibration(root, smoke=True)
+
+
+def test_calibrate_replaces_a_smoke_calibration_whatever_the_held_out_caches_record(tmp_path):
+    """Only a frozen file is protected: a smoke one is what run0c replaces, and a held-out
+    cache that records another calibration does not stop that (run0c's own guard does)."""
+    root = str(tmp_path)
+    for s in hb.SELECTION:
+        _write_cache(root, s)
+    path = os.path.join(root, "calibration.json")
+    assert hb.main(["calibrate", "--cache-root", root, "--out", path, "--smoke"]) == 0
+    _write_cache(root, "manual_gold", cal_sha="0" * 64)
+    assert hb.main(["calibrate", "--cache-root", root, "--out", path]) == 0
+    with open(path, encoding="utf-8") as f:
+        assert json.load(f)["smoke"] is False
 
 
 def test_smoke_calibrate_never_overwrites_a_frozen_calibration(tmp_path):

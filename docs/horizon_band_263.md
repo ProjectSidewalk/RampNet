@@ -188,7 +188,8 @@ the `benchmark/*/panos/` row), so a clean clone cannot re-run that part of 0c. U
    local test below) often has no such detection. A smoke calibration, with or without a null, never
    gates a held-out read: `extract` and `report` refuse it and `run0c` replaces it. `--smoke` does
    not overwrite a frozen `calibration.json`; give it a scratch `--out`. A selection cache that lacks
-   one of the three configs is refused; `--smoke` instead calibrates the configs every cache has.
+   one of the three configs is refused; `--smoke` instead calibrates the configs every cache has,
+   and refuses when there are none, or no selection cache at all.
    Once a held-out split is read, a plain `calibrate` by hand does not replace a frozen file with one
    that the held-out cache does not record, because `report` would then refuse that read.
    On a re-run, an existing non-smoke `calibration.json` is **not rewritten**: `run0c` runs

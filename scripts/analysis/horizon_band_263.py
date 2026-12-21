@@ -1310,6 +1310,8 @@ def build_calibration(cache_root, smoke=False):
     present = [s for s in SELECTION if os.path.exists(cache_file(cache_root, s))]
     if not smoke and set(present) != set(SELECTION):
         raise SystemExit(f"calibrate: missing selection caches {sorted(set(SELECTION) - set(present))}")
+    if not present:                                 # --smoke with no selection cache at all
+        raise SystemExit("calibrate --smoke: no selection cache under the cache root")
     data = {}
     for s in present:
         panos, meta, sha = read_cache_0c(cache_root, s)
@@ -1322,6 +1324,9 @@ def build_calibration(cache_root, smoke=False):
         data[s], inputs[s] = (panos, meta), sha
     configs = [c for c in data[present[0]][1]["configs"]        # --smoke: what every cache has
                if all(c in meta["configs"] for _, meta in data.values())]
+    if not configs:                                 # --smoke only: complete caches share all
+        raise SystemExit("calibrate --smoke: no 0c config is in every selection cache, so there "
+                         "is nothing to calibrate")
     for cfg in configs:
         scale, core = config_parts(cfg)
         pairs = [([p for p in pd["passes"][f"full@{scale}"] if in_core(p[1], CORES[core])],
