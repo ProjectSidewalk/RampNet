@@ -3,7 +3,8 @@
 ``D_div`` is not exactly 0 when no arm has errors of its own, because D is the stronger arm. Section 4
 of the frozen plan sets the floors (0.001, and 0.006 on open-rig 4) from a reviewer's simulator that
 was not committed with the study. This is that simulator, tidied, with the same draws in the same
-order: it prints the same 36 rows as the original. It touches no real data.
+order: it printed the same 36 rows as the original. That original output is not committed, so the
+repo can only show that ``--check`` reproduces the committed CSVs. It touches no real data.
 
 Each world draws latent scores for 3 D and 10 V models on one set of ramps and clutter sites, with the
 same error correlation within and across arms, shifts D up by the observed single-model gap, and

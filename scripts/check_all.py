@@ -423,6 +423,11 @@ REGISTRY: list = [
             "docs/data/seed_variance_51_135/", "analysis_out/control_arm_263/caches/released/",
             "benchmark/*/verdicts.json"),
       slow=True),
+    E("ensemble_107_null", (AN + "ensemble_107_null.py", "--check"),
+      "the #107 null-offset simulator and the post hoc pseudo-arm table reproduce their committed "
+      "CSVs byte for byte (#107)",
+      pins=("docs/data/ensemble_107/null_offsets.csv", "docs/data/ensemble_107/pseudo_arm.csv",
+            "docs/data/ensemble_107/results.json")),
     E("argon_teacher_s0", (AN + "argon_teacher_s0.py", "--check"),
       "the Argon-teacher Stage 0 leak, feature table, 80 candidate filters and LOSO gates "
       "regenerate byte-identical from the committed derived inputs",

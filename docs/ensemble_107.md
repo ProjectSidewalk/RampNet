@@ -204,8 +204,9 @@ on the data they are scored on, so this supports the synthetic offsets without r
   interval starts at +0.0063 and clears both. On open-rig 4 the interval starts at +0.0085, above the 0.006
   floor and below the largest single world, so that letter is the less secure one. The floors rest on a
   synthetic model, not on data. The simulator was not committed with the plan and now is,
-  `scripts/analysis/ensemble_107_null.py`: it reproduces all 36 rows of the reviewer's output
-  ([`null_offsets.csv`](data/ensemble_107/null_offsets.csv)).
+  `scripts/analysis/ensemble_107_null.py`. It reproduced all 36 rows of the reviewer's output when it was
+  committed, but that output is not in the repo, so what the repo can show is that the script reproduces
+  its own committed [`null_offsets.csv`](data/ensemble_107/null_offsets.csv) (`--check`, in `check_all.py`).
 - **A raw mean weights the hotter-scaled member**, and seeds differ in calibration: at the 0.30 threshold
   `a1_e1` has precision 0.871 and recall 0.855, `a1s2_e1` 0.898 and 0.829. No calibration was applied. A
   member with no peak above the 0.05 cache floor counts as silent.

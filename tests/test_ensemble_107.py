@@ -173,10 +173,13 @@ def test_leave_one_out_drops_the_seed():
 
 
 def test_the_interval_is_the_central_95_percent(monkeypatch):
-    draws = {p: np.arange(1001) / 1000 * (p in e107.families()["VD"]) for p in e107.FAMILY_PAIRS}
+    """VD draws u, VV 0 and DD -u, so D_div = 1.5u and D_mix = 2u: each endpoint has its own draws."""
+    u, fam = np.arange(1001) / 1000, e107.families()
+    draws = {p: u * (p in fam["VD"]) - u * (p in fam["DD"]) for p in e107.FAMILY_PAIRS}
     monkeypatch.setattr(e107, "bootstrap", lambda *a: draws)
-    for x in e107.pool_endpoints(None, {p: 0.0 for p in e107.FAMILY_PAIRS}, None).values():
-        assert (x["ci_lo"], x["ci_hi"]) == pytest.approx((0.025, 0.975))
+    got = e107.pool_endpoints(None, {p: 0.0 for p in e107.FAMILY_PAIRS}, None)
+    for k, scale in (("D_div", 1.5), ("D_mix", 2.0)):
+        assert (got[k]["ci_lo"], got[k]["ci_hi"]) == pytest.approx((0.025 * scale, 0.975 * scale))
 
 
 def test_the_bootstrap_resamples_panos_with_one_stratified_matrix(monkeypatch):
@@ -215,6 +218,8 @@ def test_the_placebo_is_read_against_the_vv_range():
     for value, inside in ((2.5, False), (3.5, True), (4.5, False)):
         jm.update({p: value for p in e107.SIDE["runa_e1+V"]})
         assert e107.placebo_read(jm) == (value, 3, 4, inside)
+    jm.update(dict(zip(e107.SIDE["runa_e1+V"], [3.2] * 8 + [4.1])))         # mean 3.3, median 3.2
+    assert e107.placebo_read(jm)[0] == pytest.approx(3.3)
 
 
 # ---------------------------------------------------------------------------------------------- #
@@ -356,7 +361,7 @@ def test_committed_letters_endpoints_and_doc_tables_follow_from_the_committed_nu
 
 
 def test_the_committed_null_offsets_and_pseudo_arm_are_the_quoted_ones():
-    """The simulator itself is ``ensemble_107_null.py --check`` (about 10 s on 4 processes)."""
+    """The simulator itself is ``ensemble_107_null.py --check``, which ``check_all.py --ci`` runs."""
     assert null107.pseudo_arm() == _read("pseudo_arm.csv")
     top = {}
     for x in csv.DictReader(_read("null_offsets.csv").splitlines()):
