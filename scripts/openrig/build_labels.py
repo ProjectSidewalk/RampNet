@@ -2,8 +2,11 @@
 """Sparse curb-ramp labels for harvest panos: inventory says there is one, the crop model says where.
 
 A positive is a strip whose placement passes place_study.place (confidence and range agreement with
-the inventory). Two inventory ramps placed on one point keep the more confident one. Everything else
-any model reports (panorama ensemble >= 0.1, crop model >= 0.2) is an ignore point, so an uninventoried
+the inventory) AND that the panorama ensemble reports at --min-ens or above. The null audit fixed that
+last clause: placements the ensemble reports at >= 0.30 are right at least 92% of the time, those at
+0.10-0.30 about half the time, and those below 0.10 are no better than chance. Two inventory ramps
+placed on one point keep the more confident one. Everything else any model reports (panorama ensemble
+>= 0.1, crop model >= 0.2, rejected placements) is an ignore point, so an uninventoried
 ramp is never taught as background. Mode `sparse`: the loss is on only near positives
 (docs/sparse_supervision.md); background is taught by the dense GSV replay mixed in by build_roots.py.
 
@@ -18,14 +21,14 @@ from place_study import R, fit_heights, near, place, rig_of                    #
 MERGE = 0.012          # two placements closer than this (scorer units) are one ramp
 
 
-def label_pano(p, r, ens, h, tol, conf, rmax):
+def label_pano(p, r, ens, h, tol, conf, rmax, min_ens=0.):
     """(positives [[x, y]], status per positive, inventory index per positive, ignore [[x, y]])."""
     cand = []
     for s, pk in zip(r['strips'], r['peaks']):
         if s[3] != 1 or s[1] > rmax:
             continue
         q = place(p, s, pk, h, tol, conf)
-        if q is not None:
+        if q is not None and (near(np.array(ens, float).reshape(-1, 3), q) or 0) >= min_ens:
             cand.append((q[2], q, s[2]))
     pos, inv = [], []
     for c, q, k in sorted(cand, key=lambda t: -t[0]):
@@ -49,7 +52,7 @@ def main():
     ap.add_argument('--panos', required=True); ap.add_argument('--drop', required=True)
     ap.add_argument('--out', required=True)
     ap.add_argument('--conf', type=float, required=True); ap.add_argument('--tol', type=float, required=True)
-    ap.add_argument('--rmax', type=float, default=15.)
+    ap.add_argument('--rmax', type=float, default=15.); ap.add_argument('--min-ens', type=float, default=.30)
     a = ap.parse_args()
     P, K = load(a.peaks, a.panos)
     drop = {l.strip() for l in open(a.drop) if l.strip()}
@@ -66,7 +69,7 @@ def main():
             if i in drop:
                 n['dropped creator'] += 1; continue
             p = P[i]
-            pos, st, inv, ign = label_pano(p, C[i], K[i]['ens'], H[p['creator'], rig_of(p)], a.tol, a.conf, a.rmax)
+            pos, st, inv, ign = label_pano(p, C[i], K[i]['ens'], H[p['creator'], rig_of(p)], a.tol, a.conf, a.rmax, a.min_ens)
             if not pos:
                 n['no positive'] += 1; continue
             f.write(json.dumps({
@@ -78,7 +81,7 @@ def main():
             n['panos'] += 1; n['positives'] += len(pos)
             for s in st:
                 n[s] += 1; by[rig_of(p)][s] += 1; by[p['area']][s] += 1
-    print(json.dumps({'conf': a.conf, 'tol': a.tol, 'rmax': a.rmax, 'counts': n, 'by': by,
+    print(json.dumps({'conf': a.conf, 'tol': a.tol, 'min_ens': a.min_ens, 'rmax': a.rmax, 'counts': n, 'by': by,
                       'heights': {'|'.join(k): round(v, 3) for k, v in H.items()}}, indent=1))
 
 
