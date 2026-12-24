@@ -32,6 +32,9 @@ def safe_save(obj, path, *a, **k):
 if __name__ == '__main__':
     torch.save = safe_save
     train = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'stage_two', 'train.py')
-    sys.path.insert(0, os.path.dirname(os.path.abspath(train)))
+    # This repo's rampnet, not the old checkout the shared environment's editable install points at
+    sys.path[:0] = [os.path.dirname(os.path.abspath(train)), os.path.abspath(os.path.join(os.path.dirname(train), '..'))]
+    import rampnet.model
+    print('rampnet from', rampnet.model.__file__, flush=True)
     sys.argv[0] = train
     runpy.run_path(train, run_name='__main__')
