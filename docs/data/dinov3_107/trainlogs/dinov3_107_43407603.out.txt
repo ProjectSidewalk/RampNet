@@ -1,0 +1,48 @@
+backbone convnext_base.dinov3_lvd1689m from timm/convnext_base.dinov3_lvd1689m licence dinov3-license params 87566464 timm 1.0.28
+--- #107 arm A1 configuration ---
+Job ID          : 43407603   restarts: 1
+Node List       : g[3064,3067,3073-3074]
+World size      : 16   (4 nodes x 4 GPUs)
+Backbone        : convnext_base.dinov3_lvd1689m
+Repo            : /mmfs1/gscratch/scrubbed/jfroehli/RampNet107  commit e3337dbd  dirty files: 14
+Env             : /gscratch/makelab/jonf/envs/sidewalkcv2
+Data root       : /gscratch/scrubbed/jfroehli/rampnet_dataset_v2
+Working dir     : /mmfs1/gscratch/makelab/jonf/rampnet_dinov3_107
+Epochs          : 5   extra args: none
+Resume file     : /mmfs1/gscratch/makelab/jonf/rampnet_dinov3_107/latest_checkpoint.pth (PRESENT -- resuming)
+---------------------------------
+Initialized EquiHeatmapDataset for split 'train' with 150063 samples. Horizontal flip: True
+Initialized EquiHeatmapDataset for split 'val' with 42875 samples. Horizontal flip: False
+Preset: scratch, lr: 1e-05, epochs: 5, data root: /gscratch/scrubbed/jfroehli/rampnet_dataset_v2
+Backbone: convnext_base.dinov3_lvd1689m
+Seed: 42 (sampler seed: 0), checkpoint dir: checkpoints
+Augmentation (#82): none; grad accum: 1 (global batch 16); max optimizer steps: none (full epochs)
+LR schedule: constant (no decay, as in the paper)
+Loss mask (#263): off (nn.MSELoss, the published recipe)
+Resumed training from epoch 4, global_step 41000, batch_idx 3488
+Saved latest checkpoint at step 42000
+Saved latest checkpoint at step 43000
+Saved latest checkpoint at step 44000
+Saved latest checkpoint at step 45000
+Saved latest checkpoint at step 46000
+Epoch 5 Validation Loss: 0.0004
+Rank 14 finished.
+Rank 13 finished.
+Rank 10 finished.
+Rank 15 finished.
+Rank 12 finished.
+Rank 11 finished.
+Rank 8 finished.
+Rank 2 finished.
+Rank 9 finished.
+Rank 3 finished.
+Saved epoch checkpoint to checkpoints/epoch_5_step_46890.pth
+Rank 6 finished.
+Rank 7 finished.
+Rank 5 finished.
+Rank 4 finished.
+Saved visualization to peek_training/epoch_5_step_46890.jpg
+Saved latest checkpoint at end of epoch 5
+Rank 1 finished.
+Rank 0 finished.
+--- Slurm job finished ---

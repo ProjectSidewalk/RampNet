@@ -1,0 +1,47 @@
+backbone convnext_base.dinov3_lvd1689m from timm/convnext_base.dinov3_lvd1689m licence dinov3-license params 87566464 timm 1.0.28
+--- #107 arm A1 configuration ---
+Job ID          : 43527574   restarts: 0
+Node List       : g3085
+World size      : 4   (1 nodes x 4 GPUs)
+Backbone        : convnext_base.dinov3_lvd1689m
+Repo            : /mmfs1/gscratch/scrubbed/jfroehli/RampNet107  commit e3337dbd  dirty files: 15
+Env             : /gscratch/makelab/jonf/envs/sidewalkcv2
+Data root       : /gscratch/scrubbed/jfroehli/rampnet_dataset_v2
+Working dir     : /mmfs1/gscratch/makelab/jonf/rampnet_dinov3_107_s1
+Epochs          : 1   seed: 1   extra args: --max-steps 9378 --grad-accum 4 --checkpoint-interval-steps 2000
+Resume file     : /mmfs1/gscratch/makelab/jonf/rampnet_dinov3_107_s1/latest_checkpoint.pth (absent -- fresh start)
+---------------------------------
+Initialized EquiHeatmapDataset for split 'train' with 150063 samples. Horizontal flip: True
+Initialized EquiHeatmapDataset for split 'val' with 42875 samples. Horizontal flip: False
+Preset: scratch, lr: 1e-05, epochs: 1, data root: /gscratch/scrubbed/jfroehli/rampnet_dataset_v2
+Backbone: convnext_base.dinov3_lvd1689m
+Seed: 1 (sampler seed: 1), checkpoint dir: checkpoints
+Augmentation (#82): none; grad accum: 4 (global batch 16); max optimizer steps: 9378
+LR schedule: constant (no decay, as in the paper)
+Loss mask (#263): off (nn.MSELoss, the published recipe)
+Saved latest checkpoint at step 2000
+Saved latest checkpoint at step 4000
+Saved latest checkpoint at step 6000
+Saved latest checkpoint at step 8000
+Saved latest checkpoint at step 10000
+Saved latest checkpoint at step 12000
+Saved latest checkpoint at step 14000
+Saved latest checkpoint at step 16000
+Saved latest checkpoint at step 18000
+Saved latest checkpoint at step 20000
+Saved latest checkpoint at step 22000
+Saved latest checkpoint at step 24000
+Saved latest checkpoint at step 26000
+Saved latest checkpoint at step 28000
+Saved latest checkpoint at step 30000
+Saved latest checkpoint at step 32000
+Saved latest checkpoint at step 34000
+Saved latest checkpoint at step 36000
+Rank 2 finished.
+Saved final model (9378 optimizer steps, 37512 micro-batches) to checkpoints/final_step_9378.pth
+Saved latest checkpoint at step 37512 (final)
+Rank 1 finished.
+Rank 3 finished.
+Rank 0 finished.
+smoke: checkpoints/final_step_9378.pth 344 tensors, 0 non-finite
+--- Slurm job finished ---

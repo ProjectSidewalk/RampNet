@@ -1,0 +1,5 @@
+pool,pseudo_arm,single_model_gap,D_div,smallest_over_84_groupings,largest_over_84_groupings
+all 14,rampnet_s2+rampnet_s5+rampnet_s8,0.0085,+0.0009,-0.0008,+0.0010
+open-rig 4,rampnet_s4+rampnet_s5+rampnet_s7,0.0153,-0.0022,-0.0030,+0.0030
+manual_gold,rampnet_s2+rampnet_s5+rampnet_s8,0.0054,+0.0003,-0.0005,+0.0007
+other 9,rampnet_s2+rampnet_s5+rampnet_s8,0.0120,+0.0018,-0.0010,+0.0018

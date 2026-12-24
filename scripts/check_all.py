@@ -34,10 +34,10 @@ Entry fields:
                        never runs against nothing.
   * ``nothing_verified`` -- a function of the entry's output returning a reason when the
                        script exited 0 without comparing anything; that is a FAIL.
-  * ``slow``        -- runs only with ``--all``. Four entries are slow: ``benchmark_power_135``
-                       (about 11 minutes; see the doc), ``cascade_argon_35``, and
-                       ``aug_finetune_82`` and ``control_arm_263`` (minutes of paired
-                       bootstrap each, #251).
+  * ``slow``        -- runs only with ``--all``. Six entries are slow: ``benchmark_power_135``
+                       (about 11 minutes; see the doc), ``cascade_argon_35``, ``ensemble_107``, and
+                       ``aug_finetune_82``, ``control_arm_263`` and ``dinov3_107``
+                       (minutes of paired bootstrap each, #251).
 
 Placeholders in an argv: ``{tmp}`` (a fresh scratch directory per entry, deleted
 afterwards) and ``{local_root}`` (``--local-root``, default the repo root).
@@ -131,7 +131,8 @@ REGISTRY: list = [
             "analysis_out/input_res_sweep_25/", "analysis_out/recall_by_depth_112.json",
             "docs/data/rampnet1_stage1_run/", "docs/data/rampnet1_stage2_run/",
             "docs/data/seed_variance_51_135/", "stage_two/cosine_rung_135_events/",
-            "stage_two/run_a_84_events/", "analysis_out/stage1_crosswalk_detector_274/")),
+            "stage_two/run_a_84_events/", "analysis_out/stage1_crosswalk_detector_274/",
+            "docs/data/dinov3_107/")),
     E("sourcing_tables", (AN + "sourcing_tables.py", "--check"),
       "generated tables in the data-sourcing docs re-render identical from committed files (#145)",
       pins=("docs/location_precision_assessment_96.md", "docs/curb_ramp_data_sourcing.md",
@@ -168,7 +169,23 @@ REGISTRY: list = [
             "analysis_out/stage1_crosswalk_detector_274/v2_labels/s4_matched/",
             "analysis_out/stage1_crosswalk_detector_274/v2_labels/s5_matched/",
             "analysis_out/stage1_crosswalk_detector_274/v2_labels/scores.json"),
-      note="the (b') part (bprime-score) runs only where pyproj is installed; CI skips it and says so"),
+      note="the (b') part (bprime-score) runs only where pyproj is installed (requirements-dev.txt has it, "
+           "so CI runs it); without pyproj it skips and says so"),
+    E("crosswalk_followups_285", (AN + "stage1_crosswalk_sdot_274/check_285.py", "--check"),
+      "the #285 decision numbers re-derive byte for byte from committed verdicts, ratings and predictions: "
+      "crosswalk_s6's primary and guard 6 (four compare.json), guards 4 and 5 (eight retention.json), guard 3 "
+      "(Columbia, three arms), the section C recall and region scores, the car-top rule, the three A3 gates, "
+      "root_v6's label rules (city-export) and A4 follow-up 1's spot table (fa-sheet)",
+      pins=("analysis_out/crosswalk_followups_285/recall/",
+            "analysis_out/crosswalk_followups_285/s6/",
+            "analysis_out/crosswalk_followups_285/cartop/",
+            "analysis_out/crosswalk_followups_285/osm_arm/cities/",
+            "analysis_out/stage1_crosswalk_detector_274/hardneg/s6_eval/",
+            "analysis_out/stage1_crosswalk_detector_274/v2_labels/bprime/preds/"),
+      note="guards 1 and 2 (score, bprime-score) need the Stage 2 root and are not re-run; root_v6's positions.csv "
+           "needs records.jsonl, not in the repo; the A4 follow-up sheets' images are not checked (fa-sheet's "
+           "spot table is, from blank stand-ins; follow-up 2's summary is re-derived by "
+           "tests/test_pos_sheet_285.py)"),
     E("crosswalk_gemini_legs_274", (AN + "crosswalk_gemini_legs_check.py", "--check"),
       "the #274 Gemini crosswalk legs' summary (panos done per leg and city, tokens, boxes, 429s, "
       "ledger cost) re-derives from the committed raw output, run records and ledger rows; every "
@@ -272,10 +289,13 @@ REGISTRY: list = [
             "benchmark/lyon/audit_plan.json", "benchmark/lyon/ids.txt",
             "benchmark/lyon/exclude_ids.txt")),
     E("prompt_opt_276_splits", (AN + "prompt_opt_276_splits.py", "--check"),
-      "the #276 sao_paulo dev split and manual_gold-250 pano lists rebuild byte-identical from "
-      "the committed bundles (#276)",
+      "the #276 sao_paulo dev split, manual_gold-250 and the Neon re-run's sets rebuild "
+      "byte-identical from the committed bundles (#276)",
       pins=("benchmark/prompt_opt_276/sao_paulo_split.json",
-            "benchmark/prompt_opt_276/manual_gold_250.json", "benchmark/sao_paulo/records.jsonl",
+            "benchmark/prompt_opt_276/manual_gold_250.json",
+            "benchmark/prompt_opt_276/neon_sets.json",
+            "benchmark/laurens_mapillary/verdicts.json", "benchmark/bayonne/verdicts.json",
+            "benchmark/sao_paulo/records.jsonl",
             "benchmark/sao_paulo/verdicts.json", "benchmark/manual_gold/records.jsonl",
             "benchmark/manual_gold/gt_source.json", "manual_labels/")),
     E("per_ramp_recall_38", (AN + "per_ramp_recall_38.py", "check"),
@@ -396,6 +416,13 @@ REGISTRY: list = [
             "analysis_out/verifier_258/candidates/", "analysis_out/verifier_258/validator_scores/",
             "analysis_out/verifier_258/validator_scores_4096/", "analysis_out/op_cache/",
             "scripts/analysis/open_rig_misses_258.py") + GT),
+    E("rolled_curb_validator_258", (AN + "rolled_curb_validator_258.py", "--check"),
+      "the pre-registered Rio Linda read (#258: gate, stratified AUC, shipped cut vs matched "
+      "threshold, outcome row) re-derives byte-identical from the committed table and scores",
+      pins=("analysis_out/verifier_258_rio_linda/",
+            "analysis_out/verifier_258/candidates/laurens_mapillary.json",
+            "analysis_out/verifier_258/validator_scores/laurens_mapillary.json",
+            "scripts/analysis/validator_auc_258.py", "scripts/analysis/validator_fusion_258.py")),
     E("cascade_cost_35", (AN + "cascade_cost_35.py", "--check"),
       "every per-pair cascade file regenerates byte-identical from its recorded args (#35)",
       # ~400 s on the desktop, ~5 min on a GitHub runner: in --ci, since the job runs in
@@ -422,6 +449,14 @@ REGISTRY: list = [
       pins=("analysis_out/control_arm_263/", "analysis_out/aug_transfer_82/finetune/",
             "analysis_out/op_cache/", "benchmark/*/verdicts.json"),
       slow=True),
+    E("dinov3_107", (AN + "dinov3_107.py", "--check"),
+      "the #107 DINOv3 backbone arm's results.json/.md and figure CSVs re-derive from the "
+      "committed caches, the seed-sweep caches and op_cache",
+      pins=("docs/data/dinov3_107/", "docs/data/seed_variance_51_135/",
+            "docs/data/seed_variance_51_135.json", "analysis_out/control_arm_263/caches/released/",
+            "analysis_out/op_cache/", "stage_two/run_a_84_events/",
+            "benchmark/laurens_mapillary/imagery_manifest.json"),
+      slow=True),
     # Slow: 164 s on the desktop for an exploratory side read, so --all only, not --ci.
     E("cascade_argon_35", (AN + "cascade_argon_35.py", "--check"),
       "the Argon cascade pair files and argon_pairs.json regenerate byte-identical (#35)",
@@ -429,6 +464,19 @@ REGISTRY: list = [
             "analysis_out/op_cache/", "benchmark/model_detections/",
             "analysis_out/scoreboard.json") + GT,
       slow=True),
+    # Slow: 64 pairs x 2,000 pano draws x 4 pools, 4.3 min on the desktop.
+    E("ensemble_107", (AN + "ensemble_107.py", "--check"),
+      "the #107 ensemble study's gates, results.json/.md, figure and audit CSVs and input hashes "
+      "re-derive byte-identical from the committed caches (#107)",
+      pins=("docs/data/ensemble_107/", "docs/data/dinov3_107/",
+            "docs/data/seed_variance_51_135/", "analysis_out/control_arm_263/caches/released/",
+            "benchmark/*/verdicts.json"),
+      slow=True),
+    E("ensemble_107_null", (AN + "ensemble_107_null.py", "--check"),
+      "the #107 null-offset simulator and the post hoc pseudo-arm table reproduce their committed "
+      "CSVs byte for byte (#107)",
+      pins=("docs/data/ensemble_107/null_offsets.csv", "docs/data/ensemble_107/pseudo_arm.csv",
+            "docs/data/ensemble_107/results.json")),
     E("argon_teacher_s0", (AN + "argon_teacher_s0.py", "--check"),
       "the Argon-teacher Stage 0 leak, feature table, 80 candidate filters and LOSO gates "
       "regenerate byte-identical from the committed derived inputs",
@@ -510,6 +558,26 @@ REGISTRY: list = [
                    "{local_root}/.model_cache_argon_rep2"),
       absent_reason=".model_cache or a .model_cache_argon_rep<k> absent",
       note="the replicate detections live only in the local replicate caches"),
+    E("prompt_276_neon", (AN + "prompt_276_neon.py", "--check"),
+      "the #276 Neon re-run (r1 vs zs, laurens_mapillary, three runs, raw output) re-scores "
+      "from the committed Neon caches; both result files byte for byte, Argon rows as committed",
+      pins=("analysis_out/prompt_opt_276/neon_results.json",
+            "analysis_out/prompt_opt_276/neon_results.md", "benchmark/prompt_opt_276/",
+            "benchmark/laurens_mapillary/records.jsonl", "benchmark/laurens_mapillary/verdicts.json",
+            "benchmark/bayonne/records.jsonl", "benchmark/bayonne/verdicts.json")),
+    E("prompt_276_neon_argon",
+      (AN + "prompt_276_neon.py", "--check",
+       "--argon-cache-dir", "{local_root}/.model_cache",
+       "--argon-cache-dir", "{local_root}/.model_cache_argon_rep1",
+       "--argon-cache-dir", "{local_root}/.model_cache_argon_rep2"),
+      "the #276 Neon results (JSON and .md, Argon rows included) regenerate byte for byte",
+      pins=("analysis_out/prompt_opt_276/neon_results.json",
+            "analysis_out/prompt_opt_276/neon_results.md", "benchmark/prompt_opt_276/"),
+      requires=("local-cache",),
+      needs_paths=("{local_root}/.model_cache", "{local_root}/.model_cache_argon_rep1",
+                   "{local_root}/.model_cache_argon_rep2"),
+      absent_reason=".model_cache or a .model_cache_argon_rep<k> absent",
+      note="#288's Argon detections live only in the local caches"),
     E("imagery_manifest_verify",
       ("scripts/analysis/imagery_manifest.py", "--verify", "--panos-root", "{local_root}"),
       "local benchmark/*/panos/ JPEGs match the committed imagery manifests",

@@ -1,0 +1,84 @@
+/gscratch/makelab/jonf/rampnet_dinov3_107:
+total 1406533
+drwxr-sr-x  8 jfroehli makelab       8192 Dec  9 19:38 .
+drwxr-sr-x 22 jfroehli makelab       8192 Dec 12 16:05 ..
+-rw-r--r--  1 jfroehli makelab  359840790 Nov 20 15:20 best_model.pth
+drwxr-sr-x  2 jfroehli makelab        512 Nov 24 14:22 checkpoints
+-rw-r--r--  1 jfroehli makelab        107 Nov 19 19:37 jobs.txt
+-rw-r--r--  1 jfroehli makelab 1079538194 Nov 24 14:22 latest_checkpoint.pth
+drwxr-sr-x  2 jfroehli makelab        512 Nov 20 09:37 logs
+drwxr-sr-x  2 jfroehli makelab        512 Nov 24 14:22 peek_training
+drwxr-sr-x  4 jfroehli makelab       8192 Dec  9 19:38 provenance_2026-12-09
+-rw-r--r--  1 jfroehli makelab     549477 Dec  9 19:38 provenance_2026-12-09.tgz
+drwxr-sr-x  3 jfroehli makelab        512 Nov 20 09:54 runs
+drwxr-sr-x 11 jfroehli makelab       8192 Dec  9 20:53 score
+
+/gscratch/makelab/jonf/rampnet_dinov3_107/checkpoints:
+total 5271697
+drwxr-sr-x 2 jfroehli makelab        512 Nov 24 14:22 .
+drwxr-sr-x 8 jfroehli makelab       8192 Dec  9 19:38 ..
+-rw-r--r-- 1 jfroehli makelab 1079538194 Nov 20 11:45 epoch_1_step_9378.pth
+-rw-r--r-- 1 jfroehli makelab 1079539574 Nov 20 13:33 epoch_2_step_18756.pth
+-rw-r--r-- 1 jfroehli makelab 1079539574 Nov 20 15:20 epoch_3_step_28134.pth
+-rw-r--r-- 1 jfroehli makelab 1079539574 Nov 20 17:08 epoch_4_step_37512.pth
+-rw-r--r-- 1 jfroehli makelab 1079539574 Nov 24 14:22 epoch_5_step_46890.pth
+
+/gscratch/makelab/jonf/rampnet_dinov3_107/logs:
+total 1681
+drwxr-sr-x 2 jfroehli makelab     512 Nov 20 09:37 .
+drwxr-sr-x 8 jfroehli makelab    8192 Dec  9 19:38 ..
+-rw-r--r-- 1 jfroehli makelab 1471624 Nov 24 14:24 dinov3_107_43407603.err
+-rw-r--r-- 1 jfroehli makelab    2141 Nov 24 14:24 dinov3_107_43407603.out
+
+/gscratch/makelab/jonf/rampnet_dinov3_107_s1:
+total 1054486
+drwxr-sr-x  6 jfroehli makelab        512 Nov 25 06:31 .
+drwxr-sr-x 22 jfroehli makelab       8192 Dec 12 16:05 ..
+drwxr-sr-x  2 jfroehli makelab        512 Nov 25 09:54 checkpoints
+-rw-r--r--  1 jfroehli makelab         97 Nov 25 04:31 jobs.txt
+-rw-r--r--  1 jfroehli makelab 1079538194 Nov 25 09:54 latest_checkpoint.pth
+-rw-r--r--  1 jfroehli makelab        142 Nov 25 04:31 launcher_used.sha256
+-rwxr-xr-x  1 jfroehli makelab      10486 Nov 25 04:31 launcher_used.slurm
+drwxr-sr-x  2 jfroehli makelab        512 Nov 25 06:16 logs
+drwxr-sr-x  2 jfroehli makelab        512 Nov 25 06:20 peek_training
+drwxr-sr-x  3 jfroehli makelab        512 Nov 25 06:20 runs
+
+/gscratch/makelab/jonf/rampnet_dinov3_107_s1/checkpoints:
+total 351490
+drwxr-sr-x 2 jfroehli makelab       512 Nov 25 09:54 .
+drwxr-sr-x 6 jfroehli makelab       512 Nov 25 06:31 ..
+-rw-r--r-- 1 jfroehli makelab 359842530 Nov 25 09:54 final_step_9378.pth
+
+/gscratch/makelab/jonf/rampnet_dinov3_107_s1/logs:
+total 7810
+drwxr-sr-x 2 jfroehli makelab     512 Nov 25 06:16 .
+drwxr-sr-x 6 jfroehli makelab     512 Nov 25 06:31 ..
+-rw-r--r-- 1 jfroehli makelab 7859473 Nov 25 09:54 dinov3_107_43527574.err
+-rw-r--r-- 1 jfroehli makelab    2414 Nov 25 09:55 dinov3_107_43527574.out
+
+/gscratch/makelab/jonf/rampnet_dinov3_107_s2:
+total 1054486
+drwxr-sr-x  6 jfroehli makelab        512 Nov 25 08:54 .
+drwxr-sr-x 22 jfroehli makelab       8192 Dec 12 16:05 ..
+drwxr-sr-x  2 jfroehli makelab        512 Nov 25 14:34 checkpoints
+-rw-r--r--  1 jfroehli makelab         97 Nov 25 04:31 jobs.txt
+-rw-r--r--  1 jfroehli makelab 1079538194 Nov 25 14:34 latest_checkpoint.pth
+-rw-r--r--  1 jfroehli makelab        142 Nov 25 04:31 launcher_used.sha256
+-rwxr-xr-x  1 jfroehli makelab      10486 Nov 25 04:31 launcher_used.slurm
+drwxr-sr-x  2 jfroehli makelab        512 Nov 25 08:30 logs
+drwxr-sr-x  2 jfroehli makelab        512 Nov 25 08:34 peek_training
+drwxr-sr-x  3 jfroehli makelab        512 Nov 25 08:34 runs
+
+/gscratch/makelab/jonf/rampnet_dinov3_107_s2/checkpoints:
+total 351490
+drwxr-sr-x 2 jfroehli makelab       512 Nov 25 14:34 .
+drwxr-sr-x 6 jfroehli makelab       512 Nov 25 08:54 ..
+-rw-r--r-- 1 jfroehli makelab 359842530 Nov 25 14:34 final_step_9378.pth
+
+/gscratch/makelab/jonf/rampnet_dinov3_107_s2/logs:
+total 7938
+drwxr-sr-x 2 jfroehli makelab     512 Nov 25 08:30 .
+drwxr-sr-x 6 jfroehli makelab     512 Nov 25 08:54 ..
+-rw-r--r-- 1 jfroehli makelab 7893868 Nov 25 14:34 dinov3_107_43527575.err
+-rw-r--r-- 1 jfroehli makelab    2414 Nov 25 14:35 dinov3_107_43527575.out
+

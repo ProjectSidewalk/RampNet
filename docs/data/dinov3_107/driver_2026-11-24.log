@@ -1,0 +1,166 @@
+=== dinov3_107 scoring (job 43502702) 2026-11-24T06:10:10-08:00 host g3047 repo commit e3337dbd
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis
+--- a1_e1: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_a1/a1_e1.pth sha256 ec2a63d97d1af5df
+=== dinov3_107 scoring (job 43502703) 2026-11-24T06:12:17-08:00 host g3047 repo commit e3337dbd
+=== dinov3_107 scoring (job 43502704) 2026-11-24T06:12:17-08:00 host g3075 repo commit e3337dbd
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis
+--- a1_e2: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_a1/a1_e2.pth sha256 8e4b182fa2703004
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis
+--- a1_e3: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_a1/a1_e3.pth sha256 b5d1a3634ea09c24
+--- a1_e1 exit=0 splits=1 elapsed=144s
+=== done 2026-11-24T06:13:48-08:00 status=0
+=== dinov3_107 scoring (job 43502705) 2026-11-24T06:14:32-08:00 host g3047 repo commit e3337dbd
+--- a1_e2 exit=0 splits=1 elapsed=128s
+=== done 2026-11-24T06:14:32-08:00 status=0
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis
+--- a1_e4: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_a1/a1_e4.pth sha256 a608e8a1f0a21871
+--- a1_e3 exit=0 splits=1 elapsed=149s
+=== done 2026-11-24T06:16:01-08:00 status=0
+--- a1_e4 exit=0 splits=1 elapsed=126s
+=== done 2026-11-24T06:16:45-08:00 status=0
+=== dinov3_107 scoring (job 43502706) 2026-11-24T06:16:48-08:00 host g3047 repo commit e3337dbd
+=== dinov3_107 scoring (job 43502707) 2026-11-24T06:16:48-08:00 host g3075 repo commit e3337dbd
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis
+--- runa_e1: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_runa/runa_e1.pth sha256 e0231879b03fd8fa
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis
+--- runa_e2: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_runa/runa_e2.pth sha256 6cefe9f2a2b0fc8d
+=== dinov3_107 scoring (job 43502708) 2026-11-24T06:18:57-08:00 host g3047 repo commit e3337dbd
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis
+--- runa_e3: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_runa/runa_e3.pth sha256 2c1a21a7f4ba4ca1
+--- runa_e1 exit=0 splits=1 elapsed=148s
+=== done 2026-11-24T06:19:22-08:00 status=0
+--- runa_e2 exit=0 splits=1 elapsed=158s
+=== done 2026-11-24T06:19:38-08:00 status=0
+=== dinov3_107 scoring (job 43502711) 2026-11-24T06:21:06-08:00 host g3075 repo commit e3337dbd
+=== dinov3_107 scoring (job 43502709) 2026-11-24T06:21:06-08:00 host g3047 repo commit e3337dbd
+=== dinov3_107 scoring (job 43502710) 2026-11-24T06:21:06-08:00 host g3073 repo commit e3337dbd
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis
+--- runa_e4: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_runa/runa_e4.pth sha256 bf79963db79e69aa
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis
+--- runa_e6: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_runa/runa_e6.pth sha256 a5fc5e4ff941e34e
+--- runa_e3 exit=0 splits=1 elapsed=146s
+=== done 2026-11-24T06:21:27-08:00 status=0
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis
+--- runa_e5: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_runa/runa_e5.pth sha256 7ee2093bf13a5a09
+=== dinov3_107 scoring (job 43502712) 2026-11-24T06:23:19-08:00 host g3047 repo commit e3337dbd
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis
+--- runa_e7: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_runa/runa_e7.pth sha256 55569ef352a73131
+--- runa_e4 exit=0 splits=1 elapsed=149s
+=== done 2026-11-24T06:23:42-08:00 status=0
+--- runa_e6 exit=0 splits=1 elapsed=154s
+=== done 2026-11-24T06:23:53-08:00 status=0
+--- runa_e5 exit=0 splits=1 elapsed=163s
+=== done 2026-11-24T06:25:02-08:00 status=0
+=== dinov3_107 scoring (job 43502713) 2026-11-24T06:25:29-08:00 host g3067 repo commit e3337dbd
+--- runa_e7 exit=0 splits=1 elapsed=147s
+=== done 2026-11-24T06:25:54-08:00 status=0
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis
+--- runa_e8: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_runa/runa_e8.pth sha256 6c8c21157d348429
+=== dinov3_107 scoring (job 43502865) 2026-11-24T06:31:59-08:00 host g3121 repo commit e3337dbd
+=== dinov3_107 scoring (job 43502864) 2026-11-24T06:32:02-08:00 host g3084 repo commit e3337dbd
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A100 80GB PCIe, 0 MiB, 81920 MiB 
+splits: annapolis,bayonne,bend,budapest_district5,clovis,gainesville,juneau,laurens_gsv,laurens_mapillary,manual_gold,morgantown,paterson,richmond,sao_paulo
+--- a1_e1: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_a1/a1_e1.pth sha256 ec2a63d97d1af5df
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA L40S, 0 MiB, 46068 MiB 
+splits: annapolis,bayonne,bend,budapest_district5,clovis,gainesville,juneau,laurens_gsv,laurens_mapillary,manual_gold,morgantown,paterson,richmond,sao_paulo
+--- a1_e2: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_a1/a1_e2.pth sha256 8e4b182fa2703004
+=== dinov3_107 scoring (job 43502866) 2026-11-24T06:34:06-08:00 host g3134 repo commit e3337dbd
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA L40S, 0 MiB, 46068 MiB 
+splits: annapolis,bayonne,bend,budapest_district5,clovis,gainesville,juneau,laurens_gsv,laurens_mapillary,manual_gold,morgantown,paterson,richmond,sao_paulo
+--- a1_e3: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_a1/a1_e3.pth sha256 b5d1a3634ea09c24
+=== dinov3_107 scoring (job 43502867) 2026-11-24T06:36:23-08:00 host g3053 repo commit e3337dbd
+=== dinov3_107 scoring (job 43502868) 2026-11-24T06:36:33-08:00 host g3064 repo commit e3337dbd
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis,bayonne,bend,budapest_district5,clovis,gainesville,juneau,laurens_gsv,laurens_mapillary,manual_gold,morgantown,paterson,richmond,sao_paulo
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis,bayonne,bend,budapest_district5,clovis,gainesville,juneau,laurens_gsv,laurens_mapillary,manual_gold,morgantown,paterson,richmond,sao_paulo
+--- a1_e4: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_a1/a1_e4.pth sha256 a608e8a1f0a21871
+--- runa_e1: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_runa/runa_e1.pth sha256 e0231879b03fd8fa
+=== dinov3_107 scoring (job 43502869) 2026-11-24T06:38:43-08:00 host g3067 repo commit e3337dbd
+=== dinov3_107 scoring (job 43502871) 2026-11-24T06:38:43-08:00 host g3046 repo commit e3337dbd
+=== dinov3_107 scoring (job 43502870) 2026-11-24T06:38:43-08:00 host g3044 repo commit e3337dbd
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis,bayonne,bend,budapest_district5,clovis,gainesville,juneau,laurens_gsv,laurens_mapillary,manual_gold,morgantown,paterson,richmond,sao_paulo
+--- runa_e2: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_runa/runa_e2.pth sha256 6cefe9f2a2b0fc8d
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis,bayonne,bend,budapest_district5,clovis,gainesville,juneau,laurens_gsv,laurens_mapillary,manual_gold,morgantown,paterson,richmond,sao_paulo
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis,bayonne,bend,budapest_district5,clovis,gainesville,juneau,laurens_gsv,laurens_mapillary,manual_gold,morgantown,paterson,richmond,sao_paulo
+--- runa_e3: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_runa/runa_e3.pth sha256 2c1a21a7f4ba4ca1
+--- runa_e4: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_runa/runa_e4.pth sha256 bf79963db79e69aa
+=== dinov3_107 scoring (job 43502873) 2026-11-24T06:45:06-08:00 host g3098 repo commit e3337dbd
+=== dinov3_107 scoring (job 43502872) 2026-11-24T06:45:13-08:00 host g3047 repo commit e3337dbd
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis,bayonne,bend,budapest_district5,clovis,gainesville,juneau,laurens_gsv,laurens_mapillary,manual_gold,morgantown,paterson,richmond,sao_paulo
+--- runa_e5: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_runa/runa_e5.pth sha256 7ee2093bf13a5a09
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA L40, 0 MiB, 46068 MiB 
+splits: annapolis,bayonne,bend,budapest_district5,clovis,gainesville,juneau,laurens_gsv,laurens_mapillary,manual_gold,morgantown,paterson,richmond,sao_paulo
+--- runa_e6: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_runa/runa_e6.pth sha256 a5fc5e4ff941e34e
+=== dinov3_107 scoring (job 43502874) 2026-11-24T06:47:21-08:00 host g3067 repo commit e3337dbd
+=== dinov3_107 scoring (job 43502875) 2026-11-24T06:47:21-08:00 host g3080 repo commit e3337dbd
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis,bayonne,bend,budapest_district5,clovis,gainesville,juneau,laurens_gsv,laurens_mapillary,manual_gold,morgantown,paterson,richmond,sao_paulo
+--- runa_e7: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_runa/runa_e7.pth sha256 55569ef352a73131
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A100 80GB PCIe, 0 MiB, 81920 MiB 
+splits: annapolis,bayonne,bend,budapest_district5,clovis,gainesville,juneau,laurens_gsv,laurens_mapillary,manual_gold,morgantown,paterson,richmond,sao_paulo
+--- runa_e8: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_runa/runa_e8.pth sha256 6c8c21157d348429
+--- a1_e3 exit=0 splits=14 elapsed=1512s
+=== done 2026-11-24T07:00:42-08:00 status=0
+--- a1_e2 exit=0 splits=14 elapsed=2058s
+=== done 2026-11-24T07:07:43-08:00 status=0
+--- a1_e1 exit=0 splits=14 elapsed=2277s
+=== done 2026-11-24T07:11:18-08:00 status=0
+--- a1_e4 exit=0 splits=14 elapsed=2526s
+=== done 2026-11-24T07:19:45-08:00 status=0
+--- runa_e2 exit=0 splits=14 elapsed=2738s
+=== done 2026-11-24T07:24:36-08:00 status=0
+--- runa_e1 exit=0 splits=14 elapsed=2819s
+=== done 2026-11-24T07:24:39-08:00 status=0
+--- runa_e4 exit=0 splits=14 elapsed=2740s
+=== done 2026-11-24T07:25:38-08:00 status=0
+--- runa_e3 exit=0 splits=14 elapsed=2807s
+=== done 2026-11-24T07:26:45-08:00 status=0
+--- runa_e6 exit=0 splits=14 elapsed=2463s
+=== done 2026-11-24T07:27:35-08:00 status=0
+--- runa_e8 exit=0 splits=14 elapsed=2489s
+=== done 2026-11-24T07:30:04-08:00 status=0
+--- runa_e5 exit=0 splits=14 elapsed=2725s
+=== done 2026-11-24T07:30:52-08:00 status=0
+--- runa_e7 exit=0 splits=14 elapsed=2728s
+=== done 2026-11-24T07:32:56-08:00 status=0

@@ -1,0 +1,40 @@
+X1-lite pass rule (RampNet #107, DINOv3 write-up plan v2, section 3 item 5)
+Written 2026-12-09, BEFORE the two scoring jobs were submitted. Do not edit after submission;
+amend only by appending a dated note below the line at the end.
+
+What runs
+  V2 one-epoch seeds rampnet_s1_best and rampnet_s2_best
+  (/gscratch/makelab/jonf/seedvar/rampnet_s{1,2}_best.pth,
+   sha256 9245b67441f407f917b2cfff6ba22d6f8972b95690d9b820a0cd04bfad415289 and
+          cde8d889539f57cd1c3ce96da0d8cf2135f5013729c2580dad0b245396885e26)
+  re-scored on klone on the nine pre-#132 splits:
+  annapolis, bend, clovis, gainesville, manual_gold, morgantown, paterson, richmond, sao_paulo
+  with the frozen scorer (scripts/analysis/control263_score.slurm -> aug82_score_ckpts.sh ->
+  operating_point_curve.py extract --score-floor 0.05 --min-distance 10, fp32, no TTA),
+  from a clone of RampNet at bbbe0242f7c5e61460befb3a8e0213e001009136, env
+  /gscratch/makelab/jonf/envs/sidewalkcv2, the same submit settings as the 2026-11-24 jobs
+  43517395 / 43517396 except SPLITS (nine splits, set in the submit environment, never through
+  --export) and OUT (score/caches_x1lite).
+
+What it is compared with
+  The makelab2 caches of the same two checkpoints (A40, 2026-09-15/17, torch 2.6.0,
+  timm 1.0.28), committed in RampNet at docs/data/seed_variance_51_135/rampnet_s{1,2}/<split>.json.
+
+PASS if and only if
+  tp, fp and fn at threshold 0.30 AND at threshold 0.55, computed by the repo's frozen matcher
+  on each cache, are identical between the klone cache and the makelab2 cache on every one of
+  the nine splits, for both seeds (2 seeds x 9 splits x 2 thresholds = 36 comparisons, all
+  equal). The rule is on counts at the two thresholds, not on raw peak counts, because a 7e-5
+  score difference can move a peak across the 0.05 storage floor without mattering.
+
+Reporting
+  A pooled F1 difference (over the nine splits, micro-averaged over panos, per seed, at 0.30)
+  up to 0.0005 (a tenth of the smallest V2 seed SD) is reported in one sentence.
+
+FAIL
+  Any count differs, or a pooled F1 difference exceeds 0.0005: stop. Full X1 runs (all nine
+  V2 seeds re-scored on klone) and the klone caches replace the makelab2 ones as the V2 source
+  in the write-up. A job that does not finish all nine splits is neither pass nor fail: it is
+  re-run, not interpreted.
+
+----- amendments (dated, appended only) -----
