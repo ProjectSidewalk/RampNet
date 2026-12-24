@@ -9,4 +9,4 @@ for s in 42 1 2; do for a in T C; do
     dep=; [ $n -ge 3 ] && dep="--dependency=afterany:${prev[$((n - 3))]}"
     j=$(sbatch --parsable $dep --export=ALL,ARM=$a,SEED=$s $D/train.slurm); prev+=($j); ids+=":$j"; n=$((n + 1)); echo "$a seed $s: $j"
 done; done
-sbatch --dependency=afterok$ids $D/score.slurm
+sbatch --array=0-5 --dependency=afterok$ids $D/score.slurm

@@ -15,5 +15,5 @@ It is here so the run can be picked up without re-deriving it. Any change to it 
   positive; recall at the control's precision above 0 (interval); GSV US pool and manual_gold max-F1 no worse
   than -.010; and T beats the UNTRAINED DINOv3 seed it started from by the same +.015 (added after the debate:
   the GSV-only control is known to regress).
-- **Stop:** if the seed-42 pair is below 0 on max-F1, do not run seeds 1 and 2.
+- **Stop:** no interim look. `submit.sh` runs all six and scores once; a miss on any adoption clause ends this lever.
 - **No tuning** on any reviewed split. Rio Linda is never read by this run; Budapest is reported, never gated.
