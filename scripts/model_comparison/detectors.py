@@ -32,8 +32,11 @@ import math
 import os
 import re
 import threading
+import time
+import uuid
 from collections import Counter, namedtuple
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 
 # A pano to run a detector on. image_path points at the native-res JPEG in the
 # bundle's (git-ignored) panos/ dir; RampNet-from-bundle never opens it.
@@ -749,9 +752,11 @@ class _VLMDetector:
         pano = load_pano_image(sample.image_path, self.source_max_edge)
         views = self._views or default_views()
 
-        def run_view(view):
-            return self._raw_detect(equirect_to_perspective(pano, view))
+        def run_view(indexed):
+            i, view = indexed
+            return self._raw_detect_view(i, view, equirect_to_perspective(pano, view))
 
+        views_i = list(enumerate(views))
         if self.concurrency > 1 and len(views) > 1:
             # map() yields in submission order, so the points below come out in
             # VIEW order exactly as the sequential loop produces them. That matters:
@@ -759,9 +764,9 @@ class _VLMDetector:
             # Gemini legs) view order decides which of two overlapping detections
             # survives. The first exception propagates as it would sequentially.
             with ThreadPoolExecutor(max_workers=min(self.concurrency, len(views))) as pool:
-                raws = list(pool.map(run_view, views))
+                raws = list(pool.map(run_view, views_i))
         else:
-            raws = [run_view(view) for view in views]
+            raws = [run_view(iv) for iv in views_i]
         points = []
         for view, raw in zip(views, raws):
             # _parse returns points normalized WITHIN the view; map each back to the pano.
@@ -774,6 +779,11 @@ class _VLMDetector:
 
     def _ensure_ready(self):
         raise NotImplementedError
+
+    def _raw_detect_view(self, index, view, image):
+        """One tiled view's call. The index and geometry are passed so a provider can
+        record per-view output (GeminiDetector's ``raw_out``); the default ignores them."""
+        return self._raw_detect(image)
 
     def _raw_detect(self, image):
         raise NotImplementedError
@@ -818,6 +828,19 @@ CONFIDENCE_INSTRUCTION = (
     " For each box, also give a score from 0 to 100 for how confident you are that it "
     "is a curb ramp. Use the whole range: 50 means you are unsure."
 )
+#: The class the confidence sentence names when no ``target_noun`` is set.
+DEFAULT_TARGET_NOUN = "curb ramp"
+
+
+def confidence_instruction(noun=DEFAULT_TARGET_NOUN):
+    """The confidence sentence for ``noun`` (#274 crosswalk legs, ``--gemini-target-noun``).
+    The default reproduces ``CONFIDENCE_INSTRUCTION`` byte for byte, so no cached #276
+    confidence leg changes key.
+
+    >>> confidence_instruction() == CONFIDENCE_INSTRUCTION
+    True
+    """
+    return CONFIDENCE_INSTRUCTION.replace("is a curb ramp.", f"is a {noun}.")
 # JSON schema for the scored answer. Passed to the SDK as a dict (not a pydantic
 # class) so the schema text that reaches the provider is exactly what the signature
 # records. ``propertyOrdering`` puts the score AFTER the box, so the model commits to
@@ -971,7 +994,9 @@ class GeminiDetector(_VLMDetector):
     def __init__(self, model_id="gemini-3.6-flash", api_key=None, max_edge=None, tile=True,
                  use_vertex=None, project=None, location=None, temperature=None,
                  definition=None, confidence=None, exemplars=None, thinking_level=None,
-                 concurrency=1, debug_dump=None, prompt_opt_dir=None, prompt_body=None):
+                 concurrency=1, debug_dump=None, prompt_opt_dir=None, prompt_body=None,
+                 target_noun=None, raw_out=None, retry_attempts=None, retry_max_delay=None,
+                 labels=None):
         super().__init__(model_id, max_edge, tile=tile, concurrency=concurrency,
                          definition=definition, prompt_opt_dir=prompt_opt_dir,
                          prompt_body=prompt_body)
@@ -1011,9 +1036,36 @@ class GeminiDetector(_VLMDetector):
         self._dump_n = 0
         self._exemplar_items = (load_exemplars(exemplars, prompt_opt_dir)
                                 if exemplars is not None else None)
+        # --gemini-target-noun (#274): the class the confidence sentence names. It reaches
+        # the model only through that sentence, so it needs --gemini-confidence; the
+        # prompt text (and so the signature) records it, and None keeps every key.
+        if target_noun is not None and not self.confidence:
+            raise ValueError("target_noun only changes the confidence instruction; "
+                             "set confidence too")
+        self.target_noun = target_noun
         if self.confidence:
             # instance override of the (possibly re-defined) prompt
-            self.prompt = self.prompt + CONFIDENCE_INSTRUCTION
+            self.prompt = self.prompt + confidence_instruction(target_noun or DEFAULT_TARGET_NOUN)
+
+        # --- #274 run-only knobs. None of these changes what a call answers, so none is
+        # in signature(); all are recorded in run_notes().
+        # raw_out: a JSONL file that gets one line per call (pano id, attempt id, view
+        # index and geometry, build, finish reason, tokens, raw text, parsed boxes) and a
+        # pano_ok flag. Lines are written inside detect(), BEFORE compare.py caches the
+        # pano, so a cached pano always has its raw lines.
+        self.raw_out = raw_out
+        self._attempt = None
+        self._tls = threading.local()
+        self._raw_lock = threading.Lock()
+        # The SDK's retry budget. None = the as-run 5 attempts / 30 s cap.
+        self.retry_attempts = retry_attempts
+        self.retry_max_delay = retry_max_delay
+        # Vertex request labels, so billing can attribute spend to an experiment.
+        self.labels = dict(labels) if labels else None
+        # Every HTTP status the client saw, retries included (the SDK retries 429s
+        # inside one call, so the call itself never shows them).
+        self.http_status_counts = Counter()
+        self._http_options = None
 
     def signature(self):
         """The prompt (and so the definition and the confidence instruction) is
@@ -1051,10 +1103,22 @@ class GeminiDetector(_VLMDetector):
                             else self.temperature),
             "empty_calls": self.empty_calls,
             "malformed_boxes": self.malformed_boxes,
+            "http_status_counts": {str(k): v for k, v in sorted(self.http_status_counts.items())},
         }
         if self.prompt_body is not None:
             notes["prompt_body"] = self.prompt_body
+        if self.target_noun is not None:
+            notes["target_noun"] = self.target_noun
+        # The #274 run-only knobs, named only when set so earlier rows keep their shape.
+        for k in ("retry_attempts", "retry_max_delay", "labels", "raw_out"):
+            if getattr(self, k) is not None:
+                notes[k] = getattr(self, k)
         return notes
+
+    def _count_status(self, response):
+        """httpx response hook: tally every status, retried ones included."""
+        with self._usage_lock:
+            self.http_status_counts[getattr(response, "status_code", None)] += 1
 
     def _ensure_ready(self):
         try:
@@ -1081,8 +1145,12 @@ class GeminiDetector(_VLMDetector):
         http_options = types.HttpOptions(
             timeout=GEMINI_REQUEST_TIMEOUT_MS,
             retry_options=types.HttpRetryOptions(
-                attempts=5, initial_delay=1.0, max_delay=30.0, exp_base=2.0, jitter=1.0,
-                http_status_codes=[408, 429, 500, 502, 503, 504]))
+                attempts=self.retry_attempts or 5, initial_delay=1.0,
+                max_delay=self.retry_max_delay or 30.0, exp_base=2.0, jitter=1.0,
+                http_status_codes=[408, 429, 500, 502, 503, 504]),
+            # Counts every response, retries included (run_notes http_status_counts).
+            client_args={"event_hooks": {"response": [self._count_status]}})
+        self._http_options = http_options
         if self.use_vertex:
             if not self.project:
                 raise RuntimeError(
@@ -1146,6 +1214,9 @@ class GeminiDetector(_VLMDetector):
         if self.thinking_level is not None:
             config.thinking_config = types.ThinkingConfig(
                 thinking_level=self.thinking_level.upper())
+        if self.labels:
+            config.labels = dict(self.labels)
+        t0 = time.perf_counter()
         resp = self._client.models.generate_content(
             model=self.model_id,
             contents=self.build_contents(image),
@@ -1154,6 +1225,9 @@ class GeminiDetector(_VLMDetector):
         self._record_usage(resp)
         answered = boxes_from_gemini_response(resp)
         boxes, n_malformed = well_formed_gemini_boxes(answered)
+        if self._attempt is not None:
+            self._raw_line(resp=resp, boxes=boxes, n_malformed=n_malformed,
+                           call_s=time.perf_counter() - t0)
         # "Empty" is a call that answered nothing; a call whose every box was malformed
         # is counted under malformed_boxes only, so the two ledger counts stay distinct.
         if not answered or n_malformed:
@@ -1163,6 +1237,76 @@ class GeminiDetector(_VLMDetector):
         if self.debug_dump:
             self._dump_call(image, resp, boxes, n_malformed)
         return boxes
+
+    def detect(self, sample):
+        """As the base, plus the raw per-view record when ``raw_out`` is set: every
+        call of this attempt is written, with ``pano_ok``, before the caller can cache
+        the pano. A retry of the same pano is a new attempt with a new id."""
+        if not self.raw_out:
+            return super().detect(sample)
+        attempt = {"pano_id": sample.pano_id, "attempt_id": uuid.uuid4().hex, "lines": []}
+        self._attempt = attempt
+        ok, err = False, None
+        try:
+            out = super().detect(sample)
+            ok = True
+            return out
+        except Exception as e:
+            err = f"{type(e).__name__}: {str(e)[:300]}"
+            raise
+        finally:
+            self._attempt = None
+            self._write_raw(attempt, ok, err)
+
+    def _raw_detect_view(self, index, view, image):
+        self._tls.view = (index, view)
+        try:
+            return self._raw_detect(image)
+        except Exception as e:
+            if self._attempt is not None:
+                self._raw_line(error=f"{type(e).__name__}: {str(e)[:300]}")
+            raise
+        finally:
+            self._tls.view = None
+
+    def _raw_line(self, resp=None, boxes=None, n_malformed=0, call_s=None, error=None):
+        """One call's record, held until the attempt ends (pano_ok is not known yet)."""
+        index, view = getattr(self._tls, "view", None) or (None, None)
+        cands = getattr(resp, "candidates", None) or [] if resp is not None else []
+        fr = getattr(cands[0], "finish_reason", None) if cands else None
+        um = getattr(resp, "usage_metadata", None) if resp is not None else None
+        line = {
+            "pano_id": self._attempt["pano_id"],
+            "attempt_id": self._attempt["attempt_id"],
+            "view_index": index,
+            "view": view._asdict() if view is not None else None,
+            "model_id": self.model_id,
+            "model_version": getattr(resp, "model_version", None) if resp is not None else None,
+            "finish_reason": (getattr(fr, "name", None) or str(fr)) if fr is not None else None,
+            "prompt_tokens": getattr(um, "prompt_token_count", None) if um else None,
+            "candidates_tokens": getattr(um, "candidates_token_count", None) if um else None,
+            "thoughts_tokens": getattr(um, "thoughts_token_count", None) if um else None,
+            "text": getattr(resp, "text", None) if resp is not None else None,
+            "boxes": boxes,
+            "n_malformed": n_malformed,
+            "call_s": round(call_s, 3) if call_s is not None else None,
+            "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "error": error,
+        }
+        with self._raw_lock:
+            self._attempt["lines"].append(line)
+
+    def _write_raw(self, attempt, ok, err):
+        """Append the attempt's lines in view order, LF on every platform. An OSError
+        here propagates, so the pano fails and is not cached without its raw lines."""
+        lines = sorted(attempt["lines"], key=lambda l: (l["view_index"] is None,
+                                                         l["view_index"] or 0))
+        os.makedirs(os.path.dirname(os.path.abspath(self.raw_out)), exist_ok=True)
+        with self._raw_lock, open(self.raw_out, "a", encoding="utf-8", newline="") as f:
+            for l in lines:
+                l["pano_ok"] = ok
+                l["attempt_error"] = err
+                f.write(json.dumps(l, sort_keys=True) + "\n")
 
     def _dump_call(self, image, resp, boxes, n_malformed=0):
         """One JSON (+ the view as JPEG) per call: finish reason, build, token counts,
@@ -2467,6 +2611,23 @@ class VistasDetector(_VLMDetector):
                                min_area_px=self.min_area_px)
 
 
+def parse_labels(spec):
+    """``"k=v,k2=v2"`` -> dict for ``--gemini-labels`` (Vertex request labels), or None.
+
+    >>> parse_labels("experiment=xwalk-274,leg=n1")
+    {'experiment': 'xwalk-274', 'leg': 'n1'}
+    """
+    if not spec:
+        return None
+    out = {}
+    for part in spec.split(","):
+        k, sep, v = part.partition("=")
+        if not sep or not k.strip() or not v.strip():
+            raise ValueError(f"--gemini-labels: expected k=v pairs, got {part!r}")
+        out[k.strip()] = v.strip()
+    return out
+
+
 def parse_model_spec(token):
     """Parse a ``--models`` token into ``(provider, model_id_or_None)``.
 
@@ -2517,7 +2678,12 @@ def build_detector(provider, model_id, records, args):
             exemplars=getattr(args, "gemini_exemplars", None),
             thinking_level=getattr(args, "gemini_thinking_level", None),
             concurrency=getattr(args, "gemini_concurrency", None) or 1,
-            debug_dump=getattr(args, "gemini_debug_dump", None))
+            debug_dump=getattr(args, "gemini_debug_dump", None),
+            target_noun=getattr(args, "gemini_target_noun", None),
+            raw_out=getattr(args, "gemini_raw_out", None),
+            retry_attempts=getattr(args, "gemini_retry_attempts", None),
+            retry_max_delay=getattr(args, "gemini_retry_max_delay", None),
+            labels=parse_labels(getattr(args, "gemini_labels", None)))
     if provider == "claude":
         mid = model_id or args.claude_model
         return mid, ClaudeDetector(

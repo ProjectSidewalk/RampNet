@@ -561,6 +561,9 @@ PROVIDER_DEFAULTS = {
     "gemini_confidence": None,
     "gemini_exemplars": None,
     "gemini_thinking_level": None,
+    # #274 crosswalk legs: the class the confidence sentence names. None = "curb ramp",
+    # the as-run text, so no cached confidence leg changes key.
+    "gemini_target_noun": None,
     "claude_model": "claude-sonnet-5",
     "claude_effort": "low",
     "claude_tool_choice": "auto",
