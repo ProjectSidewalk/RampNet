@@ -36,6 +36,7 @@ if [ ! -f "$W/.ready" ]; then
     done
     touch "$W/.ready"
 fi
+export HF_HOME=$O/hf
 source $O/repo/scripts/openrig/local_env.sh
 cd "$W"
 SPLITS=(sao_paulo laurens_mapillary bayonne juneau budapest_district5 annapolis bend clovis gainesville laurens_gsv morgantown paterson richmond manual_gold)
