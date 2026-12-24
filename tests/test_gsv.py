@@ -181,3 +181,113 @@ def test_render_centres_the_stripe_when_theta_points_at_it():
     equi = _synthetic_equi(stripe_az_deg=25.0)
     persp = gsv.equirectangular_to_perspective(equi, 90, 25.0, 0, 256, 256)
     assert abs(_stripe_centre_column(persp) - 128) <= 3
+
+
+# --------------------------------------------------------------------------- #
+# fetch_panorama never returns a partial panorama
+# --------------------------------------------------------------------------- #
+@pytest.fixture
+def tile_server(monkeypatch):
+    """An 8x4-tile pano behind a fake tile endpoint. ``failures[(x, y)]`` is how
+    many times that tile fails first, and ``failures["how"]`` is the failure:
+    "http 500", "raise" or "truncated". ``failures["calls"]`` lists every request
+    and, as ``("pause", seconds)``, every pause; nothing really sleeps.
+    requests is stubbed to stay off the network, and cv2 so that the resize keeps
+    whole tiles and columns stay countable."""
+    import io
+    import types
+    from PIL import Image
+    calls = []
+    failures = {"how": "http 500", "calls": calls}
+    monkeypatch.setattr(gsv, "time", types.SimpleNamespace(
+        sleep=lambda s: calls.append(("pause", s))))
+
+    class Session:
+        def mount(self, *a):
+            pass
+
+        def get(self, url, **kw):
+            q = dict(kv.split("=") for kv in url.split("?")[1].split("&"))
+            x, y = int(q["x"]), int(q["y"])
+            calls.append((x, y))
+            failing = failures.get((x, y), 0) > 0
+            if failing:
+                failures[(x, y)] -= 1
+                if failures["how"] == "raise":
+                    raise OSError("connection reset")
+                if failures["how"] == "http 500":
+                    return types.SimpleNamespace(status_code=500, content=b"")
+                if failures["how"] != "truncated":
+                    # not an Exception, so fetch_panorama's own except cannot hide it
+                    pytest.fail(f"unknown failure {failures['how']!r}")
+            inside = x < 8 and y < 4
+            buf = io.BytesIO()
+            color = (20 * x + 20, 40 * y + 40, 200) if inside else (0, 0, 0)
+            Image.new("RGB", (512, 512), color).save(buf, format="PNG")
+            body = buf.getvalue()
+            if failing:   # truncated: the header is whole, so Image.open accepts it
+                body = body[:len(body) // 2]
+            return types.SimpleNamespace(status_code=200, content=body)
+
+    requests = types.ModuleType("requests")
+    requests.Session = Session
+    adapters = types.ModuleType("requests.adapters")
+    adapters.HTTPAdapter = lambda **kw: None
+    cv2 = types.ModuleType("cv2")
+    cv2.INTER_LINEAR = cv2.COLOR_RGB2BGR = 1
+    cv2.resize = lambda a, wh, interpolation=None: np.asarray(
+        Image.fromarray(a).resize(wh, Image.NEAREST))
+    cv2.cvtColor = lambda a, code: a[..., ::-1]
+    for name, mod in (("requests", requests), ("requests.adapters", adapters), ("cv2", cv2)):
+        monkeypatch.setitem(sys.modules, name, mod)
+    return failures
+
+
+@pytest.mark.parametrize("how", ["http 500", "raise", "truncated"])
+@pytest.mark.parametrize("tile", [
+    (4, 1), (7, 4), (7, 3), (8, 3),    # probes of the panorama's size
+    (2, 2),                            # one of the other tiles
+])
+def test_a_tile_that_fails_once_is_fetched_again(tile_server, tile, how):
+    whole = gsv.fetch_panorama("P")
+    assert whole.shape == (2048, 4096, 3) and (whole.sum(axis=2) > 0).all()
+    tile_server.update({tile: 1, "how": how})
+    assert np.array_equal(gsv.fetch_panorama("P"), whole)
+
+
+@pytest.mark.parametrize("how", ["http 500", "raise", "truncated"])
+@pytest.mark.parametrize("tile", [(4, 1), (2, 2)])
+def test_a_failing_tile_is_tried_exactly_twice(tile_server, tile, how):
+    tile_server.update({tile: 99, "how": how})
+    assert gsv.fetch_panorama("P") is None
+    assert tile_server["calls"].count(tile) == 2
+
+
+def test_a_healthy_tile_is_requested_once_with_no_pause(tile_server):
+    assert gsv.fetch_panorama("P") is not None
+    probed_past_the_edge = {(7, 4), (8, 3)}
+    grid = {(x, y) for x in range(8) for y in range(4)}
+    assert sorted(tile_server["calls"]) == sorted(grid | probed_past_the_edge)
+
+
+def test_there_is_a_pause_before_the_second_try(tile_server):
+    tile_server[(4, 1)] = 99
+    assert gsv.fetch_panorama("P") is None
+    assert gsv.TILE_RETRY_PAUSE_S > 0
+    assert tile_server["calls"] == [(4, 1), ("pause", gsv.TILE_RETRY_PAUSE_S), (4, 1)]
+
+
+def test_the_fixture_refuses_an_unknown_failure(tile_server):
+    tile_server.update({(2, 2): 1, "how": "truncatd"})
+    with pytest.raises(pytest.fail.Exception, match="truncatd"):
+        gsv.fetch_panorama("P")
+
+
+@pytest.mark.parametrize("lost", [
+    [(2, 2)],                          # was a black hole in the image
+    [(x, 0) for x in range(8)],        # was cropped off, and the rest stretched
+    [(7, 3)],                          # was taken for the right edge; one column lost
+])
+def test_a_panorama_with_a_lost_tile_is_none(tile_server, lost):
+    tile_server.update({xy: 99 for xy in lost})
+    assert gsv.fetch_panorama("P") is None
