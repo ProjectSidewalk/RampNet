@@ -10,14 +10,13 @@ that is not in the repo. ``download_dataset.py`` now imports these functions
 from here, so there is still exactly one definition of each.
 
 The edits in the move are import wiring — ``cv2``, ``requests``, and
-``torch`` are imported lazily inside the functions that need them, because
-``requirements-dev.txt`` deliberately excludes ``cv2``/``requests`` and the
-test suite imports this module for its pure geometry helpers — plus ONE
+``torch`` are imported lazily inside the functions that need them, so the
+pure geometry helpers can be imported without any of them — plus ONE
 behavioural fix: the tile request now sends ``USER_AGENT`` (see its comment;
 the endpoint began refusing the python-requests default, so the verbatim code
 had stopped working at all). A second fix came later (2026-12): a pano with a
-tile that cannot be fetched returns ``None`` instead of an image with a black
-hole or a stretched frame. Everything else — tile endpoint, dimension
+tile that cannot be fetched and decoded in two tries returns ``None`` instead
+of an image with a black hole or a stretched frame. Everything else — tile endpoint, dimension
 probing, the 4096x2048 resize, **the BGR return**, the grid_sample projection
 — is byte-for-byte the production behaviour.
 
@@ -38,6 +37,7 @@ Conventions callers must know (they have bitten before):
 """
 import io
 import math
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -52,6 +52,8 @@ from PIL import Image
 # and without it fetch_panorama returns None for every panorama in existence.
 USER_AGENT = "RampNet-sourcing/1.0 (+https://github.com/ProjectSidewalk/RampNet)"
 
+TILE_RETRY_PAUSE_S = 0.5   # before a failed tile's second and last try
+
 
 def heading_to_azimuth(heading_degrees):
     heading_degrees %= 360
@@ -64,7 +66,7 @@ def fetch_panorama(pano_id):
     import requests
     from requests.adapters import HTTPAdapter
 
-    def _fetch_tile(x, y, zoom=3):
+    def _fetch_tile_once(x, y, zoom=3):
         url = f"https://streetviewpixels-pa.googleapis.com/v1/tile?cb_client=maps_sv.tactile&panoid={pano_id}&x={x}&y={y}&zoom={zoom}"
         try:
             s = requests.Session()
@@ -72,11 +74,22 @@ def fetch_panorama(pano_id):
             response = s.get(url, timeout=20,
                              headers={"User-Agent": USER_AGENT})
             if response.status_code == 200:
-                return x, y, Image.open(io.BytesIO(response.content))
+                tile = Image.open(io.BytesIO(response.content))
+                tile.load()   # open() is lazy: a truncated body must fail here, not at paste
+                return x, y, tile
             return x, y, None
         except Exception as e:
             print(f"Error fetching tile for pano {pano_id}, x={x}, y={y}: {e}")
             return x, y, None
+
+    def _fetch_tile(x, y):
+        """``(x, y, tile)``; the tile is None if it failed twice. The retry is here so that
+        it also covers the tiles that probe the panorama's size."""
+        result = _fetch_tile_once(x, y)
+        if result[2] is None:
+            time.sleep(TILE_RETRY_PAUSE_S)
+            result = _fetch_tile_once(x, y)
+        return result
 
     def _is_black_tile(tile):
         if tile is None:
@@ -117,20 +130,17 @@ def fetch_panorama(pano_id):
             y += 1
 
     def _fetch_remaining_tiles(max_x, max_y, existing_tiles):
-        """Every tile of the grid, or None if some still fail after a second try. A missing
+        """Every tile of the grid, or None if any could not be fetched. A missing
         tile used to be pasted as black, with no error, and a missing edge row or column was
         then cropped off and the rest stretched, moving every feature."""
         tiles_cache = existing_tiles.copy()
         wanted = [(x, y) for x in range(max_x + 1) for y in range(max_y + 1)]
-        for _ in range(2):
-            missing = [xy for xy in wanted if tiles_cache.get(xy) is None]
-            if not missing:
-                break
-            with ThreadPoolExecutor(max_workers=50) as executor:
-                for x, y, tile in executor.map(lambda xy: _fetch_tile(*xy), missing):
-                    if tile is not None:
-                        tiles_cache[(x, y)] = tile
-        missing = [xy for xy in wanted if tiles_cache.get(xy) is None]
+        with ThreadPoolExecutor(max_workers=50) as executor:
+            unfetched = [xy for xy in wanted if xy not in tiles_cache]
+            for x, y, tile in executor.map(lambda xy: _fetch_tile(*xy), unfetched):
+                if tile is not None:
+                    tiles_cache[(x, y)] = tile
+        missing = [xy for xy in wanted if xy not in tiles_cache]
         if missing:
             print(f"Pano {pano_id}: {len(missing)} of {len(wanted)} tiles could not be "
                   f"fetched; not returning a partial panorama")

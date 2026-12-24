@@ -189,12 +189,16 @@ def test_render_centres_the_stripe_when_theta_points_at_it():
 @pytest.fixture
 def tile_server(monkeypatch):
     """An 8x4-tile pano behind a fake tile endpoint. ``failures[(x, y)]`` is how
-    many times that tile fails first. cv2 and requests are stubbed because CI
-    has neither; the stub resize keeps whole tiles, so columns stay countable."""
+    many times that tile fails first, and ``failures["how"]`` is the failure:
+    "http 500", "raise" or "truncated". ``failures["calls"]`` lists every request.
+    requests is stubbed to stay off the network, and cv2 so that the resize keeps
+    whole tiles and columns stay countable. The pause before a retry is off."""
     import io
     import types
     from PIL import Image
-    failures = {}
+    calls = []
+    failures = {"how": "http 500", "calls": calls}
+    monkeypatch.setattr(gsv, "TILE_RETRY_PAUSE_S", 0)
 
     class Session:
         def mount(self, *a):
@@ -203,14 +207,22 @@ def tile_server(monkeypatch):
         def get(self, url, **kw):
             q = dict(kv.split("=") for kv in url.split("?")[1].split("&"))
             x, y = int(q["x"]), int(q["y"])
-            if failures.get((x, y), 0) > 0:
+            calls.append((x, y))
+            failing = failures.get((x, y), 0) > 0
+            if failing:
                 failures[(x, y)] -= 1
-                return types.SimpleNamespace(status_code=500, content=b"")
+                if failures["how"] == "raise":
+                    raise OSError("connection reset")
+                if failures["how"] == "http 500":
+                    return types.SimpleNamespace(status_code=500, content=b"")
             inside = x < 8 and y < 4
             buf = io.BytesIO()
             color = (20 * x + 20, 40 * y + 40, 200) if inside else (0, 0, 0)
             Image.new("RGB", (512, 512), color).save(buf, format="PNG")
-            return types.SimpleNamespace(status_code=200, content=buf.getvalue())
+            body = buf.getvalue()
+            if failing:   # truncated: the header is whole, so Image.open accepts it
+                body = body[:len(body) // 2]
+            return types.SimpleNamespace(status_code=200, content=body)
 
     requests = types.ModuleType("requests")
     requests.Session = Session
@@ -226,11 +238,24 @@ def tile_server(monkeypatch):
     return failures
 
 
-def test_a_tile_that_fails_once_is_fetched_again(tile_server):
+@pytest.mark.parametrize("how", ["http 500", "raise", "truncated"])
+@pytest.mark.parametrize("tile", [
+    (4, 1), (7, 4), (7, 3), (8, 3),    # probes of the panorama's size
+    (2, 2),                            # one of the other tiles
+])
+def test_a_tile_that_fails_once_is_fetched_again(tile_server, tile, how):
     whole = gsv.fetch_panorama("P")
     assert whole.shape == (2048, 4096, 3) and (whole.sum(axis=2) > 0).all()
-    tile_server[(2, 2)] = 1
+    tile_server.update({tile: 1, "how": how})
     assert np.array_equal(gsv.fetch_panorama("P"), whole)
+
+
+@pytest.mark.parametrize("how", ["http 500", "raise", "truncated"])
+@pytest.mark.parametrize("tile", [(4, 1), (2, 2)])
+def test_a_failing_tile_is_tried_exactly_twice(tile_server, tile, how):
+    tile_server.update({tile: 99, "how": how})
+    assert gsv.fetch_panorama("P") is None
+    assert tile_server["calls"].count(tile) == 2
 
 
 @pytest.mark.parametrize("lost", [
