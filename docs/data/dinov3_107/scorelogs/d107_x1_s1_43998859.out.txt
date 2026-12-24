@@ -1,0 +1,9 @@
+job 43998859 restarts 0 node g3071 labels: rampnet_s1_best
+NVIDIA A40, 46068 MiB
+=== seedvar scoring (job 43998859) 2026-12-09T19:19:36-08:00 host g3071 repo commit bbbe024
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis,bend,clovis,gainesville,manual_gold,morgantown,paterson,richmond,sao_paulo
+--- rampnet_s1_best: /gscratch/makelab/jonf/seedvar/rampnet_s1_best.pth sha256 9245b67441f407f9
+--- rampnet_s1_best exit=0 splits=9 elapsed=4101s
+=== done 2026-12-09T20:52:05-08:00 status=0

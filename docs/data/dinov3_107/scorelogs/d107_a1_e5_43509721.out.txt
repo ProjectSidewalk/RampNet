@@ -1,0 +1,9 @@
+job 43509721 restarts 0 node g3051 labels: a1_e5
+NVIDIA A40, 46068 MiB
+=== dinov3_107 scoring (job 43509721) 2026-11-24T14:31:18-08:00 host g3051 repo commit e3337dbd
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A40, 0 MiB, 46068 MiB 
+splits: annapolis,bayonne,bend,budapest_district5,clovis,gainesville,juneau,laurens_gsv,laurens_mapillary,manual_gold,morgantown,paterson,richmond,sao_paulo
+--- a1_e5: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_a1/a1_e5.pth sha256 0a2872651f92128b
+--- a1_e5 exit=0 splits=14 elapsed=2957s
+=== done 2026-11-24T15:25:48-08:00 status=0

@@ -1,0 +1,9 @@
+job 43517402 restarts 0 node g3086 labels: rampnet_s8_best
+NVIDIA A100 80GB PCIe, 81920 MiB
+=== seedvar scoring (job 43517402) 2026-11-24T18:28:42-08:00 host g3086 repo commit e3337dbd
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA A100 80GB PCIe, 0 MiB, 81920 MiB 
+splits: bayonne,budapest_district5,juneau,laurens_gsv,laurens_mapillary
+--- rampnet_s8_best: /gscratch/makelab/jonf/seedvar/rampnet_s8_best.pth sha256 5e483a3fae467daf
+--- rampnet_s8_best exit=0 splits=5 elapsed=599s
+=== done 2026-11-24T18:40:14-08:00 status=0

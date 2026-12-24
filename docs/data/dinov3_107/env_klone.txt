@@ -1,0 +1,9 @@
+Sun Dec 13 20:01:28 PST 2026
+drwxr-sr-x 11 jfroehli makelab 8192 2026-08-16 06:50:02.492267000 -0700 /gscratch/makelab/jonf/envs/sidewalkcv2/lib/python3.1/site-packages/timm
+drwxr-sr-x  3 jfroehli makelab  512 2026-08-16 06:49:05.837882000 -0700 /gscratch/makelab/jonf/envs/sidewalkcv2/lib/python3.1/site-packages/timm-1.0.28.dist-info
+drwxr-sr-x 63 jfroehli makelab 8192 2026-08-16 06:49:04.234559000 -0700 /gscratch/makelab/jonf/envs/sidewalkcv2/lib/python3.1/site-packages/torch
+drwxr-sr-x  2 jfroehli makelab  512 2026-08-16 06:49:03.102993000 -0700 /gscratch/makelab/jonf/envs/sidewalkcv2/lib/python3.1/site-packages/torch-2.6.0.dist-info
+drwxr-sr-x 11 jfroehli makelab 8192 2026-08-16 06:50:02.492267000 -0700 /gscratch/makelab/jonf/envs/sidewalkcv2/lib/python3.10/site-packages/timm
+drwxr-sr-x  3 jfroehli makelab  512 2026-08-16 06:49:05.837882000 -0700 /gscratch/makelab/jonf/envs/sidewalkcv2/lib/python3.10/site-packages/timm-1.0.28.dist-info
+drwxr-sr-x 63 jfroehli makelab 8192 2026-08-16 06:49:04.234559000 -0700 /gscratch/makelab/jonf/envs/sidewalkcv2/lib/python3.10/site-packages/torch
+drwxr-sr-x  2 jfroehli makelab  512 2026-08-16 06:49:03.102993000 -0700 /gscratch/makelab/jonf/envs/sidewalkcv2/lib/python3.10/site-packages/torch-2.6.0.dist-info

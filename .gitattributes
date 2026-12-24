@@ -175,3 +175,8 @@ analysis_out/stage1_crosswalk_detector_274/hardneg/s6_eval/** text eol=lf
 analysis_out/stage1_crosswalk_detector_274/hardneg/confirm_s3/*/draw.txt text eol=lf
 analysis_out/stage1_crosswalk_detector_274/hardneg/confirm_s3/ps_labels/panos.txt text eol=lf
 analysis_out/stage1_crosswalk_detector_274/hardneg/s5_inputs/juneau_*_draw.txt text eol=lf
+# #107 DINOv3 backbone write-up: the caches, klone logs and as-run scripts are hash-pinned in
+# docs/data/dinov3_107/SHA256SUMS and kept exactly as klone wrote them, and
+# dinov3_107.py --check compares results.json, results.md and the figure CSVs it writes (LF).
+docs/data/dinov3_107/** -text
+docs/dinov3_backbone_107.md text eol=lf
