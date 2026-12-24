@@ -1,7 +1,8 @@
 # Pre-registration: seed 1 DINOv3 against the released RampNet on Rio Linda
 
-Written 2026-12-24 by Claude Opus 5.6 (claude-opus-5-6), overnight, for Jon Froehlich. DRAFT until the
-commit that says "frozen". No DINOv3 or retrained-V2 score on Rio Linda or Lyon existed when it was written: none
+Written 2026-12-24 by Claude Opus 5.6 (claude-opus-5-6), overnight, for Jon Froehlich. Frozen after
+one critique by a Fable agent, whose four points were all taken: the MIXED row, the yardstick of ordinary false detections,
+the second version of the 15 unsure rolled corners, and the rule that the least favourable outcome governs. No DINOv3 or retrained-V2 score on Rio Linda or Lyon existed when it was written: none
 was found in this repo, on klone or on the Mac. The released model's 0.55 detections and their verdicts did exist and
 were read.
 
@@ -64,11 +65,12 @@ detections). All 125 are a secondary read.
 | outcome | condition | meaning for adoption |
 |---|---|---|
 | BETTER | dF interval above 0 and dR point above 0 | The gain carries to an unseen camera. Advice stands: use it for new open-camera towns. |
+| MIXED | dF interval above 0 and dR interval below 0 | The gain is a threshold effect. Advice weakened as for UNDECIDED with a point below 0. |
 | WORSE | dF interval or dR interval below 0 | Withdraw the advice until the three-town test. |
 | NO USEFUL GAIN | dF interval's upper end below +0.02 | The gain does not carry here; adopt only where measured. |
 | UNDECIDED | anything else | See below. |
 
-Rows are checked in the order BETTER, WORSE, NO USEFUL GAIN. UNDECIDED with both points above 0 leaves the advice as it is,
+Rows are checked in the order BETTER, MIXED, WORSE, NO USEFUL GAIN. UNDECIDED with both points above 0 leaves the advice as it is,
 with the three-town test still the deciding one. UNDECIDED with either point at or below 0 weakens it: no wider use
 before that test. An upper end below +0.054 also rules out, here, a gain as large as the three-town mean.
 
@@ -82,24 +84,32 @@ ramps; Rio Linda has 132 in the primary set, so expect wider. A true gain of +0.
 - **Three borderline detections:** `2437175733372908`[0] and `1670916487228193`[0] (now true; flipped, false) and
   `1408697707119700`[3] (now false; flipped, true; `top` stratum, so it moves only the 125-panorama read).
 
-The headline is given under both driveway answers with the three as committed. All 2 x 8 combinations, and the committed file
-as it is, are also scored. If the outcome differs between any of them, the result is "depends on the open verdicts".
+- **Rolled corners that Jon marked but the released model had not flagged:** 15 (14 in the primary set) are still "unsure", so a
+  detection there is dropped, while the 20 it had flagged are false. That charges the released model for rolled corners and
+  forgives another model. In the second version these 15 are not ignored, so a detection there is false, as the ruling implies.
+
+The headline is given under both driveway answers with the rest as committed. All 2 x 8 x 2 combinations, and the committed
+file as it is, are also scored. If the outcome differs between any of them, the result is "depends on the open verdicts", and
+**the least favourable outcome governs the advice** until Jon rules.
 
 ## Rolled curbs
 
 Does seed 1 fire more or less often on rolled corners? Points: the 20 detections set to false under the ruling, and the 15
 unsure missed marks that `rolled_curb_causes.json` reads as `rolled_curb`; 35 in all. The first 20 were **picked because the released
-model fired on them**, so any other model will tend to fire on fewer, even one no better. Two protections:
+model fired on them**, so any other model will tend to fire on fewer, even one no better. Three protections:
 
 - the released model is compared on all 35, and seed 1 is also compared with the mean of the three retrained V2 models,
   which had no part in the picking;
-- the same drop is shown for the released model's true detections at 0.55.
+- the released model's ordinary false detections are the yardstick: on the eight open towns already scored, seed 1 repeats at
+  0.30 only 63 of 103 of the released model's false detections at 0.55. The share of the 20 it repeats is
+  compared with that. Shares for true detections and Rio Linda's other false detections are also shown.
 
 A point is fired on when a detection at 0.30 or above, not matched to a ramp, lies within 0.022. Counts at 0.55 and at the
 threshold where seed 1 finds as many ramps as the released model does at 0.30 are secondary.
 
-- **FEWER** (or **MORE**): seed 1 minus released on the 35, and seed 1 minus the V2 mean on the 35, both have intervals
-  below (above) 0.
+- **FEWER:** seed 1 minus released on the 35, seed 1 minus the V2 mean on the 35, and the repeated share of the 20 minus the
+  towns' share all have intervals below 0.
+- **MORE:** the first two have intervals above 0 (the picking works against this, so no yardstick is needed).
 - Otherwise: **no resolved difference**, with the counts given.
 
 Rolled corners were only partly marked, by one rater, so no rate for Rio Linda as a whole follows.

@@ -33,8 +33,15 @@ def xy(d):
     return (d['x_normalized'], d['y_normalized']) if 'x_normalized' in d else (d['x'], d['y'])
 
 
-def ground_truth(rec, ver, driveway=None, flips=()):
-    """{pano: (ramps, ignore points)}. driveway: None = as committed, True = counts, False = does not count."""
+def rolled_marks(causes):
+    return {(c['pano'], c['index']) for c in causes if c['kind'] == 'unsure_missed' and c['cause'] == 'rolled_curb'}
+
+
+def ground_truth(rec, ver, driveway=None, flips=(), false_marks=()):
+    """{pano: (ramps, ignore points)}. driveway: None = as committed, True = counts, False = does not count.
+
+    false_marks: unsure missed marks to stop ignoring, so that a detection there is false.
+    """
     out = {}
     for p, e in ver.items():
         gt, ig = [], []
@@ -45,7 +52,8 @@ def ground_truth(rec, ver, driveway=None, flips=()):
                 v = driveway
             if v is True: gt.append(xy(d))
             elif v == 'unsure': ig.append(xy(d))
-        for m in e['missed']:
+        for i, m in enumerate(e['missed']):
+            if (p, i) in false_marks: continue
             u = bool(m.get('unsure'))
             if p == DRIVEWAY and driveway is not None:
                 if not driveway: continue
@@ -120,6 +128,7 @@ def compare(curves, W, ref='released'):
 def outcome(r):
     f, q = r['F1@.30'], r['R@equalP']
     if f[1] > 0 and q[0] > 0: return 'BETTER'
+    if f[1] > 0 and q[2] < 0: return 'MIXED'
     if f[2] < 0 or q[2] < 0: return 'WORSE'
     if f[2] < .02: return 'NO USEFUL GAIN'
     return 'UNDECIDED, both points above 0' if f[0] > 0 and q[0] > 0 else 'UNDECIDED, a point at or below 0'
@@ -129,23 +138,41 @@ def load(path):
     return {str(p['pano']): p for p in json.load(open(path))['panos']}
 
 
-def rolled(preds, rec, ver, causes, W, ids):
+def false_kept(stored):
+    """Per pano of the 8 scored towns: released false detections at 0.55, and those seed 1 repeats at 0.30."""
+    n, k = [], []
+    for s in OPEN8:
+        a, b = load(f'{stored}/released/{s}.json'), load(f'{stored}/dino_s1/{s}.json')
+        for p in sorted(a):
+            g = a[p]['gt']['gt_points'], a[p]['gt']['ignore_points']
+            F = [z for c, t, z in match(a[p]['preds'], *g) if not t and c >= .55]
+            if F:
+                D = unmatched(b[p]['preds'], T, g); n.append(len(F)); k.append(sum(any(dist(z, q) < R for z in D) for q in F))
+    return np.array(n), np.array(k)
+
+
+def unmatched(preds, th, g):
+    """Detections at th or above that no ramp claims (those by an unsure mark included)."""
+    kept = [z for z in preds if z[2] >= th]; hit = {tuple(z) for _, t, z in match(kept, *g) if t}
+    return [z for z in kept if tuple(z) not in hit]
+
+
+def rolled(preds, rec, ver, causes, W, ids, stored=None):
     gt = ground_truth(rec, ver); notes = json.load(open(f'{REPO}/benchmark/{SPLIT}/verdicts.json'))['review_notes']['caveats'][0]
     A = [(p, i) for p in ver for i in range(len(rec[p])) if f'{p}[{i}]' in notes]
-    M = [(c['pano'], c['index']) for c in causes if c['kind'] == 'unsure_missed' and c['cause'] == 'rolled_curb']
+    M = sorted(rolled_marks(causes))
     assert len(A) == 20 and all(ver[p]['dets'][i] is False for p, i in A) and len(M) == 15
     pts = [(p, xy(rec[p][i]), 'det') for p, i in A] + [(p, xy(ver[p]['missed'][i]), 'mark') for p, i in M]
+    other = [(p, xy(rec[p][i])) for p in ver for i, v in enumerate(ver[p]['dets']) if v is False and (p, i) not in A]
     true = [(p, xy(rec[p][i])) for p in ver for i, v in enumerate(ver[p]['dets']) if v is True]
-    pos = {p: k for k, p in enumerate(ids)}; one = np.ones(len(ids)); out = {'n_det': 20, 'n_mark': 15, 'n_true': len(true)}
+    pos = {p: k for k, p in enumerate(ids)}; one = np.ones(len(ids)); out = {'n_det': 20, 'n_mark': 15, 'n_true': len(true), 'n_other_false': len(other)}
     curves = {m: Curve([(pr[p]['preds'], *gt[p]) for p in ids]) for m, pr in preds.items()}
 
     def fire(m, th, points):
         """Per-pano count of points with an unmatched detection at th or above within R."""
         n = np.zeros(len(ids)); mt = {}
         for p, q, *_ in points:
-            if p not in mt:
-                kept = [z for z in preds[m][p]['preds'] if z[2] >= th]
-                hit = {tuple(z[2]) for z in match(kept, *gt[p]) if z[1]}; mt[p] = [z for z in kept if tuple(z) not in hit]
+            if p not in mt: mt[p] = unmatched(preds[m][p]['preds'], th, gt[p])
             n[pos[p]] += any(dist(z, q) < R for z in mt[p])
         return n
 
@@ -157,13 +184,20 @@ def rolled(preds, rec, ver, causes, W, ids):
         for m in preds:
             h = [any(dist(z, q) < R and z[2] >= ths[m] for z in preds[m][p]['preds']) for p, q in true]
             r[m] = {'threshold': round(ths[m], 4), 'all35': int(F[m].sum()), 'det20': int(fire(m, ths[m], pts[:20]).sum()),
-                    'mark15': int(fire(m, ths[m], pts[20:]).sum()), 'true_dets_fired': int(sum(h)),
+                    'mark15': int(fire(m, ths[m], pts[20:]).sum()), 'true_dets_fired': int(sum(h)), 'other_false_fired': int(fire(m, ths[m], other).sum()),
                     'false_total': int(((curves[m].t == 0) & (curves[m].c >= ths[m])).sum())}
         for lab, ref in (('s1_minus_released', F['released']), ('s1_minus_v2_mean', np.mean([F[v] for v in V2], 0))):
             d = F['dino_s1'] - ref; r[lab] = [round(float(d @ one), 2), *ci(W @ d)]
         out[name] = r
     a, b = out['at 0.30']['s1_minus_released'], out['at 0.30']['s1_minus_v2_mean']
-    out['reading'] = 'FEWER' if a[2] < 0 and b[2] < 0 else 'MORE' if a[1] > 0 and b[1] > 0 else 'no resolved difference'
+    c = [0, -1, 0]
+    if stored:   # is the loss on the 20 larger than the ordinary loss on the released model's false detections?
+        n, k = false_kept(stored); f20 = fire('dino_s1', T, pts[:20]); c20 = np.zeros(len(ids))
+        for p, *_ in pts[:20]: c20[pos[p]] += 1
+        Wf = boot(['f'] * len(n)); u = (W @ f20) / np.maximum(W @ c20, 1e-9) - (Wf @ k) / (Wf @ n)
+        c = [round(float(f20.sum() / 20 - k.sum() / n.sum()), 4), *ci(u)]
+        out['kept share: rolled 20 minus other towns false'] = {'rolled': f'{int(f20.sum())}/20', 'towns': f'{k.sum()}/{n.sum()}', 'difference': c}
+    out['reading'] = 'FEWER' if a[2] < 0 and b[2] < 0 and c[2] < 0 else 'MORE' if a[1] > 0 and b[1] > 0 else 'no resolved difference'
     return out
 
 
@@ -212,13 +246,13 @@ def run(a):
     combos = {}
     for d in (True, False):
         for k in range(4):
-            for fl in itertools.combinations(BORDER, k):
-                r = read(unb, ['released', 'dino_s1'], driveway=d, flips=set(fl))
-                combos[f'driveway={d} flips={[f"{p}[{i}]" for p, i in fl]}'] = [r['outcome'], r['dino_s1']['F1@.30'], r['dino_s1']['R@equalP']]
+            for fl, mk in itertools.product(itertools.combinations(BORDER, k), (False, True)):
+                r = read(unb, ['released', 'dino_s1'], driveway=d, flips=set(fl), false_marks=rolled_marks(causes) if mk else ())
+                combos[f'driveway={d} rolled_marks_false={mk} flips={[f"{p}[{i}]" for p, i in fl]}'] = [r['outcome'], r['dino_s1']['F1@.30'], r['dino_s1']['R@equalP']]
     res['combinations'] = combos
     seen = {v[0] for v in combos.values()} | {res['as committed']['outcome']}
-    res['OUTCOME'] = seen.pop() if len(seen) == 1 else f'depends on the open verdicts: {sorted(seen)}'
-    res['rolled'] = rolled(preds, rec, ver, causes, boot(['a'] * len(ids)), ids)
+    res['OUTCOME'] = seen.pop() if len(seen) == 1 else f'depends on the open verdicts: {sorted(seen)}; the least favourable governs'
+    res['rolled'] = rolled(preds, rec, ver, causes, boot(['a'] * len(ids)), ids, a.stored)
     pool = {m: [] for m in ('released', 'dino_s1')}; st = []
     for s in OPEN8 + [SPLIT]:
         for m in pool:
@@ -238,6 +272,7 @@ def selftest():
     assert sum(len(g[p][0]) for p in ids if ver[p]['group'] != 'top') == 132
     assert sum(len(v[0]) for v in ground_truth(rec, ver, driveway=True).values()) == 163
     assert sum(len(v[0]) for v in ground_truth(rec, ver, flips=set(BORDER)).values()) == 160
+    assert sum(len(v[1]) for v in g.values()) - sum(len(v[1]) for v in ground_truth(rec, ver, false_marks=rolled_marks(causes)).values()) == 15
     stored = {p: {'preds': [[*xy(d), d['confidence']] for d in rec[p]]} for p in ids}
     c = Curve([(stored[p]['preds'], *g[p]) for p in ids]); s = c.summary(np.ones(125))
     # the review counts 109 of 161; two false detections also sit within 0.022 of a missed ramp and take it, as in every split
