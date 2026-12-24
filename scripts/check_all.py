@@ -398,6 +398,13 @@ REGISTRY: list = [
             "analysis_out/verifier_258/candidates/", "analysis_out/verifier_258/validator_scores/",
             "analysis_out/verifier_258/validator_scores_4096/", "analysis_out/op_cache/",
             "scripts/analysis/open_rig_misses_258.py") + GT),
+    E("rolled_curb_validator_258", (AN + "rolled_curb_validator_258.py", "--check"),
+      "the pre-registered Rio Linda read (#258: gate, stratified AUC, shipped cut vs matched "
+      "threshold, outcome row) re-derives byte-identical from the committed table and scores",
+      pins=("analysis_out/verifier_258_rio_linda/",
+            "analysis_out/verifier_258/candidates/laurens_mapillary.json",
+            "analysis_out/verifier_258/validator_scores/laurens_mapillary.json",
+            "scripts/analysis/validator_auc_258.py", "scripts/analysis/validator_fusion_258.py")),
     E("cascade_cost_35", (AN + "cascade_cost_35.py", "--check"),
       "every per-pair cascade file regenerates byte-identical from its recorded args (#35)",
       # ~400 s on the desktop, ~5 min on a GitHub runner: in --ci, since the job runs in

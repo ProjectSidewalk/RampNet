@@ -180,3 +180,7 @@ analysis_out/stage1_crosswalk_detector_274/hardneg/s5_inputs/juneau_*_draw.txt t
 # dinov3_107.py --check compares results.json, results.md and the figure CSVs it writes (LF).
 docs/data/dinov3_107/** -text
 docs/dinov3_backbone_107.md text eol=lf
+
+# #258 on Rio Linda: the frozen plan's sha256 is quoted, the scores carry the table's sha256, and
+# rolled_curb_validator_258.py --check compares rolled_curb.json byte for byte. All are LF.
+analysis_out/verifier_258_rio_linda/** text eol=lf

@@ -792,3 +792,5 @@ analysis_out/verifier_258/validator_scores/*
 !analysis_out/verifier_258/validator_scores_4096/
 analysis_out/verifier_258/validator_scores_4096/*
 !analysis_out/verifier_258/validator_scores_4096/*.json
+# The pre-registered Rio Linda read (scripts/analysis/rolled_curb_validator_258.py).
+!analysis_out/verifier_258_rio_linda/
