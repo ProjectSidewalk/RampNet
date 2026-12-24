@@ -1,0 +1,305 @@
+pano,gt_index,x,y,gt_origin,n_v_found,n_d_found
+annapolis/1005430537402761,6,0.894531,0.570312,confirmed V2 detection,8,0
+annapolis/1027083038026430,0,0.565455,0.513838,reviewer mark,8,0
+annapolis/1066275427712945,2,0.135742,0.646484,confirmed V2 detection,9,0
+annapolis/1066275427712945,3,0.955633,0.543646,reviewer mark,2,0
+annapolis/1417173041993097,9,0.592039,0.52636,reviewer mark,8,0
+annapolis/2087242684945790,2,0.151367,0.648438,confirmed V2 detection,8,0
+annapolis/270044664458604,3,0.26383,0.539721,reviewer mark,8,0
+annapolis/310957541571911,2,0.916992,0.570312,confirmed V2 detection,6,0
+annapolis/317716534218426,3,0.60197,0.51747,reviewer mark,3,0
+annapolis/705263804809661,1,0.761719,0.615234,confirmed V2 detection,7,0
+annapolis/869773754548856,1,0.038548,0.537926,reviewer mark,8,0
+annapolis/874414166619589,1,0.62793,0.583984,confirmed V2 detection,8,0
+annapolis/877430540067191,1,0.479492,0.507812,confirmed V2 detection,8,0
+bayonne/0c510a43-e9aa-407b-bc5d-d23d378d902d,2,0.448043,0.534503,reviewer mark,4,0
+bayonne/2157f981-fcbb-4b0d-82a2-70eabd2cff24,0,0.910156,0.523438,confirmed V2 detection,8,0
+bayonne/2157f981-fcbb-4b0d-82a2-70eabd2cff24,2,0.420981,0.544209,reviewer mark,3,0
+bayonne/2157f981-fcbb-4b0d-82a2-70eabd2cff24,3,0.365966,0.53704,reviewer mark,2,0
+bayonne/2157f981-fcbb-4b0d-82a2-70eabd2cff24,4,0.742222,0.560606,reviewer mark,3,0
+bayonne/2157f981-fcbb-4b0d-82a2-70eabd2cff24,5,0.827071,0.536364,reviewer mark,9,0
+bayonne/2873e2ea-389e-4b8a-beb1-9515957db8ba,0,0.125657,0.566263,reviewer mark,4,0
+bayonne/30c26173-8944-4623-a1bc-a5af84ffb4a5,1,0.052525,0.529899,reviewer mark,6,0
+bayonne/47e29c76-15f1-462a-a34c-db9d49ce800a,1,0.12793,0.537109,confirmed V2 detection,9,0
+bayonne/47e29c76-15f1-462a-a34c-db9d49ce800a,4,0.092126,0.534755,reviewer mark,8,0
+bayonne/47e29c76-15f1-462a-a34c-db9d49ce800a,7,0.897266,0.534294,reviewer mark,6,0
+bayonne/59e47e8b-7649-4d13-9d5d-f37e429dfca6,8,0.881679,0.533444,reviewer mark,2,0
+bayonne/5fd55065-c128-40bf-8fef-227748cb5ff1,0,0.479492,0.570312,confirmed V2 detection,9,0
+bayonne/5fd55065-c128-40bf-8fef-227748cb5ff1,1,0.594828,0.5737,reviewer mark,4,0
+bayonne/67c359e5-56cb-4855-b7b1-6e4ace28aa3d,0,0.128906,0.537109,confirmed V2 detection,9,0
+bayonne/76e98dfb-22ab-4eb5-9b13-455b2041daca,1,0.26184,0.540314,reviewer mark,9,0
+bayonne/76e98dfb-22ab-4eb5-9b13-455b2041daca,2,0.864646,0.612323,reviewer mark,4,0
+bayonne/76e98dfb-22ab-4eb5-9b13-455b2041daca,3,0.961616,0.575152,reviewer mark,3,0
+bayonne/76e98dfb-22ab-4eb5-9b13-455b2041daca,4,0.446483,0.499779,reviewer mark,8,0
+bayonne/7af67f3b-a1db-4131-bcab-d6bf90019215,0,0.469944,0.54855,reviewer mark,2,0
+bayonne/8c6a0a00-2675-4b57-a8f9-fce40511b654,0,0.207031,0.646484,confirmed V2 detection,8,0
+bayonne/8ce50263-1b99-4ea4-9fb8-eaab45e80fac,1,0.084444,0.634949,reviewer mark,3,0
+bayonne/99432a18-6d55-4bbf-b368-2fe39d3643fa,1,0.40286,0.579564,reviewer mark,6,0
+bayonne/99432a18-6d55-4bbf-b368-2fe39d3643fa,6,0.857909,0.533752,reviewer mark,2,0
+bayonne/ade1ccfb-e9bb-412c-a904-b71b1e5b6aee,1,0.964844,0.507812,confirmed V2 detection,9,0
+bayonne/cee5d22e-4164-4b11-a173-5cf7c65846f8,1,0.932617,0.585938,confirmed V2 detection,3,0
+bayonne/cee5d22e-4164-4b11-a173-5cf7c65846f8,3,0.120117,0.599609,confirmed V2 detection,8,0
+bayonne/dca64d90-0ebb-41df-900d-f89c03bffbeb,1,0.191406,0.585938,confirmed V2 detection,9,0
+bayonne/e018e8ad-05e8-4ac8-9a00-eb2219c4e66f,0,0.90918,0.505859,confirmed V2 detection,6,0
+bayonne/e018e8ad-05e8-4ac8-9a00-eb2219c4e66f,1,0.022364,0.461539,reviewer mark,3,0
+bayonne/e36b77c3-9bdb-4e41-b405-128fed2d0c34,0,0.541992,0.570312,confirmed V2 detection,9,0
+bayonne/f8759625-2874-4b43-832f-a3aa2669af15,0,0.885742,0.583984,confirmed V2 detection,9,0
+bayonne/fbbe99ca-272b-44ca-bc69-b4ceb70790ab,0,0.011719,0.539062,confirmed V2 detection,9,0
+bayonne/fbbe99ca-272b-44ca-bc69-b4ceb70790ab,2,0.873535,0.554141,reviewer mark,4,0
+bayonne/fbbe99ca-272b-44ca-bc69-b4ceb70790ab,3,0.907475,0.541212,reviewer mark,3,0
+bend/2S_Fj0bq7qkdKUBw9-g1XA,2,0.116162,0.698182,reviewer mark,2,0
+bend/DFx_w62mJn4Qm4upFTXytQ,0,0.964844,0.537109,confirmed V2 detection,8,0
+bend/DaCRMtjRrkxBB468GFSAvQ,5,0.105492,0.530032,reviewer mark,2,0
+bend/E1wxX3pnvZdWrWnUkfkNkA,1,0.59668,0.554688,confirmed V2 detection,9,0
+bend/Jv7Zl2erbO_g10pRN-IS_Q,2,0.03418,0.552734,confirmed V2 detection,2,0
+bend/NzRL8weHSGkfduBHnrgd5g,0,0.31543,0.570312,confirmed V2 detection,9,0
+bend/OedGesfk606bGhg4OQESiQ,2,0.442954,0.516894,reviewer mark,6,0
+bend/Tn5W3kvbdH7_Fpk29a_hrQ,1,0.425781,0.554688,confirmed V2 detection,5,0
+bend/X3HUl4G0JyP3fwNYcFAXVw,1,0.19043,0.679688,confirmed V2 detection,8,0
+bend/X3HUl4G0JyP3fwNYcFAXVw,2,0.285455,0.542626,reviewer mark,7,0
+bend/bTkyJpLDQ7HCw4yOdqdNCg,4,0.943838,0.542727,reviewer mark,5,0
+bend/cqb7v_2KGHMeSy8VpvkcDQ,2,0.456055,0.523438,confirmed V2 detection,7,0
+budapest_district5/1234836825326131,0,0.050781,0.693359,confirmed V2 detection,9,0
+budapest_district5/1290858892857927,1,0.361958,0.512674,reviewer mark,7,0
+budapest_district5/1479510223377234,0,0.300781,0.617188,confirmed V2 detection,5,0
+budapest_district5/1507586557510184,1,0.92404,0.578283,reviewer mark,3,0
+budapest_district5/1548551026941868,0,0.878906,0.693359,confirmed V2 detection,6,0
+budapest_district5/1548551026941868,2,0.949219,0.617188,confirmed V2 detection,5,0
+budapest_district5/1548551026941868,3,0.895354,0.638889,reviewer mark,2,0
+budapest_district5/1628684669262976,1,0.424451,0.521318,reviewer mark,3,0
+budapest_district5/1628684669262976,6,0.436592,0.519657,reviewer mark,3,0
+budapest_district5/1644929466791193,0,0.331055,0.664062,confirmed V2 detection,7,0
+budapest_district5/1665856994688538,0,0.97168,0.583984,confirmed V2 detection,8,0
+budapest_district5/1679632769964162,0,0.40918,0.539062,confirmed V2 detection,9,0
+budapest_district5/1679632769964162,3,0.484579,0.54618,reviewer mark,4,0
+budapest_district5/1688417845615915,5,0.916364,0.502323,reviewer mark,4,0
+budapest_district5/1711104372904021,0,0.37793,0.585938,confirmed V2 detection,7,0
+budapest_district5/1872865880061015,0,0.621094,0.599609,confirmed V2 detection,8,0
+budapest_district5/1980881726130460,1,0.325657,0.695455,reviewer mark,3,0
+budapest_district5/1980881726130460,3,0.040808,0.652626,reviewer mark,8,0
+budapest_district5/2216048919129703,0,0.790014,0.45237,reviewer mark,9,0
+budapest_district5/2243369796465669,4,0.363281,0.523438,confirmed V2 detection,6,0
+budapest_district5/2243369796465669,6,0.121616,0.597677,reviewer mark,2,0
+budapest_district5/2511246802645139,1,0.544844,0.59031,reviewer mark,3,0
+budapest_district5/27260772950175386,3,0.264646,0.637273,reviewer mark,2,0
+budapest_district5/3140904756109373,6,0.76202,0.63,reviewer mark,3,0
+budapest_district5/3688080354666548,1,0.331055,0.648438,confirmed V2 detection,4,0
+budapest_district5/37230045973275479,0,0.393555,0.570312,confirmed V2 detection,4,0
+budapest_district5/3860523807571425,1,0.030707,0.548384,reviewer mark,4,0
+budapest_district5/4122786137987976,3,0.614545,0.68899,reviewer mark,3,0
+budapest_district5/4426398164172326,1,0.373267,0.585038,reviewer mark,5,0
+budapest_district5/4478163572471700,0,0.018555,0.523438,confirmed V2 detection,9,0
+budapest_district5/986609046276593,1,0.312837,0.570278,reviewer mark,2,0
+budapest_district5/986609046276593,2,0.529674,0.553869,reviewer mark,4,0
+budapest_district5/986609046276593,3,0.540129,0.533803,reviewer mark,5,0
+budapest_district5/991739220159007,0,0.041992,0.757812,confirmed V2 detection,9,0
+clovis/183964400302616,7,0.961018,0.560535,reviewer mark,2,0
+clovis/232786268184386,0,0.87793,0.554688,confirmed V2 detection,5,0
+clovis/232891661506981,0,0.679596,0.58798,reviewer mark,4,0
+clovis/323628349333170,2,0.183308,0.521448,reviewer mark,4,0
+clovis/490105898988611,3,0.038663,0.607587,reviewer mark,2,0
+gainesville/1n-U7MQVuboJf00fwh9UBg,1,0.305455,0.527374,reviewer mark,3,0
+gainesville/9D-oOS00uSg18nvfm8t9zQ,2,0.933594,0.554688,confirmed V2 detection,5,0
+gainesville/EhBhDcmWUDV5CaBKoAqi0A,1,0.079618,0.531913,reviewer mark,5,0
+gainesville/G7ttNgjW4KU9LJVeD1Ivdg,2,0.535156,0.568359,confirmed V2 detection,6,0
+gainesville/TsU9TS4hpMHXVwv-YIrvCQ,1,0.52131,0.511494,reviewer mark,6,0
+gainesville/TsU9TS4hpMHXVwv-YIrvCQ,2,0.27882,0.52276,reviewer mark,2,0
+gainesville/YckCrqJ_I8sBF8wU5FpITw,0,0.097656,0.523438,confirmed V2 detection,8,0
+gainesville/amZHKZbJ7pOJ9kvr2VlK5A,0,0.207031,0.585938,confirmed V2 detection,8,0
+gainesville/jL3wxV95A0lO2xKUQukpIg,1,0.452802,0.544208,reviewer mark,2,0
+gainesville/jL3wxV95A0lO2xKUQukpIg,3,0.539673,0.521422,reviewer mark,2,0
+gainesville/kjXjoHf2E-tZuI7RwMPgsw,2,0.077407,0.536892,reviewer mark,4,0
+gainesville/orMHYZcfpk4vTLLG6ciKUA,3,0.378205,0.534572,reviewer mark,2,0
+gainesville/qAP6awcZVDK19stGxM31jQ,0,0.980469,0.537109,confirmed V2 detection,5,0
+gainesville/smIcY196GPbaTpEbjkA7aA,2,0.178182,0.555657,reviewer mark,3,0
+juneau/1435763933714345,0,0.472656,0.537109,confirmed V2 detection,8,0
+juneau/1563303050893602,5,0.948242,0.521484,confirmed V2 detection,9,0
+juneau/1667892940621911,9,0.592835,0.534308,reviewer mark,2,0
+juneau/2549721381871423,2,0.535156,0.523438,confirmed V2 detection,9,0
+juneau/417191077956040,0,0.807617,0.662109,confirmed V2 detection,4,0
+juneau/454100800550663,1,0.910156,0.523438,confirmed V2 detection,9,0
+juneau/501611479196721,2,0.045802,0.518372,reviewer mark,3,0
+juneau/744883437559362,1,0.971717,0.550808,reviewer mark,4,0
+juneau/768459658784827,2,0.546184,0.526797,reviewer mark,2,0
+juneau/823345666514445,1,0.03285,0.520515,reviewer mark,5,0
+juneau/861788185992813,4,0.332782,0.532485,reviewer mark,2,0
+juneau/996951878657994,1,0.385742,0.710938,confirmed V2 detection,9,0
+laurens_gsv/1ddckYctU5efwmgcRDeOow,2,0.274141,0.591212,reviewer mark,4,0
+laurens_gsv/8443XDacZtg2sgPBwc-SGQ,1,0.292969,0.599609,confirmed V2 detection,9,0
+laurens_gsv/B873bjWpRU13ZCxW57vclw,1,0.386685,0.576181,reviewer mark,4,0
+laurens_gsv/BEJgWZ_lnkE-AkmCf_-X3Q,2,0.089844,0.523438,confirmed V2 detection,9,0
+laurens_gsv/DF9ixKP2tm4khjtLaCqzHw,1,0.104492,0.552734,confirmed V2 detection,8,0
+laurens_gsv/Ey45xetNUCN50MOs0OeK7w,1,0.135316,0.586495,reviewer mark,2,0
+laurens_gsv/FBfajT8d5KGIH-wFZbFo5A,5,0.402381,0.563096,reviewer mark,5,0
+laurens_gsv/S1ta5kerzQzmKWX515dzhA,4,0.901001,0.556657,reviewer mark,2,0
+laurens_gsv/ViUMEouT9brZcocJpsUtTg,0,0.956055,0.539062,confirmed V2 detection,3,0
+laurens_gsv/akUmUYY4VI2Ajb3h7v0Isw,1,0.092777,0.568887,reviewer mark,2,0
+laurens_gsv/h2gIEKnlz4lNilNhfSaiyw,3,0.159699,0.563164,reviewer mark,2,0
+laurens_gsv/r0bl2uHg1hZqvEK3BunVrA,3,0.273755,0.616255,reviewer mark,2,0
+laurens_gsv/roPUIwkaNxOkx8lNJMQq_w,0,0.839844,0.615234,confirmed V2 detection,9,0
+laurens_gsv/w-P5zRfo5XBde3Bmm7islg,1,0.118071,0.580923,reviewer mark,2,0
+laurens_gsv/wMzNmCtIH72_1QhsgNOyCA,1,0.268555,0.585938,confirmed V2 detection,8,0
+laurens_mapillary/1222452929941555,0,0.948242,0.570312,confirmed V2 detection,9,0
+laurens_mapillary/1314759497005685,0,0.97168,0.554688,confirmed V2 detection,8,0
+laurens_mapillary/1557040268526874,3,0.949551,0.538524,reviewer mark,6,0
+laurens_mapillary/1568453127905099,0,0.957031,0.537109,confirmed V2 detection,9,0
+laurens_mapillary/1568453127905099,1,0.05522,0.535893,reviewer mark,2,0
+laurens_mapillary/1586076936136628,3,0.155527,0.579649,reviewer mark,4,0
+laurens_mapillary/2252974625208346,3,0.351239,0.559772,reviewer mark,2,0
+laurens_mapillary/2252974625208346,5,0.522585,0.537461,reviewer mark,4,0
+laurens_mapillary/2941904002667822,4,0.334454,0.574786,reviewer mark,3,0
+laurens_mapillary/763361353420163,1,0.427747,0.589184,reviewer mark,2,0
+laurens_mapillary/853971067099545,1,0.033147,0.538675,reviewer mark,5,0
+manual_gold/2vHScBLWv-Y8HTXGAxBbRw,1,0.203612,0.566732,manual_gold,2,0
+manual_gold/331YCn0_ZL1hHow9QVIiew,2,0.87783,0.596608,manual_gold,8,0
+manual_gold/4gmnz0bfk-czt35g9_GYuQ,1,0.164799,0.543342,manual_gold,3,0
+manual_gold/4gmnz0bfk-czt35g9_GYuQ,3,0.266645,0.548487,manual_gold,3,0
+manual_gold/4lENFOhzGGSJaPgXnTfAJA,4,0.903854,0.580695,manual_gold,3,0
+manual_gold/5aHyUSAqndvdgDzqji1iuw,4,0.937723,0.527173,manual_gold,3,0
+manual_gold/6KMcfOZZVymA37rXYYo-sQ,2,0.339945,0.567153,manual_gold,9,0
+manual_gold/7chZbCW_ReOwLOdIdt6HxA,0,0.362376,0.592269,manual_gold,3,0
+manual_gold/9bCExHQRb5rkLwhlQOEgmg,1,0.461982,0.534945,manual_gold,9,0
+manual_gold/AdVAbSpQLza6FcJ3HlDUdA,2,0.678422,0.595681,manual_gold,2,0
+manual_gold/AuxU2G83BGAkk9SivNHhzA,5,0.972766,0.53349,manual_gold,9,0
+manual_gold/BKuyIwr5uQSPSdc5Px2AhA,2,0.457649,0.531554,manual_gold,4,0
+manual_gold/C4IeixGikvREbkHDqIrGVA,0,0.138112,0.543505,manual_gold,7,0
+manual_gold/CbkvA-UhklIQR62IACmOIg,0,0.054258,0.539058,manual_gold,6,0
+manual_gold/Cme0m7PQ1r7xu_2Wg0FC-g,0,0.298775,0.528857,manual_gold,4,0
+manual_gold/Dm4LICqpGPeobpnCSCkAnQ,8,0.955019,0.535966,manual_gold,5,0
+manual_gold/FDFTJU7GNDIm5Q2S_tjlzg,0,0.104849,0.532199,manual_gold,9,0
+manual_gold/FFMajzD6MxQK6vQDNCvaYg,3,0.249235,0.539393,manual_gold,2,0
+manual_gold/Gzwz6BTB7JuJgL1XqZ2sRQ,0,0.195363,0.581535,manual_gold,5,0
+manual_gold/J755BxMAxvgZWnWey6s-0g,2,0.824437,0.626372,manual_gold,6,0
+manual_gold/JaBQCXLeT0Nc3zyx5mNjVw,0,0.37796,0.571215,manual_gold,2,0
+manual_gold/Jx38yrFit29bN4DtV5IkAA,3,0.849633,0.569961,manual_gold,4,0
+manual_gold/KVoSJ2MgAWp1Pj4U-EKjPQ,0,0.292966,0.65496,manual_gold,4,0
+manual_gold/LNK3mIKSUCve0w9PDsnS2Q,3,0.942924,0.547575,manual_gold,9,0
+manual_gold/OhZ9TFIA5nMoLduK0xjU4w,6,0.911747,0.554708,manual_gold,7,0
+manual_gold/PLo_ezTu4Cf7Awj09yeEQA,2,0.386201,0.525304,manual_gold,4,0
+manual_gold/PLo_ezTu4Cf7Awj09yeEQA,3,0.402283,0.525062,manual_gold,5,0
+manual_gold/PUfnOowaAWInVmEg9UW6hA,3,0.458877,0.543875,manual_gold,3,0
+manual_gold/RKxkvo4nXeQKF4-wHqowZA,0,0.125684,0.539292,manual_gold,8,0
+manual_gold/SIQGjY-8TI58s-AWLXwl2A,5,0.94242,0.52911,manual_gold,6,0
+manual_gold/Sa-7_-sllvfBjRqdPXPbrg,2,0.256122,0.570274,manual_gold,9,0
+manual_gold/TI1txpl530X1kl82VOiXUg,4,0.439589,0.529735,manual_gold,2,0
+manual_gold/TV9cXxMaWLtKtfPyZBK-tg,0,0.021142,0.54534,manual_gold,7,0
+manual_gold/TV9cXxMaWLtKtfPyZBK-tg,4,0.795103,0.595335,manual_gold,9,0
+manual_gold/UDyPfuwfJMKs0jSnmVidiw,4,0.895557,0.566313,manual_gold,3,0
+manual_gold/UkSrInE4gADC83mh51WLjw,2,0.275569,0.604656,manual_gold,8,0
+manual_gold/UyPqVGaC_OHCf9V87PxaTw,3,0.321923,0.606747,manual_gold,3,0
+manual_gold/VphXllLVPihkDk9ezJXBLw,0,0.831694,0.595566,manual_gold,9,0
+manual_gold/WWbSmXwCwVivg-SNoy_CVA,5,0.712444,0.657815,manual_gold,4,0
+manual_gold/YN0UcLWkVWxqUOBxvrZ39Q,4,0.591647,0.570293,manual_gold,5,0
+manual_gold/Yz3X7gXeWFwgUrFsP454tA,3,0.189927,0.619446,manual_gold,8,0
+manual_gold/ZZKWQ_Xp61BkjjNRDLh0ig,0,0.138045,0.538976,manual_gold,3,0
+manual_gold/ZZqN8Cw4ZSTOfLNVbh0VCg,1,0.029448,0.540601,manual_gold,5,0
+manual_gold/Zk_kkXcQR0AUK0glaMyVgw,2,0.381404,0.522545,manual_gold,2,0
+manual_gold/Zyvq2xE29NZfx2W4twAbMg,0,0.183388,0.539354,manual_gold,9,0
+manual_gold/_6mIdx71uh4MJNpOYeXaPg,4,0.537185,0.532847,manual_gold,6,0
+manual_gold/_JOQS-T_LSaw7Sb7U24kmQ,7,0.604357,0.60685,manual_gold,2,0
+manual_gold/apx1vgBq9ZI3PIXBvEU8TA,1,0.325759,0.597355,manual_gold,2,0
+manual_gold/auZ3N_PvJpUpTPo-Hs8zJA,1,0.046866,0.532369,manual_gold,9,0
+manual_gold/auZ3N_PvJpUpTPo-Hs8zJA,6,0.958219,0.533386,manual_gold,9,0
+manual_gold/cYQROmKo5plmftpdifyF-g,1,0.296209,0.584794,manual_gold,2,0
+manual_gold/cvEv2G0fSe5dM0vICeg8WA,0,0.853244,0.755538,manual_gold,9,0
+manual_gold/eltLpcDXCQMCSN7cpK9Kcw,5,0.498154,0.541605,manual_gold,3,0
+manual_gold/gC3THas8aiYecpdvGowoUA,4,0.354856,0.68136,manual_gold,9,0
+manual_gold/gWU27K2EhaetJm7Nm2YUhw,4,0.622084,0.602838,manual_gold,2,0
+manual_gold/gfWdk3I0tGIoTwysQTlFPw,6,0.960578,0.548866,manual_gold,5,0
+manual_gold/gvcbiTavDLVrrTtZliUHPw,0,0.080946,0.534921,manual_gold,5,0
+manual_gold/h3d4ycSYRc1Ejgj8Zn4naA,0,0.059152,0.534881,manual_gold,4,0
+manual_gold/hEo4B5S7EBI9wCaaPvQJWg,4,0.467407,0.53614,manual_gold,9,0
+manual_gold/hLuYiJ0onyouAdsNHXvPug,1,0.429392,0.551821,manual_gold,4,0
+manual_gold/hYfe330g9DigCvPOHwD5jQ,1,0.181836,0.538291,manual_gold,9,0
+manual_gold/k_V8ly03Jxf8Pw6EsMsS3g,3,0.969288,0.533455,manual_gold,6,0
+manual_gold/kaAUUA6DZWpMr1WUBFPyjw,0,0.048912,0.550872,manual_gold,7,0
+manual_gold/l8DVy8dNFRZ8cRp7bzN_qQ,1,0.645553,0.632145,manual_gold,3,0
+manual_gold/mLAF13YiDW7Bhu-ofjvk4w,0,0.134262,0.568669,manual_gold,2,0
+manual_gold/mLAF13YiDW7Bhu-ofjvk4w,2,0.258623,0.539885,manual_gold,2,0
+manual_gold/mLSWxLNh1ZZEKXJLxeoBIA,1,0.427905,0.567991,manual_gold,4,0
+manual_gold/nUXdDxkCDOGYqfXZbWAvOA,0,0.53325,0.526348,manual_gold,9,0
+manual_gold/oQD8yErq77SLDWczuPKO-A,3,0.873463,0.603772,manual_gold,4,0
+manual_gold/rgUU3yNMe8ffDXBnAz8FxQ,0,0.035845,0.541357,manual_gold,5,0
+manual_gold/rgUU3yNMe8ffDXBnAz8FxQ,6,0.940399,0.544992,manual_gold,4,0
+manual_gold/rvbmHNl0HXi7mZ0ErbPUuA,4,0.563655,0.538458,manual_gold,2,0
+manual_gold/sdaIbpVPIFga5uNk7m9sDQ,1,0.072125,0.527258,manual_gold,3,0
+manual_gold/shx3rcVi2V8QwCqK5rdNfA,5,0.583591,0.554299,manual_gold,2,0
+manual_gold/sxnEqCPl3JFNaXKKKpoaDw,2,0.532625,0.527732,manual_gold,7,0
+manual_gold/uAB8LAAnd_UAGj-DOturDw,1,0.796126,0.601602,manual_gold,3,0
+manual_gold/uy84aEgevoFkXdwWkwoHMA,1,0.61055,0.552109,manual_gold,4,0
+manual_gold/v7aEHVAsSdP36JvoUYBvoA,1,0.908639,0.722163,manual_gold,3,0
+manual_gold/vF2_sYUgybQ3TeoGhhBU7Q,1,0.213788,0.544045,manual_gold,2,0
+manual_gold/w72ymd3ATcLC1iX3gJ2uiQ,0,0.217428,0.545501,manual_gold,9,0
+manual_gold/xbe-qHjrBr28ZmwduMGNoA,1,0.823203,0.594232,manual_gold,4,0
+manual_gold/zRT45u-GuPaJ1xXKoRSKXQ,3,0.41673,0.549375,manual_gold,4,0
+manual_gold/zlGwVGr4EiVkIovKVq55xw,3,0.29217,0.542877,manual_gold,3,0
+morgantown/1061541095152683,5,0.019394,0.537879,reviewer mark,8,0
+morgantown/1302688287512142,0,0.074219,0.507812,confirmed V2 detection,9,0
+morgantown/1361874984449863,3,0.092685,0.589719,reviewer mark,2,0
+morgantown/1877033843193840,2,0.589844,0.554688,confirmed V2 detection,8,0
+morgantown/2509132522616563,1,0.456055,0.554688,confirmed V2 detection,6,0
+morgantown/360752356915454,1,0.515434,0.525242,reviewer mark,3,0
+morgantown/3940759156239014,1,0.451997,0.530071,reviewer mark,7,0
+morgantown/732241911917653,2,0.889293,0.597677,reviewer mark,3,0
+morgantown/7393628424017132,4,0.388828,0.569425,reviewer mark,7,0
+morgantown/759399502183549,0,0.222656,0.539062,confirmed V2 detection,3,0
+morgantown/760811765935688,3,0.123753,0.584959,reviewer mark,2,0
+morgantown/948824803432429,2,0.309824,0.576913,reviewer mark,3,0
+paterson/0-zmUwLwl5ENJgqxheDklQ,3,0.058594,0.537109,confirmed V2 detection,5,0
+paterson/0s94i47Wdggc9cHmBjEe8w,2,0.049805,0.523438,confirmed V2 detection,5,0
+paterson/0s94i47Wdggc9cHmBjEe8w,4,0.936006,0.569328,reviewer mark,5,0
+paterson/1FJQJxlHdC_TzHOH9ynMFw,4,0.266664,0.568712,reviewer mark,4,0
+paterson/1FJQJxlHdC_TzHOH9ynMFw,7,0.677172,0.584747,reviewer mark,4,0
+paterson/21Gw_VuYrSK42PCF32UGUw,7,0.544412,0.540386,reviewer mark,2,0
+paterson/2lovLRC7Pv6S94tMW3mDug,6,0.539194,0.512993,reviewer mark,3,0
+paterson/3Tw1W-lv133l2efDeoEAYQ,2,0.448663,0.514793,reviewer mark,2,0
+paterson/4cXVf74zyKLTQLiQtBObww,3,0.058217,0.531364,reviewer mark,2,0
+paterson/AhV3GKVFnENcHwhG45WN2g,5,0.410156,0.552734,confirmed V2 detection,9,0
+paterson/DjvAQ4p-Q78PR-6ohIs5kA,3,0.066406,0.537109,confirmed V2 detection,3,0
+paterson/HFYowXmV7u1c0TMp-p_pgQ,3,0.465766,0.520934,reviewer mark,2,0
+paterson/PM92O1ji0i42GTuhT_ll5A,2,0.552616,0.529671,reviewer mark,7,0
+paterson/Uh1qGHtgaFQVFpiBQyeN8Q,1,0.387907,0.528838,reviewer mark,3,0
+paterson/Z929dNP7sDp8cU6sjIeKAw,7,0.648889,0.588788,reviewer mark,2,0
+paterson/ZcGyifqcyvUwLtCYGTr3oA,5,0.03705,0.54299,reviewer mark,5,0
+paterson/as5xCAJAYMT35sgs0rx2_w,1,0.324219,0.570312,confirmed V2 detection,6,0
+paterson/as5xCAJAYMT35sgs0rx2_w,2,0.635742,0.599609,confirmed V2 detection,6,0
+paterson/as5xCAJAYMT35sgs0rx2_w,3,0.424805,0.523438,confirmed V2 detection,9,0
+paterson/eIw8Y1zl7qgUW6bTPzk3gA,1,0.089844,0.570312,confirmed V2 detection,3,0
+paterson/fGd6JE4qvoG1uOVvOjBBmg,4,0.510742,0.537109,confirmed V2 detection,7,0
+paterson/iPgLrrQ5XDrWWlTXzI5MLQ,5,0.990701,0.528969,reviewer mark,4,0
+paterson/k3ipUDBk_fu7EXSVSNGaig,5,0.543192,0.532318,reviewer mark,4,0
+paterson/kpvi-7jlODMmozIBUAUD_A,3,0.90918,0.570312,confirmed V2 detection,9,0
+paterson/nqA7oH-86S2CmsGA9hyVtA,5,0.979492,0.539062,confirmed V2 detection,9,0
+paterson/q10dxfl-oC7RkRFUVKU_RA,1,0.4311,0.521461,reviewer mark,2,0
+paterson/wVWZk8xcqrpV0l1CKpK45w,1,0.09668,0.554688,confirmed V2 detection,5,0
+paterson/yc2j9hm9FtM1LXTmsXTcWA,1,0.330936,0.524519,reviewer mark,7,0
+paterson/zB7_9mtLQuVbRyZrttlMXg,2,0.026435,0.526455,reviewer mark,5,0
+richmond/1071700701728910,2,0.957031,0.539062,confirmed V2 detection,9,0
+richmond/1092133469495462,3,0.432617,0.523438,confirmed V2 detection,7,0
+richmond/1110314244387816,1,0.481973,0.576924,reviewer mark,5,0
+richmond/1187483045673326,1,0.394531,0.521484,confirmed V2 detection,9,0
+richmond/1260990361757674,1,0.467025,0.526918,reviewer mark,4,0
+richmond/1309093164014619,4,0.870117,0.583984,confirmed V2 detection,6,0
+richmond/1759178911495771,3,0.459005,0.521773,reviewer mark,8,0
+richmond/1905003193597285,2,0.804646,0.574949,reviewer mark,5,0
+richmond/1991876994661275,1,0.022222,0.531313,reviewer mark,9,0
+richmond/4102292636718018,1,0.613281,0.662109,confirmed V2 detection,7,0
+richmond/432356313302579,4,0.337374,0.532525,reviewer mark,6,0
+richmond/593421160518191,8,0.841414,0.511212,reviewer mark,5,0
+richmond/662385816800591,3,0.523636,0.520909,reviewer mark,2,0
+richmond/872856994942214,4,0.191406,0.539062,confirmed V2 detection,9,0
+sao_paulo/2L64Zqq-r58lo_7JVUoJSA,6,0.589844,0.570312,confirmed V2 detection,4,0
+sao_paulo/3SnxAqXSf1WzcWlp76h_2Q,4,0.318332,0.580049,reviewer mark,6,0
+sao_paulo/7um0A6G_bSJ3Hn6nRbixvA,2,0.347656,0.552734,confirmed V2 detection,2,0
+sao_paulo/BK29yXSNmXidi-3ggxm_Zg,1,0.268555,0.617188,confirmed V2 detection,5,0
+sao_paulo/I0LGgFwBsGIYNbIsIaLgpQ,7,0.360576,0.609466,reviewer mark,7,0
+sao_paulo/IAF46f7Lfz65Y2vjckHeMA,2,0.209749,0.555778,reviewer mark,9,0
+sao_paulo/S4WdqpLlooYt4ODkL03k5g,2,0.31543,0.726562,confirmed V2 detection,7,0
+sao_paulo/WC5s83YNe-hRPVOd0KZQrA,4,0.073242,0.539062,confirmed V2 detection,9,0
+sao_paulo/WC5s83YNe-hRPVOd0KZQrA,6,0.857969,0.57407,reviewer mark,9,0
+sao_paulo/Zx5RLbncodJhmxWdJwAaEA,2,0.97822,0.521647,reviewer mark,2,0
+sao_paulo/_zoPpzbkTA4aS166T26J_Q,2,0.62793,0.554688,confirmed V2 detection,9,0
+sao_paulo/el13lYhzqKSZJwWb5w5vUg,2,0.838867,0.537109,confirmed V2 detection,7,0
+sao_paulo/fto2w3ZBO7XYUyIPzctfxw,0,0.573242,0.523438,confirmed V2 detection,2,0
+sao_paulo/fto2w3ZBO7XYUyIPzctfxw,2,0.559893,0.522781,reviewer mark,7,0
+sao_paulo/xfnPV8p9liS6w_thn5Juqw,4,0.92,0.548384,reviewer mark,5,0
