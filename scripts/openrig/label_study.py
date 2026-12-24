@@ -76,7 +76,7 @@ def main():
         p = P[i]; pk = np.array(K[i]['ens']); bp, dp = G.xy_to_polar(p['h'], pk[:, :2])
         ok = (dp >= a.rmin) & (dp <= a.rmax); pk, bp, dp = pk[ok], bp[ok], dp[ok]
         key = {'area': p['area'], 'rig': p['rig'].split('|')[1] if '|' in p['rig'] else p['rig'], 'all': 'all'}[a.by]
-        k = np.digitize(pk[:, 2], BINS) - 1
+        k = np.digitize(np.minimum(pk[:, 2], 1.0), BINS) - 1
         np.add.at(tot[key], k, 1)
         for v in range(3):
             if v == 0:
