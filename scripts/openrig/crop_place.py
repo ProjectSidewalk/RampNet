@@ -36,7 +36,11 @@ def strip_rays(u, v, theta, phi=-30.0):
     return lon, lat
 
 
-def ray_xy(lon, lat):
+def ray_xy(lon, lat, pr=(0., 0.)):
+    """Pano fractions of gravity-frame rays; pr = (pitch, roll) in rampnet.stage1_geometry's signs."""
+    if pr[0] or pr[1]:
+        from rampnet.stage1_geometry import gravity_to_rig
+        lon, lat = gravity_to_rig(lon, lat, pr[0], pr[1])
     return (0.5 + np.asarray(lon) / 360.0) % 1.0, 0.5 - np.asarray(lat) / 180.0
 
 
@@ -59,7 +63,9 @@ def make_jobs(panos, inv_dir, out, rmin=3.0, rmax=18.0, seed=1223):
                 for k in use:
                     s.append([float(rng.choice(free)), round(float(d[k]), 2), -1, 0])
             n[0] += 1; n[1] += len(use); n[2] += len(s) - len(use)
-            f.write(json.dumps({'id': i, 'set': P[i]['set'], 'h': P[i]['h'], 'strips': s}) + '\n')
+            # tilt_fit.py: the harvest's stored pose maps gravity to image as (-pitch, +roll)
+            f.write(json.dumps({'id': i, 'set': P[i]['set'], 'h': P[i]['h'], 'strips': s,
+                                'pr': [-(P[i]['pitch'] or 0.), P[i]['roll'] or 0.]}) + '\n')
     print('panos, inventory strips, null strips', n)
 
 
@@ -114,7 +120,7 @@ def main():
                 for j in range(0, len(r['strips']), 16):
                     S = r['strips'][j:j + 16]; g = []
                     for s in S:
-                        x, y = ray_xy(*strip_rays(uu, vv, s[0] - r['h']))
+                        x, y = ray_xy(*strip_rays(uu, vv, s[0] - r['h']), r.get('pr', (0., 0.)))
                         W, Hh = im.shape[-1] - 1, im.shape[-2]
                         px = (x * W - .5) % W; py = np.clip(y * Hh - .5, 0, Hh - 1)
                         g.append(np.stack([px / W * 2 - 1, py / (Hh - 1) * 2 - 1], -1))
@@ -125,9 +131,11 @@ def main():
                     for s, h in zip(S, hm):
                         pk = peak_local_max(h, min_distance=8, threshold_abs=0.1, exclude_border=False, num_peaks=6)
                         lon, lat = strip_rays((pk[:, 1] + .5) / HW, (pk[:, 0] + .5) / HH, s[0] - r['h'])
-                        xx, yy = ray_xy(lon, lat)
-                        res.append([[round(float(p), 5), round(float(q), 5), round(float(h[c[0], c[1]]), 3)]
-                                    for p, q, c in zip(xx, yy, pk)])
+                        xx, yy = ray_xy(lon, lat, r.get('pr', (0., 0.)))
+                        # x, y in the image; confidence; bearing and depression in the gravity frame
+                        res.append([[round(float(p), 5), round(float(q), 5), round(float(h[c[0], c[1]]), 3),
+                                     round(float(o + r['h']) % 360, 3), round(float(-t), 3)]
+                                    for p, q, c, o, t in zip(xx, yy, pk, lon, lat)])
                 f.write(json.dumps({'id': r['id'], 'strips': r['strips'], 'peaks': res}) + '\n')
             f.flush()
             if (i // 24) % 10 == 0:

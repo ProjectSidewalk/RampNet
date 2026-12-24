@@ -6,7 +6,7 @@
 #SBATCH --gpus=1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=48G
-#SBATCH --time=2:00:00
+#SBATCH --time=3:00:00
 #SBATCH --requeue
 #SBATCH --open-mode=append
 #SBATCH --exclude=g3110
@@ -16,6 +16,6 @@ set -euo pipefail
 O=/gscratch/scrubbed/jfroehli/overnight_1223/openrig
 source $O/repo/scripts/openrig/local_env.sh
 cd $O/repo
-"$PY" scripts/openrig/crop_place.py --jobs $O/crop_jobs.jsonl \
+"$PY" scripts/openrig/crop_place.py --jobs $O/${JOBS:-crop_jobs.jsonl} \
   --roots scaled=/gscratch/makelab/jonf/crosswalk_harvest/store_scaled/train/store,pilot=/gscratch/scrubbed/jfroehli/mly_harvest/train/store \
-  --ckpt $O/init/crop_round2.pth --out $O/crops --shard $SLURM_ARRAY_TASK_ID --n-shards ${N_SHARDS:-2} ${LIMIT:+--limit $LIMIT}
+  --ckpt $O/init/crop_round2.pth --out $O/${OUT:-crops} --shard $SLURM_ARRAY_TASK_ID --n-shards ${N_SHARDS:-2} ${LIMIT:+--limit $LIMIT}
