@@ -260,7 +260,9 @@ Step 3 is a **resume, not a re-run**. On a clone of this branch:
   `raw/` files. So `--legs N1` starts at chunk 13 and fills only N1's last 75 Juneau panos
   (chunks 13 and 14) and then Bend. `--legs F1,F2` has nothing left to run. `--legs N2` stops at
   once, because the committed `control.json` caps N2 at 202 panos; to extend N2, raise or
-  remove that cap.
+  remove that cap. N2 then goes on inside chunk 04, where 2 panos are done: the launcher sends
+  only the other panos, so none is billed or recorded twice (fixed 2026-12-24; the run itself
+  relied on its local cache for this).
 - It appends to the committed `raw/`, `runs/`, `logs/` and ledger
   (`analysis_out/usage_log.jsonl`). After that, step 2 reports `summary.json: DIFFERS` until
   `crosswalk_gemini_legs_check.py` is run without `--check` to regenerate it.

@@ -162,7 +162,17 @@ def run_chunk(leg, chunk, list_file, args, usage_log, attempt):
     log_dir.mkdir(parents=True, exist_ok=True)
     log = log_dir / f"{chunk['name']}__a{attempt}.log"
     before = os.path.getsize(usage_log) if os.path.exists(usage_log) else 0
-    cmd = compare_args(leg, list_file, bundle, args.stop_at, usage_log)
+    ids = [l.strip() for l in Path(list_file).read_text(encoding="utf-8").splitlines() if l.strip()]
+    # Send only the panos without a successful attempt. compare.py skips the others from its
+    # cache, but the cache is git-ignored: on a clean clone a partly done chunk would be
+    # billed again, and written to the raw output twice.
+    done = done_panos(leg, bundle)
+    todo_file = list_file
+    if done & set(ids):
+        todo_file = log.with_suffix(".todo.txt")
+        with open(todo_file, "w", encoding="utf-8", newline="") as f:
+            f.write("".join(i + "\n" for i in ids if i not in done))
+    cmd = compare_args(leg, todo_file, bundle, args.stop_at, usage_log)
     t0 = time.perf_counter()
     started = now()
     budget = (args.kill_at - started).total_seconds()
@@ -178,7 +188,6 @@ def run_chunk(leg, chunk, list_file, args, usage_log, attempt):
     rows = [r for r in read_ledger(usage_log, before)
             if (r.get("run_options") or {}).get("raw_out") == str(raw_path(leg, bundle))]
     row = rows[-1] if rows else {}
-    ids = [l.strip() for l in Path(list_file).read_text(encoding="utf-8").splitlines() if l.strip()]
     missing = sorted(set(ids) - done_panos(leg, bundle))
     rec = {
         "leg": leg, "chunk": chunk["name"], "list": Path(list_file).relative_to(REPO).as_posix(),
@@ -296,6 +305,10 @@ def run_until_done(leg, chunk, list_file, args, usage_log, reruns_allowed=IMMEDI
             return "ok"
         if rec["exit"] == 0:
             if reruns < reruns_allowed:
+                why = guard(args, usage_log)       # a re-run spends too
+                if why:
+                    print(f"[{leg}] {chunk['name']}: no re-run: {why}", flush=True)
+                    return "ok-partial"
                 reruns += 1
                 continue
             return "ok-partial"

@@ -680,6 +680,41 @@ def test_a_run_record_and_the_chain_banner_carry_the_guard(tmp_path, monkeypatch
     assert banner and json.loads(banner[0][len("guard "):]) == L.guard_settings(args)
 
 
+def test_a_partly_done_chunk_sends_only_its_missing_panos(tmp_path, monkeypatch):
+    """On a clean clone (no local cache) a done pano must not be billed again."""
+    L = _launcher(tmp_path, monkeypatch)
+    monkeypatch.setattr(L, "REPO", tmp_path)
+    raw = L.raw_path("N2", "crosswalk_juneau_274")
+    raw.parent.mkdir(parents=True)
+    raw.write_text("".join(json.dumps(r) + "\n" for r in [
+        {"pano_id": "p0", "pano_ok": True}, {"pano_id": "p1", "pano_ok": True},
+        {"pano_id": "p2", "pano_ok": False}]), encoding="utf-8")
+    sent = []
+
+    def fake_run(cmd, **kw):
+        with open(cmd[cmd.index("--pano-list") + 1], encoding="utf-8") as f:
+            sent.append(f.read().split())
+        return type("R", (), {"returncode": 0})()
+    monkeypatch.setattr(L.subprocess, "run", fake_run)
+    args = L.build_parser().parse_args(["--legs", "N2", "--usage-log", str(tmp_path / "u.jsonl")])
+    chunk = {"name": "crosswalk_juneau_274__04", "bundle": "crosswalk_juneau_274"}
+    rec = L.run_chunk("N2", chunk, tmp_path / "chunks" / "crosswalk_juneau_274__04.txt", args,
+                      str(tmp_path / "u.jsonl"), 1)
+    assert sent == [[f"p{i}" for i in range(2, 50)]] and rec["missing_after"] == 48
+
+
+def test_an_immediate_rerun_asks_the_guard_first(tmp_path, monkeypatch):
+    L = _launcher(tmp_path, monkeypatch)
+    calls = []
+    monkeypatch.setattr(L, "run_chunk", lambda *a, **k: calls.append(1) or {
+        "permission_error": False, "exit": 0, "missing_after": 1})
+    chunk = {"name": "crosswalk_juneau_274__04", "bundle": "crosswalk_juneau_274"}
+    monkeypatch.setattr(L, "guard", lambda *a: "over the cap")
+    assert L.run_until_done("N1", chunk, None, None, None) == "ok-partial" and len(calls) == 1
+    monkeypatch.setattr(L, "guard", lambda *a: None)              # control: the plan's 2 re-runs
+    assert L.run_until_done("N1", chunk, None, None, None) == "ok-partial" and len(calls) == 4
+
+
 def test_a_never_completed_pano_in_the_raw_output_fails_check(tmp_path, monkeypatch, capsys):
     """End to end through summarize(), on a copy of the committed outputs: six failed lines
     for a new pano make --check exit 1 (review 2 of #308, nit 6)."""
