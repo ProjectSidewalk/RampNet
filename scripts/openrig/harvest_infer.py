@@ -45,6 +45,7 @@ def main():
     ap.add_argument('--shard', type=int, default=0)
     ap.add_argument('--n-shards', type=int, default=1)
     ap.add_argument('--limit', type=int)
+    ap.add_argument('--flat', action='store_true', help='images sit directly in the root')
     ap.add_argument('--part', type=int, default=500)
     a = ap.parse_args()
     roots = dict(r.split('=', 1) for r in a.roots.split(','))
@@ -75,7 +76,7 @@ def main():
         models[name] = load_checkpoint(m, path).eval().cuda()
 
     def load(r):
-        p = os.path.join(roots[r['set']], r['id'][:2], r['id'] + '.jpg')
+        p = os.path.join(roots[r['set']], '' if a.flat else r['id'][:2], r['id'] + '.jpg')
         try:
             return r, PRE(Image.open(p).convert('RGB'))
         except Exception as e:
