@@ -239,8 +239,8 @@ class Scorer:
                 "depth_m": round(d, 4), "crop_half": half, "crop_wh": [cw, ch]}
 
 
-def load_candidates(split):
-    with open(os.path.join(CAND_DIR, f"{split}.json"), encoding="utf-8") as f:
+def load_candidates(split, cand_dir=CAND_DIR):
+    with open(os.path.join(cand_dir, f"{split}.json"), encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -259,9 +259,9 @@ def read_partial(path):
     return done
 
 
-def score_split(split, scorer, panos_root, run_meta, out_dir=OUT_DIR):
+def score_split(split, scorer, panos_root, run_meta, out_dir=OUT_DIR, cand_dir=CAND_DIR):
     import cv2
-    payload = load_candidates(split)
+    payload = load_candidates(split, cand_dir)
     cands = payload["candidates"]
     by_pano = {}
     for i, c in enumerate(cands):
@@ -301,7 +301,7 @@ def score_split(split, scorer, panos_root, run_meta, out_dir=OUT_DIR):
 
     assert all(r is not None for r in rows), f"{split}: unscored candidates"
     result = {"split": split, "n_candidates": len(cands),
-              "candidates_sha256": sha256_file(os.path.join(CAND_DIR, f"{split}.json")),
+              "candidates_sha256": sha256_file(os.path.join(cand_dir, f"{split}.json")),
               "run": run_meta, "rows": rows}
     with open(os.path.join(out_dir, f"{split}.json"), "w", encoding="utf-8", newline="") as f:
         head = {k: v for k, v in result.items() if k != "rows"}
@@ -324,6 +324,9 @@ def main(argv=None):
     ap.add_argument("--out-dir", default=OUT_DIR,
                     help="where <split>.json is written (default: the committed scores); "
                          "the #258 richmond 4096 control writes validator_scores_4096/")
+    ap.add_argument("--cand-dir", default=CAND_DIR,
+                    help="where <split>.json candidate files are read (default: the committed "
+                         "#258 set); another directory also records this repo's commit")
     ap.add_argument("--panos-note", default=None,
                     help="free text recorded in the run metadata, e.g. how the panos "
                          "were derived when they are not the reviewed bytes")
@@ -351,13 +354,16 @@ def main(argv=None):
         "validator": f"{VALIDATOR_REPO}@{VALIDATOR_REVISION}",
         "depth": {"model": "Depth-Anything-V2 metric vkitti vitb", "commit": DAV2_COMMIT,
                   "ckpt_sha256": DAV2_SHA256, "max_depth": MAX_DEPTH},
-        "host": socket.gethostname(), "gpu": torch.cuda.get_device_name(0),
+        "host": socket.gethostname() if os.environ.get("SLURM_JOB_ID") else "local workstation",
+        "gpu": torch.cuda.get_device_name(0),
         "slurm_job": os.environ.get("SLURM_JOB_ID"),
         "versions": {"torch": torch.__version__, "cuda": torch.version.cuda,
                      "transformers": transformers.__version__, "opencv": cv2.__version__,
                      "pillow": PIL.__version__},
         "date": datetime.date.today().isoformat(),
     }
+    if args.cand_dir != CAND_DIR:
+        run_meta["repo_commit"] = git_head(REPO)
     if args.panos_note:
         run_meta["panos_note"] = args.panos_note
     print(json.dumps(run_meta, indent=1), flush=True)
@@ -368,7 +374,7 @@ def main(argv=None):
         if os.path.exists(os.path.join(args.out_dir, f"{split}.json")) and not args.redo:
             print(f"{split}: done, skipping", flush=True)
             continue
-        secs = score_split(split, scorer, args.panos_root, run_meta, args.out_dir)
+        secs = score_split(split, scorer, args.panos_root, run_meta, args.out_dir, args.cand_dir)
         print(f"{split}: wrote in {secs:.0f}s", flush=True)
     return 0
 

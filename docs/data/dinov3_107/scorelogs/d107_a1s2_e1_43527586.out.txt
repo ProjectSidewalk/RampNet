@@ -1,0 +1,9 @@
+job 43527586 restarts 0 node g3119 labels: a1s2_e1
+NVIDIA L40, 46068 MiB
+=== dinov3_107 scoring (job 43527586) 2026-11-25T14:42:09-08:00 host g3119 repo commit e3337dbd
+python: /gscratch/makelab/jonf/envs/sidewalkcv2/bin/python (torch 2.6.0 timm 1.0.28)
+gpu: NVIDIA L40, 0 MiB, 46068 MiB 
+splits: annapolis,bayonne,bend,budapest_district5,clovis,gainesville,juneau,laurens_gsv,laurens_mapillary,manual_gold,morgantown,paterson,richmond,sao_paulo
+--- a1s2_e1: /gscratch/makelab/jonf/rampnet_dinov3_107/score/ckpt_a1_s2/a1s2_e1.pth sha256 c3d32b864aceb7f5
+--- a1s2_e1 exit=0 splits=14 elapsed=1802s
+=== done 2026-11-25T15:13:50-08:00 status=0

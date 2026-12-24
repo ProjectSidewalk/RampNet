@@ -1,0 +1,27 @@
+backbone convnext_base.dinov3_lvd1689m from timm/convnext_base.dinov3_lvd1689m licence dinov3-license params 87566464 timm 1.0.28
+--- #107 arm A1 configuration ---
+Job ID          : 43407602   restarts: 0
+Node List       : g3071
+World size      : 1   (1 nodes x 1 GPUs)
+Backbone        : convnext_base.dinov3_lvd1689m
+Repo            : /mmfs1/gscratch/scrubbed/jfroehli/RampNet107  commit e3337dbd  dirty files: 0
+Env             : /gscratch/makelab/jonf/envs/sidewalkcv2
+Data root       : /gscratch/scrubbed/jfroehli/rampnet_dataset_v2
+Working dir     : /mmfs1/gscratch/scrubbed/jfroehli/dinov3_107_smoke
+Epochs          : 5   extra args: --max-steps 20 --grad-accum 16 --checkpoint-interval-steps 160
+Resume file     : /mmfs1/gscratch/scrubbed/jfroehli/dinov3_107_smoke/latest_checkpoint.pth (absent -- fresh start)
+---------------------------------
+Initialized EquiHeatmapDataset for split 'train' with 150063 samples. Horizontal flip: True
+Initialized EquiHeatmapDataset for split 'val' with 42875 samples. Horizontal flip: False
+Preset: scratch, lr: 1e-05, epochs: 5, data root: /gscratch/scrubbed/jfroehli/rampnet_dataset_v2
+Backbone: convnext_base.dinov3_lvd1689m
+Seed: 42 (sampler seed: 0), checkpoint dir: checkpoints
+Augmentation (#82): none; grad accum: 16 (global batch 16); max optimizer steps: 20
+LR schedule: constant (no decay, as in the paper)
+Loss mask (#263): off (nn.MSELoss, the published recipe)
+Saved latest checkpoint at step 160
+Saved final model (20 optimizer steps, 320 micro-batches) to checkpoints/final_step_20.pth
+Saved latest checkpoint at step 320 (final)
+Rank 0 finished.
+smoke: checkpoints/final_step_20.pth 344 tensors, 0 non-finite
+--- Slurm job finished ---

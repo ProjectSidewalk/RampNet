@@ -1,0 +1,49 @@
+# smoke dir /gscratch/scrubbed/jfroehli/dinov3_107_smoke, captured 2026-12-09T19:21:33-08:00
+/gscratch/scrubbed/jfroehli/dinov3_107_smoke:
+total 1054357
+drwxr-xr-x  6 jfroehli all        512 Nov 19 22:49 .
+drwxr-xr-x 73 jfroehli all       8192 Dec  9 19:14 ..
+drwxr-xr-x  2 jfroehli all        512 Nov 19 22:51 checkpoints
+-rw-r--r--  1 jfroehli all 1079538194 Nov 19 22:51 latest_checkpoint.pth
+drwxr-xr-x  2 jfroehli all        512 Nov 19 22:37 logs
+drwxr-xr-x  2 jfroehli all        512 Nov 19 22:46 peek_training
+drwxr-xr-x  3 jfroehli all        512 Nov 19 22:46 runs
+
+/gscratch/scrubbed/jfroehli/dinov3_107_smoke/checkpoints:
+total 351490
+drwxr-xr-x 2 jfroehli all       512 Nov 19 22:51 .
+drwxr-xr-x 6 jfroehli all       512 Nov 19 22:49 ..
+-rw-r--r-- 1 jfroehli all 359841834 Nov 19 22:51 final_step_20.pth
+
+/gscratch/scrubbed/jfroehli/dinov3_107_smoke/logs:
+total 258
+drwxr-xr-x 2 jfroehli all   512 Nov 19 22:37 .
+drwxr-xr-x 6 jfroehli all   512 Nov 19 22:49 ..
+-rw-r--r-- 1 jfroehli all 58524 Nov 19 22:51 dinov3_107_43407602.err
+-rw-r--r-- 1 jfroehli all  1696 Nov 19 22:52 dinov3_107_43407602.out
+
+/gscratch/scrubbed/jfroehli/dinov3_107_smoke/peek_training:
+total 2
+drwxr-xr-x 2 jfroehli all 512 Nov 19 22:46 .
+drwxr-xr-x 6 jfroehli all 512 Nov 19 22:49 ..
+
+/gscratch/scrubbed/jfroehli/dinov3_107_smoke/runs:
+total 3
+drwxr-xr-x 3 jfroehli all 512 Nov 19 22:46 .
+drwxr-xr-x 6 jfroehli all 512 Nov 19 22:49 ..
+drwxr-xr-x 2 jfroehli all 512 Nov 19 22:47 experiment_1
+
+/gscratch/scrubbed/jfroehli/dinov3_107_smoke/runs/experiment_1:
+total 130
+drwxr-xr-x 2 jfroehli all   512 Nov 19 22:47 .
+drwxr-xr-x 3 jfroehli all   512 Nov 19 22:46 ..
+-rw-r--r-- 1 jfroehli all 30234 Nov 19 22:51 events.out.tfevents.1795157224.g3071.398739.0
+--- sha256 of smoke checkpoints (not copied)
+fb00e65406d7eb792a0ccc43f6245344ea5cb9b4bd930b5046ba47420a07183c  /gscratch/scrubbed/jfroehli/dinov3_107_smoke/checkpoints/final_step_20.pth
+83b5443b0f76582534b5c1b5817e8dae81a388241eb7eaabeeb1689734a4f494  /gscratch/scrubbed/jfroehli/dinov3_107_smoke/latest_checkpoint.pth
+--- sacct for the chain
+JobID|JobName|State|ExitCode|Partition|NodeList|Submit|Start|End|Elapsed|Restarts|WorkDir|SubmitLine
+43407600|rampnet_download_107|COMPLETED|0:0|ckpt|n3112|2026-11-19T19:37:05|2026-11-19T19:38:40|2026-11-19T20:47:46|01:09:06|0|/mmfs1/gscratch/scrubbed/jfroehli/RampNet107|sbatch --parsable stage_two/run_download_dataset_107.slurm
+43407601|rampnet_restage_pq263|COMPLETED|0:0|ckpt|n3318|2026-11-19T19:37:05|2026-11-19T20:48:30|2026-11-19T22:36:03|01:47:33|0|/mmfs1/gscratch/scrubbed/jfroehli/RampNet107|sbatch --parsable --dependency=afterok:43407600 stage_two/run_restage_parquet_263.slurm
+43407602|dinov3_107_smoke|COMPLETED|0:0|ckpt-all|g3071|2026-11-19T19:37:05|2026-11-19T22:37:25|2026-11-19T22:52:53|00:15:28|0|/gscratch/scrubbed/jfroehli/dinov3_107_smoke|sbatch --parsable --dependency=afterok:43407601 --chdir=/gscratch/scrubbed/jfroehli/dinov3_107_smoke --nodes=1 --gpus-per-node=1 --time=2:00:00 --job-name=dinov3_107_smoke stage_two/run_train_dinov3_107.slurm
+43407603|rampnet_dinov3_107|COMPLETED|0:0|ckpt-all|g[3064,3067,3073-3074]|2026-11-20T17:45:21|2026-11-24T12:49:42|2026-11-24T14:24:29|01:34:47|1|/gscratch/makelab/jonf/rampnet_dinov3_107|sbatch --parsable --dependency=afterok:43407602 --chdir=/gscratch/makelab/jonf/rampnet_dinov3_107 stage_two/run_train_dinov3_107.slurm
