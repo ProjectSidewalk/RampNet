@@ -386,10 +386,11 @@ moot unless it resumes. If it does, its arms should use whatever LR this plan's 
   reasons he accepted are in §4; PR #295 records both (commit `04d06c88`). The recommendation in
   PR #295's review thread had been the strict reading.
 - **PR #295 merges as Stage 0 with 0c not run** (Jon, 2026-11-25, confirmed in conversation; #295's
-  `horizon_band_263.md` states the decision without a date). The two 0c code fixes still open there
+  `horizon_band_263.md` states the decision without a date). The two 0c code fixes left open there
   (a null band threshold under `calibrate --smoke`, and the calibration sha256 check moved into
-  `guard_extract`) go into a follow-up PR before 0c can run. That follow-up clause is what #295's
-  commit `04d06c88` records ("to be fixed in a follow-up PR before 0c can run").
+  `guard_extract`) had to go into a follow-up PR before 0c can run; that clause is what #295's
+  commit `04d06c88` records ("to be fixed in a follow-up PR before 0c can run"). Both are done in
+  [PR #319](https://github.com/ProjectSidewalk/RampNet/pull/319).
 
 **Open, and Jon's.**
 
@@ -398,7 +399,8 @@ moot unless it resumes. If it does, its arms should use whatever LR this plan's 
   #271), and no decision has been posted on #263 since 2026-10-22. The case for opening now: it is $0,
   needs no ratings, and its arms do not touch the open-imagery question. The case against: klone time
   that the verifier (#258) and Phase 2 also want.
-- Starting 0c on makelab2, once the follow-up PR with the two 0c code fixes has merged.
+- Starting 0c on makelab2, once [PR #319](https://github.com/ProjectSidewalk/RampNet/pull/319) (the two 0c
+  code fixes) has merged.
 - Whether to store all of `simulate.json`'s contrasts at six decimals (raised in PR #295's review
   thread; not a before-0c item).
 - σ (6 proposed) and the zoom range ([0.5, 2.0] proposed, matching the frozen sweep's 2×).

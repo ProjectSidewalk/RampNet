@@ -155,3 +155,7 @@ docs/data/hf_cards/*.md text eol=lf
 
 # #248 seam NMS default study: JSON / markdown only (no images are committed)
 analysis_out/seam_nms_default_248/** text eol=lf
+
+# #263 Stage 0: `--check` compares the outputs byte for byte, and each held-out 0c cache records the
+# sha256 of calibration.json, so an autocrlf=true clone must not rewrite their line endings.
+analysis_out/horizon_band_263/** text eol=lf
