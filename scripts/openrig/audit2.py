@@ -84,6 +84,26 @@ def main():
                 a1, a0 = h[kk == 1], h[kk == 0]; x, y = a1.mean(), a0.mean()
                 se = np.hypot(np.sqrt(x * (1 - x) / len(a1)), np.sqrt(y * (1 - y) / len(a0)))
                 print(f'{name:25s} gate {gate} conf {conf}: inventory {int(a1.sum()):5d}/{len(a1)} = {x:.3f}   null {y:.3f} (n={len(a0)})   excess {x - y:+.3f}+-{se:.3f}   precision >= {max(0, 1 - y / max(x, 1e-9)):.2f}')
+    # The label rule: what the ensemble says AT the placed point, as a share of every strip of that kind
+    for name, sel in (('all rigs', np.ones(len(k), bool)), ('GoPro/MAX2', go), ('GoPro/MAX2 tilt>=8', go & (t >= 8))):
+        for gate, conf in ((2., .4), (1.2, .6)):
+            c = {}
+            for j in np.where(sel)[0]:
+                q = hit(rows[j][4], rows[j][5], rows[j][6], gate, conf); x = c.setdefault(int(k[j]), collections.Counter()); x['n'] += 1
+                if q:
+                    v = near(E[rows[j][7]], q[0]) or 0; x['strong' if v >= .3 else 'weak' if v >= .1 else 'silent'] += 1
+            for w in ('strong', 'weak', 'silent'):
+                x, y = c[1][w] / c[1]['n'], c[0][w] / c[0]['n']
+                print(f"{name:18s} gate {gate} conf {conf} {w:6s}: inventory {c[1][w]:5d}/{c[1]['n']} = {x:.3f}   null {y:.3f} (n={c[0]['n']})   precision >= {max(0, 1 - y / max(x, 1e-9)):.2f}")
+    # New information per student on tilt-corrected strips: attested = placement the ensemble reports >= .30
+    for m in ('s42', 's1', 's2', 'rel'):
+        v = []
+        for j in np.where((k == 1) & (top >= .3))[0]:
+            q = hit(rows[j][4], rows[j][5], rows[j][6], 2., .4)
+            if q and (near(E[rows[j][7]], q[0]) or 0) >= .3 and m in K[rows[j][7]]:
+                v.append(near(np.array(K[rows[j][7]][m]).reshape(-1, 3), q[0]) or 0)
+        if v:
+            print(f'{m}: attested {len(v)}, below .30: {np.sum(np.array(v) < .3)} ({np.mean(np.array(v) < .3):.1%}), below .05: {np.sum(np.array(v) < .05)}')
 
 
 if __name__ == '__main__':

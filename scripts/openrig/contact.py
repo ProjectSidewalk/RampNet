@@ -5,7 +5,7 @@ a person's look at WHY the detector is silent there; never ground truth.
 import json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 
 L, out, roots = json.load(open(sys.argv[1])), sys.argv[2], dict(r.split('=') for r in sys.argv[3].split(','))
 first, count = int(sys.argv[4]) if len(sys.argv) > 4 else 0, int(sys.argv[5]) if len(sys.argv) > 5 else 20
@@ -17,6 +17,9 @@ for n, s in list(enumerate(L))[first:first + count]:
     u, v = np.meshgrid(np.arange(W) - W / 2, H / 2 - np.arange(H)); u = u / F; v = v / F
     y = v * np.cos(ph) + np.sin(ph); z = -v * np.sin(ph) + np.cos(ph)
     lon = np.arctan2(u, z) + th; lat = np.arctan2(y, np.hypot(u, z))
+    if 'pr' in s:       # gravity frame to image, so a leaning camera's tile is upright and aimed right
+        from rampnet.stage1_geometry import gravity_to_rig
+        a, e = gravity_to_rig(np.degrees(lon), np.degrees(lat), *s['pr']); lon, lat = np.radians(a), np.radians(e)
     x = ((lon / (2 * np.pi) + .5) % 1 * im.shape[1]).astype(int) % im.shape[1]
     r = np.clip(((.5 - lat / np.pi) * im.shape[0]).astype(int), 0, im.shape[0] - 1)
     t = Image.fromarray(im[r, x]); d = ImageDraw.Draw(t); c = (W // 2, H // 2)
