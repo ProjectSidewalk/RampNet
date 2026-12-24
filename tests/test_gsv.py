@@ -190,15 +190,17 @@ def test_render_centres_the_stripe_when_theta_points_at_it():
 def tile_server(monkeypatch):
     """An 8x4-tile pano behind a fake tile endpoint. ``failures[(x, y)]`` is how
     many times that tile fails first, and ``failures["how"]`` is the failure:
-    "http 500", "raise" or "truncated". ``failures["calls"]`` lists every request.
+    "http 500", "raise" or "truncated". ``failures["calls"]`` lists every request
+    and, as ``("pause", seconds)``, every pause; nothing really sleeps.
     requests is stubbed to stay off the network, and cv2 so that the resize keeps
-    whole tiles and columns stay countable. The pause before a retry is off."""
+    whole tiles and columns stay countable."""
     import io
     import types
     from PIL import Image
     calls = []
     failures = {"how": "http 500", "calls": calls}
-    monkeypatch.setattr(gsv, "TILE_RETRY_PAUSE_S", 0)
+    monkeypatch.setattr(gsv, "time", types.SimpleNamespace(
+        sleep=lambda s: calls.append(("pause", s))))
 
     class Session:
         def mount(self, *a):
@@ -215,6 +217,9 @@ def tile_server(monkeypatch):
                     raise OSError("connection reset")
                 if failures["how"] == "http 500":
                     return types.SimpleNamespace(status_code=500, content=b"")
+                if failures["how"] != "truncated":
+                    # not an Exception, so fetch_panorama's own except cannot hide it
+                    pytest.fail(f"unknown failure {failures['how']!r}")
             inside = x < 8 and y < 4
             buf = io.BytesIO()
             color = (20 * x + 20, 40 * y + 40, 200) if inside else (0, 0, 0)
@@ -256,6 +261,26 @@ def test_a_failing_tile_is_tried_exactly_twice(tile_server, tile, how):
     tile_server.update({tile: 99, "how": how})
     assert gsv.fetch_panorama("P") is None
     assert tile_server["calls"].count(tile) == 2
+
+
+def test_a_healthy_tile_is_requested_once_with_no_pause(tile_server):
+    assert gsv.fetch_panorama("P") is not None
+    probed_past_the_edge = {(7, 4), (8, 3)}
+    grid = {(x, y) for x in range(8) for y in range(4)}
+    assert sorted(tile_server["calls"]) == sorted(grid | probed_past_the_edge)
+
+
+def test_there_is_a_pause_before_the_second_try(tile_server):
+    tile_server[(4, 1)] = 99
+    assert gsv.fetch_panorama("P") is None
+    assert gsv.TILE_RETRY_PAUSE_S > 0
+    assert tile_server["calls"] == [(4, 1), ("pause", gsv.TILE_RETRY_PAUSE_S), (4, 1)]
+
+
+def test_the_fixture_refuses_an_unknown_failure(tile_server):
+    tile_server.update({(2, 2): 1, "how": "truncatd"})
+    with pytest.raises(pytest.fail.Exception, match="truncatd"):
+        gsv.fetch_panorama("P")
 
 
 @pytest.mark.parametrize("lost", [

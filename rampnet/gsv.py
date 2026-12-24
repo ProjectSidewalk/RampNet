@@ -92,8 +92,6 @@ def fetch_panorama(pano_id):
         return result
 
     def _is_black_tile(tile):
-        if tile is None:
-            return True
         tile_array = np.array(tile)
         return np.all(tile_array == 0)
 
