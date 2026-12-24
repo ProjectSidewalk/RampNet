@@ -181,3 +181,63 @@ def test_render_centres_the_stripe_when_theta_points_at_it():
     equi = _synthetic_equi(stripe_az_deg=25.0)
     persp = gsv.equirectangular_to_perspective(equi, 90, 25.0, 0, 256, 256)
     assert abs(_stripe_centre_column(persp) - 128) <= 3
+
+
+# --------------------------------------------------------------------------- #
+# fetch_panorama never returns a partial panorama
+# --------------------------------------------------------------------------- #
+@pytest.fixture
+def tile_server(monkeypatch):
+    """An 8x4-tile pano behind a fake tile endpoint. ``failures[(x, y)]`` is how
+    many times that tile fails first. cv2 and requests are stubbed because CI
+    has neither; the stub resize keeps whole tiles, so columns stay countable."""
+    import io
+    import types
+    from PIL import Image
+    failures = {}
+
+    class Session:
+        def mount(self, *a):
+            pass
+
+        def get(self, url, **kw):
+            q = dict(kv.split("=") for kv in url.split("?")[1].split("&"))
+            x, y = int(q["x"]), int(q["y"])
+            if failures.get((x, y), 0) > 0:
+                failures[(x, y)] -= 1
+                return types.SimpleNamespace(status_code=500, content=b"")
+            inside = x < 8 and y < 4
+            buf = io.BytesIO()
+            color = (20 * x + 20, 40 * y + 40, 200) if inside else (0, 0, 0)
+            Image.new("RGB", (512, 512), color).save(buf, format="PNG")
+            return types.SimpleNamespace(status_code=200, content=buf.getvalue())
+
+    requests = types.ModuleType("requests")
+    requests.Session = Session
+    adapters = types.ModuleType("requests.adapters")
+    adapters.HTTPAdapter = lambda **kw: None
+    cv2 = types.ModuleType("cv2")
+    cv2.INTER_LINEAR = cv2.COLOR_RGB2BGR = 1
+    cv2.resize = lambda a, wh, interpolation=None: np.asarray(
+        Image.fromarray(a).resize(wh, Image.NEAREST))
+    cv2.cvtColor = lambda a, code: a[..., ::-1]
+    for name, mod in (("requests", requests), ("requests.adapters", adapters), ("cv2", cv2)):
+        monkeypatch.setitem(sys.modules, name, mod)
+    return failures
+
+
+def test_a_tile_that_fails_once_is_fetched_again(tile_server):
+    whole = gsv.fetch_panorama("P")
+    assert whole.shape == (2048, 4096, 3) and (whole.sum(axis=2) > 0).all()
+    tile_server[(2, 2)] = 1
+    assert np.array_equal(gsv.fetch_panorama("P"), whole)
+
+
+@pytest.mark.parametrize("lost", [
+    [(2, 2)],                          # was a black hole in the image
+    [(x, 0) for x in range(8)],        # was cropped off, and the rest stretched
+    [(7, 3)],                          # was taken for the right edge; one column lost
+])
+def test_a_panorama_with_a_lost_tile_is_none(tile_server, lost):
+    tile_server.update({xy: 99 for xy in lost})
+    assert gsv.fetch_panorama("P") is None

@@ -15,7 +15,9 @@ The edits in the move are import wiring — ``cv2``, ``requests``, and
 test suite imports this module for its pure geometry helpers — plus ONE
 behavioural fix: the tile request now sends ``USER_AGENT`` (see its comment;
 the endpoint began refusing the python-requests default, so the verbatim code
-had stopped working at all). Everything else — tile endpoint, dimension
+had stopped working at all). A second fix came later (2026-12): a pano with a
+tile that cannot be fetched returns ``None`` instead of an image with a black
+hole or a stretched frame. Everything else — tile endpoint, dimension
 probing, the 4096x2048 resize, **the BGR return**, the grid_sample projection
 — is byte-for-byte the production behaviour.
 
@@ -36,7 +38,7 @@ Conventions callers must know (they have bitten before):
 """
 import io
 import math
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from PIL import Image
@@ -105,6 +107,8 @@ def fetch_panorama(pano_id):
                     if tile_info is None:
                         return None
                     tile = tile_info[2]
+                    if tile is None:
+                        return None   # a failed fetch, not the panorama's edge
                     tiles_cache[(x, y)] = tile
                     if _is_black_tile(tile):
                         return x - 1, y, tiles_cache
@@ -113,19 +117,24 @@ def fetch_panorama(pano_id):
             y += 1
 
     def _fetch_remaining_tiles(max_x, max_y, existing_tiles):
+        """Every tile of the grid, or None if some still fail after a second try. A missing
+        tile used to be pasted as black, with no error, and a missing edge row or column was
+        then cropped off and the rest stretched, moving every feature."""
         tiles_cache = existing_tiles.copy()
-        with ThreadPoolExecutor(max_workers=50) as executor:
-            futures = []
-            for x in range(max_x + 1):
-                for y in range(max_y + 1):
-                    if (x, y) not in tiles_cache:
-                        futures.append(executor.submit(_fetch_tile, x, y))
-            for future in as_completed(futures):
-                result = future.result()
-                if result is not None:
-                    x, y, tile = result
+        wanted = [(x, y) for x in range(max_x + 1) for y in range(max_y + 1)]
+        for _ in range(2):
+            missing = [xy for xy in wanted if tiles_cache.get(xy) is None]
+            if not missing:
+                break
+            with ThreadPoolExecutor(max_workers=50) as executor:
+                for x, y, tile in executor.map(lambda xy: _fetch_tile(*xy), missing):
                     if tile is not None:
                         tiles_cache[(x, y)] = tile
+        missing = [xy for xy in wanted if tiles_cache.get(xy) is None]
+        if missing:
+            print(f"Pano {pano_id}: {len(missing)} of {len(wanted)} tiles could not be "
+                  f"fetched; not returning a partial panorama")
+            return None
         return tiles_cache
 
     def _assemble_panorama(tiles, max_x, max_y):
@@ -149,6 +158,8 @@ def fetch_panorama(pano_id):
         return None
     max_x, max_y, initial_tiles = dimension_result
     full_tiles = _fetch_remaining_tiles(max_x, max_y, initial_tiles)
+    if full_tiles is None:
+        return None
     assembled_panorama = _assemble_panorama(full_tiles, max_x, max_y)
     if assembled_panorama is None:
         return None
