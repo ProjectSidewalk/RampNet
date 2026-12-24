@@ -1,0 +1,89 @@
+{
+ "reviewed": [
+  [
+   "annapolis",
+   125
+  ],
+  [
+   "bayonne",
+   125
+  ],
+  [
+   "bend",
+   110
+  ],
+  [
+   "budapest_district5",
+   125
+  ],
+  [
+   "clovis",
+   125
+  ],
+  [
+   "gainesville",
+   125
+  ],
+  [
+   "juneau",
+   125
+  ],
+  [
+   "laurens_gsv",
+   86
+  ],
+  [
+   "laurens_mapillary",
+   94
+  ],
+  [
+   "lyon",
+   200
+  ],
+  [
+   "lyon_topup278",
+   80
+  ],
+  [
+   "manual_gold",
+   1000
+  ],
+  [
+   "morgantown",
+   125
+  ],
+  [
+   "paterson",
+   125
+  ],
+  [
+   "richmond",
+   124
+  ],
+  [
+   "richmond_neighbourhood",
+   2867
+  ],
+  [
+   "sao_paulo",
+   125
+  ],
+  [
+   "rio_linda",
+   125
+  ]
+ ],
+ "reviewed_ids": 13764,
+ "reviewed_sequences": 1060,
+ "reviewed_creators": 18,
+ "harvest_checked": 3037,
+ "shared_id": 0,
+ "shared_sequence": 0,
+ "shared_creator": {},
+ "within_5.0km": 0,
+ "nearest_km": 33.7,
+ "nearest_split": "annapolis",
+ "replay_ids": 32824,
+ "replay_shared": {},
+ "verdict": "PASS"
+}

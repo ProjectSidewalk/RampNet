@@ -1,0 +1,71 @@
+{
+ "conf": 0.4,
+ "tol": 2.0,
+ "min_ens": 0.3,
+ "rmax": 15.0,
+ "counts": {
+  "no positive": 3911,
+  "panos": 3456,
+  "positives": 5304,
+  "strong": 5304,
+  "dropped creator": 9
+ },
+ "by": {
+  "GoPro Max": {
+   "strong": 3260
+  },
+  "arlington_va": {
+   "strong": 931
+  },
+  "philadelphia_pa": {
+   "strong": 616
+  },
+  "Ladybug": {
+   "strong": 1130
+  },
+  "dc": {
+   "strong": 2487
+  },
+  "iSTAR Pulsar": {
+   "strong": 472
+  },
+  "boston_ma": {
+   "strong": 1137
+  },
+  "fairfax_tysons_va": {
+   "strong": 124
+  },
+  "MAX2": {
+   "strong": 136
+  },
+  "LG-R105": {
+   "strong": 147
+  },
+  "none": {
+   "strong": 108
+  },
+  "alexandria_va": {
+   "strong": 9
+  },
+  "None": {
+   "strong": 33
+  },
+  "VIRB 360": {
+   "strong": 5
+  },
+  "GoPro Fusion FS1.04.01.80.00": {
+   "strong": 13
+  }
+ },
+ "heights": {
+  "GoPro Max": 2.249,
+  "MAX2": 2.277,
+  "Ladybug": 3.375,
+  "iSTAR Pulsar": 2.852,
+  "None": 2.249,
+  "none": 2.816,
+  "LG-R105": 2.229,
+  "GoPro Fusion FS1.04.01.80.00": 2.6,
+  "VIRB 360": 2.6
+ }
+}

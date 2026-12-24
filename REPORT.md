@@ -21,7 +21,7 @@ Open-rig 3 = laurens_mapillary, bayonne, juneau (pooled, 344 panos). F1 at thres
 | More GSV-only fine-tuning (2,000 steps, LR 1e-5) | open-rig 4 max-F1 -.004 [-.015,+.004]; laurens_mapillary **-.050** [-.073,-.025] | no gain. It is the control every other arm must beat |
 | More epochs, augmentation | flat after epoch 1; augmentation shows no transfer gain | closed |
 | Resolution, two-scale, road band | far recall up, 0-8 m recall .841 to .611; two-scale no better than a threshold; band: no F1 gain | the open-rig deficit is near field, so zoom is not expected to fix it |
-| Second-pass validator (fused, fitted on sao_paulo) | recall at matched precision: open pool +.024 [+.002,+.054], GoPro Max pair +.096 [+.042,+.143] | works on V2; not measured on DINOv3; needs a second model at run time |
+| Second-pass validator (fused, fitted on sao_paulo) | recall at matched precision: open pool +.024 [+.002,+.054], GoPro Max pair +.096 [+.042,+.143] | on the released model; tonight's DINOv3 numbers are in section 5. Needs a second model at run time |
 | Threshold | released, leave-one-rig-out thresholds: recall +.069 [+.051,+.087] for precision -.087; F1 +.010 [-.007,+.026] | moves along the curve, does not lift it |
 | V2 + DINOv3 ensemble | not shown to beat a second DINOv3 seed | closed |
 | Multi-view mined positives (Richmond) | precision .855 [.764,.915], .747 counting offset rings | placement noise; never trained on |
@@ -118,7 +118,19 @@ All re-read benchmarks that have been read many times, so treat them as provisio
 - **Keep 0.30.** Thresholds chosen on sao_paulo do not transfer to DINOv3 (F1 change -.006, +.041, -.008).
 - **Three-seed heatmap average** (3x compute): max-F1 +.0135 [+.006, +.021] and recall at the single seed's
   precision +.027 [+.008, +.041] on open-rig 3; +.007 [+.004, +.011] max-F1 on the GSV pool.
-- **Second-pass validator on DINOv3:** @@VALIDATOR@@
+- **Second-pass validator on DINOv3:** still helps GoPro Max towns, by less than on the released model, and not on every seed.
+  Recall at matched precision (method unchanged, fitted on sao_paulo only):
+
+| model | GoPro Max pair | open pool (4 splits) | fixed-threshold F1 change, open pool | manual_gold, same |
+|---|---|---|---|---|
+| released | +.096 [+.042, +.143] | +.024 [+.002, +.054] | +.021 [+.007, +.035] | -.005 [-.009, -.001] |
+| DINOv3 s42 | +.051 [+.013, +.102] | +.012 [-.008, +.040] | +.010 [-.002, +.022] | -.010 [-.014, -.007] |
+| DINOv3 s1 | +.067 [+.038, +.109] | +.032 [+.014, +.061] | +.021 [+.009, +.034] | -.007 [-.010, -.003] |
+| DINOv3 s2 | +.027 [-.024, +.082] | +.018 [-.011, +.038] | +.003 [-.009, +.014] | -.001 [-.005, +.002] |
+
+  Worth considering for GoPro imagery only, since it costs a little on GSV. Control: tonight's environment reproduces the
+  committed validator scores within .006 on two splits. Neon's bar for reopening the training question
+  (+.025 recall at equal precision) is met on the open pool by one seed of three.
 
 **A warning for the crosswalk harvest:** `project_inventory` in `scripts/harvest_labels.py` (sidewalk-auto-labeler, branch
 `244-scaled-builder`) also projects with a level camera at 2.6 m. As far as I read it, labels still need paint confirmed at
@@ -148,3 +160,10 @@ the spot, so I expect lost yield on leaning GoPro panos rather than wrong labels
 
 1. Pick one fresh reviewed open-imagery town, read DINOv3 against the released model once at 0.30, adopt if it holds.
 2. If label time exists, spend it on human marks of true misses in GoPro panos. Inventories cannot supply those.
+
+## 9. Where things are
+
+- Worktree `/Users/jonfroehlich/Git/labeler-wt/overnight-1223/openrig`; code `scripts/openrig/`, tests `tests/test_openrig.py`,
+  result files `docs/openrig/data/`. Scratch inputs: `/Users/jonfroehlich/Git/labeler-wt/overnight-1223/openrig_work/`.
+- klone: `/gscratch/scrubbed/jfroehli/overnight_1223/openrig/` (scrubbed: purged after 21 days).
+- `place_study.py`, `rescue_study.py` and `label_study.py` use the level-camera projection; `audit2.py` supersedes the first two.

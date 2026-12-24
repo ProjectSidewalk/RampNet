@@ -1,0 +1,36 @@
+released: coef rampnet 1.18 validator 0.20  deployed threshold 0.27
+  gopro_max           recall at matched precision +0.096 [+0.042, +0.143]   deployed: dF1 +0.058 [+0.034, +0.084] dR +0.069 dP +0.025
+  held_out_all        recall at matched precision +0.007 [-0.000, +0.012]   deployed: dF1 +0.002 [-0.002, +0.005] dR +0.022 dP -0.022
+  open                recall at matched precision +0.024 [+0.002, +0.054]   deployed: dF1 +0.021 [+0.007, +0.035] dR +0.041 dP -0.013
+  reference           recall at matched precision +0.010 [+0.001, +0.023]   deployed: dF1 +0.004 [-0.004, +0.011] dR +0.030 dP -0.028
+  =laurens_mapillary  recall at matched precision +0.133 [+0.035, +0.192]   deployed: dF1 +0.070 [+0.037, +0.106] dR +0.088 dP +0.015
+  =bayonne            recall at matched precision +0.080 [+0.003, +0.126]   deployed: dF1 +0.047 [+0.014, +0.080] dR +0.053 dP +0.029
+  =juneau             recall at matched precision -0.003 [-0.051, +0.024]   deployed: dF1 -0.004 [-0.025, +0.016] dR +0.010 dP -0.024
+  =manual_gold        recall at matched precision +0.001 [-0.005, +0.006]   deployed: dF1 -0.005 [-0.009, -0.001] dR +0.010 dP -0.021
+s42: coef rampnet 1.13 validator 0.17  deployed threshold 0.18
+  gopro_max           recall at matched precision +0.051 [+0.013, +0.102]   deployed: dF1 +0.029 [+0.010, +0.050] dR +0.036 dP +0.017
+  held_out_all        recall at matched precision +0.001 [-0.004, +0.006]   deployed: dF1 -0.004 [-0.007, -0.000] dR +0.013 dP -0.021
+  open                recall at matched precision +0.012 [-0.008, +0.040]   deployed: dF1 +0.010 [-0.002, +0.022] dR +0.024 dP -0.007
+  reference           recall at matched precision +0.011 [-0.001, +0.022]   deployed: dF1 +0.003 [-0.004, +0.010] dR +0.026 dP -0.021
+  =laurens_mapillary  recall at matched precision +0.020 [-0.211, +0.074]   deployed: dF1 +0.023 [+0.005, +0.044] dR +0.040 dP -0.007
+  =bayonne            recall at matched precision +0.063 [-0.006, +0.156]   deployed: dF1 +0.032 [+0.002, +0.066] dR +0.033 dP +0.030
+  =juneau             recall at matched precision -0.013 [-0.045, +0.036]   deployed: dF1 +0.001 [-0.019, +0.022] dR +0.013 dP -0.015
+  =manual_gold        recall at matched precision -0.002 [-0.006, +0.003]   deployed: dF1 -0.010 [-0.014, -0.007] dR +0.004 dP -0.024
+s1: coef rampnet 1.31 validator 0.22  deployed threshold 0.16
+  gopro_max           recall at matched precision +0.067 [+0.038, +0.109]   deployed: dF1 +0.047 [+0.026, +0.069] dR +0.060 dP +0.025
+  held_out_all        recall at matched precision +0.007 [+0.002, +0.013]   deployed: dF1 +0.001 [-0.003, +0.004] dR +0.018 dP -0.017
+  open                recall at matched precision +0.032 [+0.014, +0.061]   deployed: dF1 +0.021 [+0.009, +0.034] dR +0.032 dP +0.006
+  reference           recall at matched precision +0.015 [+0.002, +0.027]   deployed: dF1 +0.003 [-0.004, +0.010] dR +0.031 dP -0.025
+  =laurens_mapillary  recall at matched precision +0.108 [+0.037, +0.162]   deployed: dF1 +0.071 [+0.040, +0.113] dR +0.096 dP +0.020
+  =bayonne            recall at matched precision +0.036 [+0.003, +0.087]   deployed: dF1 +0.026 [+0.004, +0.051] dR +0.030 dP +0.021
+  =juneau             recall at matched precision -0.020 [-0.054, +0.006]   deployed: dF1 -0.020 [-0.041, -0.001] dR -0.020 dP -0.019
+  =manual_gold        recall at matched precision +0.002 [-0.004, +0.005]   deployed: dF1 -0.007 [-0.010, -0.003] dR +0.007 dP -0.019
+s2: coef rampnet 1.09 validator 0.18  deployed threshold 0.31
+  gopro_max           recall at matched precision +0.027 [-0.024, +0.082]   deployed: dF1 +0.000 [-0.020, +0.020] dR -0.007 dP +0.018
+  held_out_all        recall at matched precision +0.002 [-0.004, +0.007]   deployed: dF1 +0.001 [-0.002, +0.004] dR +0.007 dP -0.006
+  open                recall at matched precision +0.018 [-0.011, +0.038]   deployed: dF1 +0.003 [-0.009, +0.014] dR -0.001 dP +0.010
+  reference           recall at matched precision +0.004 [-0.006, +0.016]   deployed: dF1 +0.003 [-0.003, +0.009] dR +0.015 dP -0.012
+  =laurens_mapillary  recall at matched precision +0.072 [-0.259, +0.140]   deployed: dF1 +0.009 [-0.020, +0.041] dR +0.012 dP +0.001
+  =bayonne            recall at matched precision +0.007 [-0.040, +0.063]   deployed: dF1 -0.008 [-0.034, +0.016] dR -0.023 dP +0.027
+  =juneau             recall at matched precision +0.024 [-0.029, +0.067]   deployed: dF1 +0.010 [-0.011, +0.029] dR -0.003 dP +0.032
+  =manual_gold        recall at matched precision +0.000 [-0.004, +0.005]   deployed: dF1 -0.001 [-0.005, +0.002] dR +0.005 dP -0.007

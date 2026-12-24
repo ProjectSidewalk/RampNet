@@ -1,0 +1,54 @@
+7376 panos {'GoPro Max': 2.25, 'MAX2': 2.28, 'Ladybug': 3.38, 'iSTAR Pulsar': 2.85, 'None': 2.25, 'none': 2.82, 'LG-R105': 2.23, 'GoPro Fusion FS1.04.01.80.00': 2.6, 'VIRB 360': 2.6}
+ensemble state near the aim point, inventory strips: {'strong': 0.644, 'weak': 0.062, 'quiet': 0.293}
+quiet, all                gate 2.0 conf 0.4: inventory   983/3819 = 0.257   null 0.204 (n=11700)   excess +0.053+-0.008   precision >= 0.21
+quiet, all                gate 2.0 conf 0.6: inventory   683/3819 = 0.179   null 0.125 (n=11700)   excess +0.054+-0.007   precision >= 0.30
+quiet, all                gate 2.0 conf 0.8: inventory   351/3819 = 0.092   null 0.057 (n=11700)   excess +0.035+-0.005   precision >= 0.38
+quiet, all                gate 1.2 conf 0.4: inventory   363/3819 = 0.095   null 0.075 (n=11700)   excess +0.020+-0.005   precision >= 0.21
+quiet, all                gate 1.2 conf 0.6: inventory   241/3819 = 0.063   null 0.043 (n=11700)   excess +0.020+-0.004   precision >= 0.32
+quiet, all                gate 1.2 conf 0.8: inventory   105/3819 = 0.027   null 0.019 (n=11700)   excess +0.009+-0.003   precision >= 0.31
+quiet, GoPro/MAX2         gate 2.0 conf 0.4: inventory   749/2782 = 0.269   null 0.211 (n=8138)   excess +0.058+-0.010   precision >= 0.22
+quiet, GoPro/MAX2         gate 2.0 conf 0.6: inventory   518/2782 = 0.186   null 0.127 (n=8138)   excess +0.059+-0.008   precision >= 0.32
+quiet, GoPro/MAX2         gate 2.0 conf 0.8: inventory   276/2782 = 0.099   null 0.058 (n=8138)   excess +0.042+-0.006   precision >= 0.42
+quiet, GoPro/MAX2         gate 1.2 conf 0.4: inventory   289/2782 = 0.104   null 0.075 (n=8138)   excess +0.029+-0.006   precision >= 0.28
+quiet, GoPro/MAX2         gate 1.2 conf 0.6: inventory   199/2782 = 0.072   null 0.042 (n=8138)   excess +0.030+-0.005   precision >= 0.41
+quiet, GoPro/MAX2         gate 1.2 conf 0.8: inventory    94/2782 = 0.034   null 0.018 (n=8138)   excess +0.015+-0.004   precision >= 0.45
+quiet, GoPro/MAX2 tilt<8  gate 2.0 conf 0.4: inventory   387/1634 = 0.237   null 0.210 (n=4803)   excess +0.026+-0.012   precision >= 0.11
+quiet, GoPro/MAX2 tilt<8  gate 2.0 conf 0.6: inventory   260/1634 = 0.159   null 0.127 (n=4803)   excess +0.032+-0.010   precision >= 0.20
+quiet, GoPro/MAX2 tilt<8  gate 2.0 conf 0.8: inventory   132/1634 = 0.081   null 0.056 (n=4803)   excess +0.025+-0.008   precision >= 0.31
+quiet, GoPro/MAX2 tilt<8  gate 1.2 conf 0.4: inventory   137/1634 = 0.084   null 0.074 (n=4803)   excess +0.010+-0.008   precision >= 0.12
+quiet, GoPro/MAX2 tilt<8  gate 1.2 conf 0.6: inventory    88/1634 = 0.054   null 0.040 (n=4803)   excess +0.014+-0.006   precision >= 0.25
+quiet, GoPro/MAX2 tilt<8  gate 1.2 conf 0.8: inventory    37/1634 = 0.023   null 0.018 (n=4803)   excess +0.005+-0.004   precision >= 0.22
+weak, all                 gate 2.0 conf 0.4: inventory   385/811 = 0.475   null 0.350 (n=386)   excess +0.125+-0.030   precision >= 0.26
+weak, all                 gate 2.0 conf 0.6: inventory   304/811 = 0.375   null 0.293 (n=386)   excess +0.082+-0.029   precision >= 0.22
+weak, all                 gate 2.0 conf 0.8: inventory   193/811 = 0.238   null 0.199 (n=386)   excess +0.038+-0.025   precision >= 0.16
+weak, all                 gate 1.2 conf 0.4: inventory   175/811 = 0.216   null 0.148 (n=386)   excess +0.068+-0.023   precision >= 0.32
+weak, all                 gate 1.2 conf 0.6: inventory   140/811 = 0.173   null 0.106 (n=386)   excess +0.066+-0.021   precision >= 0.38
+weak, all                 gate 1.2 conf 0.8: inventory    75/811 = 0.092   null 0.070 (n=386)   excess +0.023+-0.016   precision >= 0.24
+strong, all               gate 2.0 conf 0.4: inventory  5977/8393 = 0.712   null 0.538 (n=697)   excess +0.174+-0.020   precision >= 0.24
+strong, all               gate 2.0 conf 0.6: inventory  5823/8393 = 0.694   null 0.512 (n=697)   excess +0.182+-0.020   precision >= 0.26
+strong, all               gate 2.0 conf 0.8: inventory  5399/8393 = 0.643   null 0.440 (n=697)   excess +0.203+-0.020   precision >= 0.32
+strong, all               gate 1.2 conf 0.4: inventory  3307/8393 = 0.394   null 0.242 (n=697)   excess +0.152+-0.017   precision >= 0.38
+strong, all               gate 1.2 conf 0.6: inventory  3208/8393 = 0.382   null 0.235 (n=697)   excess +0.147+-0.017   precision >= 0.38
+strong, all               gate 1.2 conf 0.8: inventory  2946/8393 = 0.351   null 0.194 (n=697)   excess +0.157+-0.016   precision >= 0.45
+all rigs           gate 2.0 conf 0.4 strong: inventory  5894/13023 = 0.453   null 0.030 (n=12783)   precision >= 0.93
+all rigs           gate 2.0 conf 0.4 weak  : inventory   360/13023 = 0.028   null 0.009 (n=12783)   precision >= 0.69
+all rigs           gate 2.0 conf 0.4 silent: inventory  1091/13023 = 0.084   null 0.188 (n=12783)   precision >= 0.00
+all rigs           gate 1.2 conf 0.6 strong: inventory  3134/13023 = 0.241   null 0.013 (n=12783)   precision >= 0.95
+all rigs           gate 1.2 conf 0.6 weak  : inventory   138/13023 = 0.011   null 0.003 (n=12783)   precision >= 0.75
+all rigs           gate 1.2 conf 0.6 silent: inventory   317/13023 = 0.024   null 0.040 (n=12783)   precision >= 0.00
+GoPro/MAX2         gate 2.0 conf 0.4 strong: inventory  3724/9148 = 0.407   null 0.032 (n=8958)   precision >= 0.92
+GoPro/MAX2         gate 2.0 conf 0.4 weak  : inventory   295/9148 = 0.032   null 0.010 (n=8958)   precision >= 0.69
+GoPro/MAX2         gate 2.0 conf 0.4 silent: inventory   850/9148 = 0.093   null 0.194 (n=8958)   precision >= 0.00
+GoPro/MAX2         gate 1.2 conf 0.6 strong: inventory  1824/9148 = 0.199   null 0.014 (n=8958)   precision >= 0.93
+GoPro/MAX2         gate 1.2 conf 0.6 weak  : inventory   110/9148 = 0.012   null 0.003 (n=8958)   precision >= 0.74
+GoPro/MAX2         gate 1.2 conf 0.6 silent: inventory   256/9148 = 0.028   null 0.039 (n=8958)   precision >= 0.00
+GoPro/MAX2 tilt>=8 gate 2.0 conf 0.4 strong: inventory  1454/3767 = 0.386   null 0.031 (n=3692)   precision >= 0.92
+GoPro/MAX2 tilt>=8 gate 2.0 conf 0.4 weak  : inventory   168/3767 = 0.045   null 0.013 (n=3692)   precision >= 0.71
+GoPro/MAX2 tilt>=8 gate 2.0 conf 0.4 silent: inventory   435/3767 = 0.115   null 0.194 (n=3692)   precision >= 0.00
+GoPro/MAX2 tilt>=8 gate 1.2 conf 0.6 strong: inventory   759/3767 = 0.201   null 0.012 (n=3692)   precision >= 0.94
+GoPro/MAX2 tilt>=8 gate 1.2 conf 0.6 weak  : inventory    65/3767 = 0.017   null 0.004 (n=3692)   precision >= 0.76
+GoPro/MAX2 tilt>=8 gate 1.2 conf 0.6 silent: inventory   138/3767 = 0.037   null 0.041 (n=3692)   precision >= 0.00
+s42: attested 5765, below .30: 75 (1.3%), below .05: 22
+s1: attested 5765, below .30: 58 (1.0%), below .05: 15
+s2: attested 5765, below .30: 193 (3.3%), below .05: 32
+rel: attested 5765, below .30: 571 (9.9%), below .05: 174
