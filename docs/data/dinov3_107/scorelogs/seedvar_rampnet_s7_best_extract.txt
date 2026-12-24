@@ -1,0 +1,14 @@
+device=cuda model=seedvar_rampnet_s7_best score_floor=0.05 min_distance=10 tta=False
+  bayonne: 50/125
+  bayonne: 100/125
+bayonne: 125 panos -> /gscratch/makelab/jonf/rampnet_dinov3_107/score/caches_seedvar/rampnet_s7_best/bayonne.json
+  budapest_district5: 50/125
+  budapest_district5: 100/125
+budapest_district5: 125 panos -> /gscratch/makelab/jonf/rampnet_dinov3_107/score/caches_seedvar/rampnet_s7_best/budapest_district5.json
+  juneau: 50/125
+  juneau: 100/125
+juneau: 125 panos -> /gscratch/makelab/jonf/rampnet_dinov3_107/score/caches_seedvar/rampnet_s7_best/juneau.json
+  laurens_gsv: 50/86
+laurens_gsv: 86 panos -> /gscratch/makelab/jonf/rampnet_dinov3_107/score/caches_seedvar/rampnet_s7_best/laurens_gsv.json
+  laurens_mapillary: 50/94
+laurens_mapillary: 94 panos -> /gscratch/makelab/jonf/rampnet_dinov3_107/score/caches_seedvar/rampnet_s7_best/laurens_mapillary.json
