@@ -1,0 +1,232 @@
+{
+ "ledger_est_cost_usd_total": 201.5811,
+ "ledger_rows_total": 57,
+ "legs": {
+  "F1": {
+   "bundles": {
+    "crosswalk_bend_274": {
+     "attempts": 110,
+     "boxes_in_successful_attempts": 100,
+     "calls_logged": 660,
+     "calls_with_error": 0,
+     "candidates_tokens": 5110,
+     "failed_attempts": 0,
+     "finish_reasons": {
+      "STOP": 660
+     },
+     "ground_truth_bearing_done": null,
+     "ledger_calls": 660,
+     "ledger_elapsed_s": 1179.1,
+     "ledger_est_cost_usd": 1.4465,
+     "ledger_rows": 3,
+     "model_versions": {
+      "gemini-3.8-flash": 660
+     },
+     "panos_attempted": 110,
+     "panos_done": 110,
+     "prompt_tokens": 892980,
+     "thoughts_tokens": 202024
+    },
+    "crosswalk_juneau_274": {
+     "attempts": 725,
+     "boxes_in_successful_attempts": 931,
+     "calls_logged": 4350,
+     "calls_with_error": 0,
+     "candidates_tokens": 45762,
+     "failed_attempts": 0,
+     "finish_reasons": {
+      "STOP": 4350
+     },
+     "ground_truth_bearing_done": 202,
+     "ledger_calls": 4350,
+     "ledger_elapsed_s": 6827.1,
+     "ledger_est_cost_usd": 9.1507,
+     "ledger_rows": 16,
+     "model_versions": {
+      "gemini-3.8-flash": 4350
+     },
+     "panos_attempted": 725,
+     "panos_done": 725,
+     "prompt_tokens": 5885550,
+     "thoughts_tokens": 1217302
+    }
+   },
+   "chunk_attempts": 18,
+   "chunk_exits": {
+    "0": 18
+   },
+   "http_status_counts": {
+    "200": 4998
+   }
+  },
+  "F2": {
+   "bundles": {
+    "crosswalk_bend_274": {
+     "attempts": 110,
+     "boxes_in_successful_attempts": 106,
+     "calls_logged": 660,
+     "calls_with_error": 0,
+     "candidates_tokens": 5422,
+     "failed_attempts": 0,
+     "finish_reasons": {
+      "STOP": 660
+     },
+     "ground_truth_bearing_done": null,
+     "ledger_calls": 660,
+     "ledger_elapsed_s": 1353.5,
+     "ledger_est_cost_usd": 1.6807,
+     "ledger_rows": 3,
+     "model_versions": {
+      "gemini-3.8-flash": 660
+     },
+     "panos_attempted": 110,
+     "panos_done": 110,
+     "prompt_tokens": 993300,
+     "thoughts_tokens": 244123
+    },
+    "crosswalk_juneau_274": {
+     "attempts": 726,
+     "boxes_in_successful_attempts": 965,
+     "calls_logged": 4356,
+     "calls_with_error": 1,
+     "candidates_tokens": 47298,
+     "failed_attempts": 1,
+     "finish_reasons": {
+      "ERROR": 1,
+      "STOP": 4355
+     },
+     "ground_truth_bearing_done": 202,
+     "ledger_calls": 4355,
+     "ledger_elapsed_s": 9695.2,
+     "ledger_est_cost_usd": 12.0359,
+     "ledger_rows": 16,
+     "model_versions": {
+      "gemini-3.8-flash": 4355
+     },
+     "panos_attempted": 725,
+     "panos_done": 725,
+     "prompt_tokens": 6554275,
+     "thoughts_tokens": 1851443
+    }
+   },
+   "chunk_attempts": 19,
+   "chunk_exits": {
+    "0": 19
+   },
+   "http_status_counts": {
+    "200": 5015
+   }
+  },
+  "N1": {
+   "bundles": {
+    "crosswalk_bend_274": {
+     "attempts": 0,
+     "boxes_in_successful_attempts": 0,
+     "calls_logged": 0,
+     "calls_with_error": 0,
+     "candidates_tokens": 0,
+     "failed_attempts": 0,
+     "finish_reasons": {},
+     "ground_truth_bearing_done": null,
+     "ledger_calls": 0,
+     "ledger_elapsed_s": 0,
+     "ledger_est_cost_usd": 0,
+     "ledger_rows": 0,
+     "model_versions": {},
+     "panos_attempted": 0,
+     "panos_done": 0,
+     "prompt_tokens": 0,
+     "thoughts_tokens": 0
+    },
+    "crosswalk_juneau_274": {
+     "attempts": 650,
+     "boxes_in_successful_attempts": 1427,
+     "calls_logged": 3900,
+     "calls_with_error": 0,
+     "candidates_tokens": 112868,
+     "failed_attempts": 0,
+     "finish_reasons": {
+      "STOP": 3900
+     },
+     "ground_truth_bearing_done": 202,
+     "ledger_calls": 3900,
+     "ledger_elapsed_s": 53286.1,
+     "ledger_est_cost_usd": 117.529,
+     "ledger_rows": 14,
+     "model_versions": {
+      "gemini-4-neon": 3900
+     },
+     "panos_attempted": 650,
+     "panos_done": 650,
+     "prompt_tokens": 5795400,
+     "thoughts_tokens": 6563320
+    }
+   },
+   "chunk_attempts": 13,
+   "chunk_exits": {
+    "0": 13
+   },
+   "http_status_counts": {
+    "200": 3888,
+    "429": 59,
+    "504": 2
+   }
+  },
+  "N2": {
+   "bundles": {
+    "crosswalk_bend_274": {
+     "attempts": 0,
+     "boxes_in_successful_attempts": 0,
+     "calls_logged": 0,
+     "calls_with_error": 0,
+     "candidates_tokens": 0,
+     "failed_attempts": 0,
+     "finish_reasons": {},
+     "ground_truth_bearing_done": null,
+     "ledger_calls": 0,
+     "ledger_elapsed_s": 0,
+     "ledger_est_cost_usd": 0,
+     "ledger_rows": 0,
+     "model_versions": {},
+     "panos_attempted": 0,
+     "panos_done": 0,
+     "prompt_tokens": 0,
+     "thoughts_tokens": 0
+    },
+    "crosswalk_juneau_274": {
+     "attempts": 202,
+     "boxes_in_successful_attempts": 666,
+     "calls_logged": 1212,
+     "calls_with_error": 0,
+     "candidates_tokens": 44372,
+     "failed_attempts": 0,
+     "finish_reasons": {
+      "MAX_TOKENS": 1,
+      "STOP": 1211
+     },
+     "ground_truth_bearing_done": 202,
+     "ledger_calls": 1212,
+     "ledger_elapsed_s": 25354.7,
+     "ledger_est_cost_usd": 59.7383,
+     "ledger_rows": 5,
+     "model_versions": {
+      "gemini-4-neon": 1212
+     },
+     "panos_attempted": 202,
+     "panos_done": 202,
+     "prompt_tokens": 1980408,
+     "thoughts_tokens": 3542110
+    }
+   },
+   "chunk_attempts": 5,
+   "chunk_exits": {
+    "0": 5
+   },
+   "http_status_counts": {
+    "200": 1212,
+    "429": 2,
+    "504": 4
+   }
+  }
+ }
+}

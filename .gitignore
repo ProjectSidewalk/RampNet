@@ -794,3 +794,10 @@ analysis_out/verifier_258/validator_scores_4096/*
 !analysis_out/verifier_258/validator_scores_4096/*.json
 # The pre-registered Rio Linda read (scripts/analysis/rolled_curb_validator_258.py).
 !analysis_out/verifier_258_rio_linda/
+
+# #274 Gemini crosswalk legs (docs/crosswalk_gemini_legs_274.md): raw per-view output,
+# chunk lists, launcher run records and logs are committed; view dumps are not.
+!analysis_out/crosswalk_gemini_legs_274/
+analysis_out/crosswalk_gemini_legs_274/**/*.jpg
+analysis_out/crosswalk_gemini_legs_274/**/*.png
+analysis_out/crosswalk_gemini_legs_274/smoke_dump/

@@ -1,0 +1,1 @@
+Detect every marked crosswalk in this street-level image. A marked crosswalk is a place where a pedestrian crossing of a street is shown by paint or other surface markings on the roadway. Return one tight bounding box per marked crosswalk. If there are no marked crosswalks, return an empty list.

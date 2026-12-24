@@ -487,6 +487,8 @@ def build_parser():
     p.add_argument("--gemini-confidence", action="store_const", const=True,
                    default=_D["gemini_confidence"])
     p.add_argument("--gemini-exemplars", default=_D["gemini_exemplars"], metavar="NAME")
+    # #274: feeds the key through the confidence sentence, so it mirrors compare.py.
+    p.add_argument("--gemini-target-noun", default=_D["gemini_target_noun"], metavar="TEXT")
     p.add_argument("--gemini-thinking-level", default=_D["gemini_thinking_level"],
                    choices=["minimal", "low", "medium", "high"])
     p.add_argument("--publish-as",
@@ -534,6 +536,7 @@ def signature_overrides(args):
             "gemini_confidence": args.gemini_confidence,
             "gemini_exemplars": args.gemini_exemplars,
             "gemini_thinking_level": args.gemini_thinking_level,
+            "gemini_target_noun": args.gemini_target_noun,
             # Not a signature field, so it does not affect the cache lookup --
             # it is here purely so leg_for() can match a leg pinned on it.
             "claude_serving_path": args.claude_serving_path}
