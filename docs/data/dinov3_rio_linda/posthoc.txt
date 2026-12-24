@@ -1,0 +1,9 @@
+seed 1 minus V2 retrain mean: P@.30 -0.072 [-0.1228, -0.0203]  R@.30 +0.101 [0.0551, 0.1485]  F1@.30 -0.005 [-0.0481, 0.0378]  maxF1 +0.024 [-0.0113, 0.0603]  AP +0.013 [-0.0315, 0.0557]  R@equalP +0.056 [-0.0247, 0.1061]
+DINOv3 mean minus V2 retrain mean: P@.30 -0.072 [-0.1161, -0.0295]  R@.30 +0.091 [0.0459, 0.1371]  F1@.30 -0.009 [-0.0475, 0.0282]  maxF1 +0.016 [-0.0181, 0.0498]  AP +0.004 [-0.0364, 0.0424]  R@equalP +0.045 [-0.0117, 0.0934]
+released at 0.30: found 97 of 132  false 57
+dino_s1 at 0.30: found 115 of 132  false 72
+dino_s2 at 0.30: found 113 of 132  false 60
+dino_s42 at 0.30: found 113 of 132  false 83
+v2_s1 at 0.30: found 99 of 132  false 43
+v2_s2 at 0.30: found 101 of 132  false 48
+v2_s3 at 0.30: found 105 of 132  false 48
