@@ -40,8 +40,9 @@ def test_label_rule_drops_unreported_placements():
     p = {'h': 0., 'creator': 'c', 'rig': 'x'}
     a, b = (G.polar_to_xy(0., np.array([t]), np.array([8.]))[0].tolist() for t in (40., 200.))
     r = {'strips': [[40., 8., 7, 1], [200., 8., 9, 1], [120., 8., -1, 0]],
-         'peaks': [[[*a, .9]], [[*b, .9]], [[.8, .6, .9]]]}
-    pos, st, inv, ign = label_pano(p, r, [[*a, .6]], G.H, .5, .4, 15., .30)
+         'peaks': [[[*a, .9, 40., np.degrees(np.arctan2(G.H, 8.))]], [[*b, .9, 200., np.degrees(np.arctan2(G.H, 8.))]],
+                   [[.8, .6, .9, 120., 18.]]]}
+    pos, st, inv, ign = label_pano(p, r, [[*a, .6]], G.H, 2., .4, 15., .30)
     assert inv == [7] and st == ['strong'] and np.allclose(pos, [a])
     assert any(np.allclose(q, b) for q in ign) and any(np.allclose(q, [.8, .6]) for q in ign)
 

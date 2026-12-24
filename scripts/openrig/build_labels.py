@@ -1,10 +1,10 @@
 #!/usr/bin/env python
 """Sparse curb-ramp labels for harvest panos: inventory says there is one, the crop model says where.
 
-A positive is a strip whose placement passes place_study.place (confidence and range agreement with
-the inventory) AND that the panorama ensemble reports at --min-ens or above. The null audit fixed that
+A positive is a strip whose placement passes audit2.hit (confidence, and agreement with the inventory
+point on the ground, camera lean corrected) AND that the panorama ensemble reports at --min-ens or above. The null audit fixed that
 last clause: placements the ensemble reports at >= 0.30 are right at least 92% of the time, those at
-0.10-0.30 about half the time, and those below 0.10 are no better than chance. Two inventory ramps
+0.10-0.30 about two times in three, and those below 0.10 at most about one in five. Two inventory ramps
 placed on one point keep the more confident one. Everything else any model reports (panorama ensemble
 >= 0.1, crop model >= 0.2, rejected placements) is an ignore point, so an uninventoried
 ramp is never taught as background. Mode `sparse`: the loss is on only near positives
@@ -16,7 +16,8 @@ import argparse, collections, glob, json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from label_study import load                                                   # noqa: E402
-from place_study import R, fit_heights, near, place, rig_of                    # noqa: E402
+from audit2 import heights, hit                                             # noqa: E402
+from place_study import near, rig_of                    # noqa: E402
 
 MERGE = 0.012          # two placements closer than this (scorer units) are one ramp
 
@@ -27,7 +28,8 @@ def label_pano(p, r, ens, h, tol, conf, rmax, min_ens=0.):
     for s, pk in zip(r['strips'], r['peaks']):
         if s[3] != 1 or s[1] > rmax:
             continue
-        q = place(p, s, pk, h, tol, conf)
+        q = hit(s, pk, h, tol, conf)
+        q = q and q[0]
         if q is not None and (near(np.array(ens, float).reshape(-1, 3), q) or 0) >= min_ens:
             cand.append((q[2], q, s[2]))
     pos, inv = [], []
@@ -51,7 +53,8 @@ def main():
     ap.add_argument('--crops', required=True); ap.add_argument('--peaks', required=True)
     ap.add_argument('--panos', required=True); ap.add_argument('--drop', required=True)
     ap.add_argument('--out', required=True)
-    ap.add_argument('--conf', type=float, required=True); ap.add_argument('--tol', type=float, required=True)
+    ap.add_argument('--conf', type=float, default=.4)
+    ap.add_argument('--tol', type=float, default=2., help='gate in sigmas, audit2.hit')
     ap.add_argument('--rmax', type=float, default=15.); ap.add_argument('--min-ens', type=float, default=.30)
     a = ap.parse_args()
     P, K = load(a.peaks, a.panos)
@@ -62,14 +65,14 @@ def main():
             r = json.loads(l)
             if r['id'] in K:
                 C[r['id']] = r
-    H = fit_heights(P, C, K)
+    H = heights(P, C, K)
     n = collections.Counter(); by = collections.defaultdict(collections.Counter)
     with open(a.out, 'w') as f:
         for i in sorted(C):
             if i in drop:
                 n['dropped creator'] += 1; continue
             p = P[i]
-            pos, st, inv, ign = label_pano(p, C[i], K[i]['ens'], H[p['creator'], rig_of(p)], a.tol, a.conf, a.rmax, a.min_ens)
+            pos, st, inv, ign = label_pano(p, C[i], K[i]['ens'], H[rig_of(p)], a.tol, a.conf, a.rmax, a.min_ens)
             if not pos:
                 n['no positive'] += 1; continue
             f.write(json.dumps({
@@ -82,7 +85,7 @@ def main():
             for s in st:
                 n[s] += 1; by[rig_of(p)][s] += 1; by[p['area']][s] += 1
     print(json.dumps({'conf': a.conf, 'tol': a.tol, 'min_ens': a.min_ens, 'rmax': a.rmax, 'counts': n, 'by': by,
-                      'heights': {'|'.join(k): round(v, 3) for k, v in H.items()}}, indent=1))
+                      'heights': {k: round(v, 3) for k, v in H.items()}}, indent=1))
 
 
 if __name__ == '__main__':
