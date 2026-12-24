@@ -38,6 +38,8 @@ Conventions callers must know (they have bitten before):
 """
 import io
 import math
+import random
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -59,6 +61,10 @@ def heading_to_azimuth(heading_degrees):
     return azimuth
 
 
+TILE_ATTEMPTS = 3            # per tile, for a throttle, a server error or a network error
+TILE_RETRY_PAUSE_S = 0.5     # times the attempt number, plus up to as much again at random
+
+
 def fetch_panorama(pano_id):
     import cv2
     import requests
@@ -66,21 +72,31 @@ def fetch_panorama(pano_id):
 
     def _fetch_tile(x, y, zoom=3):
         url = f"https://streetviewpixels-pa.googleapis.com/v1/tile?cb_client=maps_sv.tactile&panoid={pano_id}&x={x}&y={y}&zoom={zoom}"
-        try:
-            s = requests.Session()
-            s.mount("https://", HTTPAdapter(max_retries=1))
-            response = s.get(url, timeout=20,
-                             headers={"User-Agent": USER_AGENT})
-            if response.status_code == 200:
-                return x, y, Image.open(io.BytesIO(response.content))
-            return x, y, None
-        except Exception as e:
-            print(f"Error fetching tile for pano {pano_id}, x={x}, y={y}: {e}")
-            return x, y, None
+        # Up to TILE_ATTEMPTS tries, here and not in the callers, so the tiles that probe the
+        # panorama's size are retried too. Only a throttle (429), a server error or a network
+        # error is tried again, after a pause; any other status is final.
+        for attempt in range(1, TILE_ATTEMPTS + 1):
+            why = None
+            try:
+                s = requests.Session()
+                s.mount("https://", HTTPAdapter(max_retries=1))
+                response = s.get(url, timeout=20,
+                                 headers={"User-Agent": USER_AGENT})
+                if response.status_code == 200:
+                    tile = Image.open(io.BytesIO(response.content))
+                    tile.load()   # Image.open is lazy: a cut-off body must fail here, not at paste
+                    return x, y, tile
+                why = f"HTTP {response.status_code}"
+                if response.status_code != 429 and response.status_code < 500:
+                    attempt = TILE_ATTEMPTS
+            except Exception as e:
+                why = str(e)
+            if attempt >= TILE_ATTEMPTS:
+                print(f"Error fetching tile for pano {pano_id}, x={x}, y={y}: {why}")
+                return x, y, None
+            time.sleep(TILE_RETRY_PAUSE_S * attempt * (1 + random.random()))
 
     def _is_black_tile(tile):
-        if tile is None:
-            return True
         tile_array = np.array(tile)
         return np.all(tile_array == 0)
 
@@ -117,7 +133,8 @@ def fetch_panorama(pano_id):
             y += 1
 
     def _fetch_remaining_tiles(max_x, max_y, existing_tiles):
-        """Every tile of the grid, or None if some still fail after a second try. A missing
+        """Every tile of the grid, or None if some still fail after a second round (each round
+        retries a tile inside _fetch_tile). A missing
         tile used to be pasted as black, with no error, and a missing edge row or column was
         then cropped off and the rest stretched, moving every feature."""
         tiles_cache = existing_tiles.copy()

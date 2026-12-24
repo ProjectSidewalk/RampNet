@@ -194,7 +194,8 @@ def tile_server(monkeypatch):
     import io
     import types
     from PIL import Image
-    failures = {}
+    failures, calls = {}, []
+    monkeypatch.setattr(gsv.time, "sleep", lambda s: None)
 
     class Session:
         def mount(self, *a):
@@ -203,9 +204,17 @@ def tile_server(monkeypatch):
         def get(self, url, **kw):
             q = dict(kv.split("=") for kv in url.split("?")[1].split("&"))
             x, y = int(q["x"]), int(q["y"])
+            calls.append((x, y))
             if failures.get((x, y), 0) > 0:
                 failures[(x, y)] -= 1
-                return types.SimpleNamespace(status_code=500, content=b"")
+                answer = failures.get("answer", 500)
+                if answer == "raise":
+                    raise OSError("connection reset")
+                if answer == "cut off":
+                    whole = io.BytesIO()
+                    Image.new("RGB", (512, 512), (9, 9, 9)).save(whole, format="PNG")
+                    return types.SimpleNamespace(status_code=200, content=whole.getvalue()[:60])
+                return types.SimpleNamespace(status_code=answer, content=b"")
             inside = x < 8 and y < 4
             buf = io.BytesIO()
             color = (20 * x + 20, 40 * y + 40, 200) if inside else (0, 0, 0)
@@ -223,6 +232,7 @@ def tile_server(monkeypatch):
     cv2.cvtColor = lambda a, code: a[..., ::-1]
     for name, mod in (("requests", requests), ("requests.adapters", adapters), ("cv2", cv2)):
         monkeypatch.setitem(sys.modules, name, mod)
+    failures["calls"] = calls
     return failures
 
 
@@ -241,3 +251,17 @@ def test_a_tile_that_fails_once_is_fetched_again(tile_server):
 def test_a_panorama_with_a_lost_tile_is_none(tile_server, lost):
     tile_server.update({xy: 99 for xy in lost})
     assert gsv.fetch_panorama("P") is None
+
+
+@pytest.mark.parametrize("answer", [500, 429, "raise", "cut off"])
+@pytest.mark.parametrize("tile", [(4, 1), (7, 4), (8, 3), (2, 2)])   # three size probes, one inner
+def test_a_passing_failure_on_any_tile_costs_nothing(tile_server, answer, tile):
+    whole = gsv.fetch_panorama("P")
+    tile_server.update({tile: 2, "answer": answer})
+    assert np.array_equal(gsv.fetch_panorama("P"), whole)
+
+
+def test_a_refusal_is_not_asked_again(tile_server):
+    tile_server.update({(4, 1): 99, "answer": 404})
+    assert gsv.fetch_panorama("P") is None
+    assert tile_server["calls"].count((4, 1)) == 1
