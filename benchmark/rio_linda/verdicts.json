@@ -1,0 +1,1655 @@
+{
+ "run_key": "rio_linda",
+ "run_name": "rio_linda",
+ "source": "benchmark\\rio_linda\\records.jsonl",
+ "exported_at": "2026-12-07T14:53:17.244Z",
+ "panos": {
+  "1430381022162389": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "1256197683049553": {
+   "group": "random",
+   "dets": [
+    true,
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.3865992636184921,
+     "y": 0.5352081773295115,
+     "unsure": true
+    },
+    {
+     "x": 0.5522011896059872,
+     "y": 0.525999783284961
+    }
+   ],
+   "no_missed": false,
+   "note": "Unsure is too far in distance"
+  },
+  "1336013095213097": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "2319227265252598": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "1945151486080186": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  },
+  "896797472965520": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "908576235093938": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  },
+  "1218575990259826": {
+   "group": "random",
+   "dets": [
+    true,
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "1627034511798836": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.5480330977026475,
+     "y": 0.5155976207880253
+    }
+   ],
+   "no_missed": false,
+   "note": "Might be a bike-only curb ramp?"
+  },
+  "893257140160312": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.5850505482066761,
+     "y": 0.5533333333333333,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "This unsure is because the sidewalk just continues onto the street (since it's roughly level here)"
+  },
+  "1190951312802166": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "26696561939947306": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "1308781781084860": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "3384112168407664": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [
+    {
+     "x": 0.16808081424597537,
+     "y": 0.6010100763494318,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "They have sloped curbs here..."
+  },
+  "1104797285091901": {
+   "group": "random",
+   "dets": [
+    true,
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.12444445060961175,
+     "y": 0.5678787878787879
+    }
+   ],
+   "no_missed": false
+  },
+  "1499128751614442": {
+   "group": "random",
+   "dets": [
+    "unsure"
+   ],
+   "missed": [],
+   "no_missed": true,
+   "note": "This appears to be a new section of concrete put in around the light post"
+  },
+  "1805367646846094": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.5382666803429412,
+     "y": 0.5397285910862637,
+     "unsure": true
+    },
+    {
+     "x": 0.43508259276807615,
+     "y": 0.5394570437699986,
+     "unsure": true
+    },
+    {
+     "x": 0.2667274543595599,
+     "y": 0.5865728537094329
+    }
+   ],
+   "no_missed": false,
+   "note": "The unsures are too far from the camera to be certain"
+  },
+  "2505856619890932": {
+   "group": "random",
+   "dets": [
+    true,
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "1659898192043917": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.9776556318623414,
+     "y": 0.5395774070148214
+    }
+   ],
+   "no_missed": false
+  },
+  "1502320078177103": {
+   "group": "random",
+   "dets": [
+    true,
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.554996450652296,
+     "y": 0.5160101040926847,
+     "unsure": true
+    },
+    {
+     "x": 0.4491946627688896,
+     "y": 0.5206300353912289
+    }
+   ],
+   "no_missed": false,
+   "note": "This unsure is due to water or something else on the sidewalk that makes it hard to see. It's also far away"
+  },
+  "1564215844816362": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [
+    {
+     "x": 0.43291805087759716,
+     "y": 0.5244823660511531,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Rolled curbs here"
+  },
+  "776511805499005": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "1466156878236371": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  },
+  "1962050748023605": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  },
+  "1642861157068441": {
+   "group": "random",
+   "dets": [
+    false,
+    false
+   ],
+   "missed": [],
+   "no_missed": true,
+   "note": "They have sloped/rolled curbs here as they normal curb but doesn't really qualify as a curb ramp imo"
+  },
+  "1275255767859418": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true,
+   "note": "Again, all curbs here are sloped curbs"
+  },
+  "2108638889891945": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  },
+  "1171079458212878": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [
+    {
+     "x": 0.46039730969798703,
+     "y": 0.5138133948996392,
+     "unsure": true
+    },
+    {
+     "x": 0.4229062195048662,
+     "y": 0.530063238144781,
+     "unsure": true
+    },
+    {
+     "x": 0.5378681577492338,
+     "y": 0.5121067406429843,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "You just really can't see this intersection well. It's too far in the distance"
+  },
+  "1950655058866985": {
+   "group": "empty",
+   "dets": [],
+   "missed": [
+    {
+     "x": 0.09727395125252832,
+     "y": 0.5752142263996936
+    },
+    {
+     "x": 0.24990262527279672,
+     "y": 0.5489042877940553,
+     "unsure": true
+    },
+    {
+     "x": 0.6795352840554401,
+     "y": 0.6843858274799256
+    },
+    {
+     "x": 0.4133882087453492,
+     "y": 0.546897374476737,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Very hard to tell here. Water on the sidewalk and maybe a sidewalk design that is completely lowered/slanted at the intersection? Need more examples"
+  },
+  "1664036831670865": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [],
+   "no_missed": true,
+   "note": "A grooved curb ramp in front of a driveway"
+  },
+  "935877655683554": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  },
+  "1645261023592777": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.7757575942530777,
+     "y": 0.6090909090909091
+    },
+    {
+     "x": 0.5547471360589032,
+     "y": 0.5266855689770595
+    }
+   ],
+   "no_missed": false
+  },
+  "740930258875176": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [],
+   "no_missed": true,
+   "note": "They have these slanted/rolled curbs again here"
+  },
+  "931994049287724": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.5076940379914662,
+     "y": 0.5329251707749649
+    }
+   ],
+   "no_missed": false,
+   "note": "Water on the ramp on other side obscured ramp"
+  },
+  "862533556772642": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  },
+  "886592034166199": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "968723022386934": {
+   "group": "random",
+   "dets": [
+    true,
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.4059490355712445,
+     "y": 0.5239258785827783,
+     "unsure": true
+    },
+    {
+     "x": 0.5322061975447908,
+     "y": 0.4989537651670009,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "The unsures are too far from the camera to be certain"
+  },
+  "2728148447565861": {
+   "group": "random",
+   "dets": [
+    true,
+    true,
+    "duplicate"
+   ],
+   "missed": [
+    {
+     "x": 0.049472697143448485,
+     "y": 0.5498715040590325,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "The unsure is too far from the camera to be certain"
+  },
+  "1444864300380976": {
+   "group": "random",
+   "dets": [
+    "unsure"
+   ],
+   "missed": [
+    {
+     "x": 0.8945454730409564,
+     "y": 0.5880807957504735,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Should we call these sloped slabs down to the driveway curb ramps? Relates to Figure 5-2 and Figure 5-3 here: https://www.fhwa.dot.gov/environment/bicycle_pedestrian/publications/sidewalk2/sidewalks205.cfm"
+  },
+  "1581798789736720": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "1190433036505365": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [],
+   "no_missed": true,
+   "note": "I think this is just a sloped curb (angled curb) rather than a curb ramp specifically. They have lots of these here in Rio Linda"
+  },
+  "1638061204212604": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [
+    {
+     "x": 0.9385858524206913,
+     "y": 0.5727273097182766,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Again, sloped curb but not specifically a curb ramp?"
+  },
+  "1987031585494851": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.3605511632350923,
+     "y": 0.5276265127500689,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Unsure is too far from camera to be certain"
+  },
+  "2437175733372908": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.968912630711946,
+     "y": 0.5405602143349619,
+     "unsure": true
+    },
+    {
+     "x": 0.4650615895256462,
+     "y": 0.5309090847439234,
+     "unsure": true
+    },
+    {
+     "x": 0.4889352011130566,
+     "y": 0.5145264830063837,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "All unsures are due to rolled curb ramp and too far from camera to be certain (and see if they slope further down with groove marks)"
+  },
+  "1170211938330787": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.5399217530993705,
+     "y": 0.5092932410472797,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Unsure is too far from camera"
+  },
+  "1239894970899543": {
+   "group": "random",
+   "dets": [
+    true,
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.7708529885716978,
+     "y": 0.5717844994541771
+    }
+   ],
+   "no_missed": false
+  },
+  "855268190823808": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.5926304919430506,
+     "y": 0.5814020126280366
+    }
+   ],
+   "no_missed": false
+  },
+  "814380361685442": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  },
+  "1383412906869497": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.4848737911598534,
+     "y": 0.5298425011220497
+    }
+   ],
+   "no_missed": false
+  },
+  "715517981498684": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [
+    {
+     "x": 0.350500322675055,
+     "y": 0.5529190499320519,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Looks again like a sloped curb rather than a specifically built curb ramp?"
+  },
+  "1274902528031265": {
+   "group": "random",
+   "dets": [
+    "unsure"
+   ],
+   "missed": [
+    {
+     "x": 0.8241109555656726,
+     "y": 0.5216576617499858,
+     "unsure": true
+    },
+    {
+     "x": 0.03251184791518815,
+     "y": 0.5331131102794293,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Bad angles and too far to tell"
+  },
+  "1408697707119700": {
+   "group": "top",
+   "dets": [
+    true,
+    false,
+    true,
+    false,
+    false
+   ],
+   "missed": [],
+   "no_missed": true,
+   "note": "All unsures are due to this sloped ramp design. The two I marked as correct have yellow TSIs"
+  },
+  "3887922378007794": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  },
+  "1136183321849002": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.542451471270095,
+     "y": 0.5138931836136033,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Unsure is too far from camera to tell"
+  },
+  "1077629677880367": {
+   "group": "top",
+   "dets": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "923686263500023": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [],
+   "no_missed": true,
+   "note": "Looks like just a sloped curb that appears to be all the curbs here"
+  },
+  "1548859339525753": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [
+    {
+     "x": 0.8747475179036458,
+     "y": 0.6608080684777462
+    },
+    {
+     "x": 0.30159751973900495,
+     "y": 0.5969322531188489,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Rolled curbs here plus some water/debris make this hard to tell"
+  },
+  "943420801533835": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  },
+  "1401557324575232": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "2143733846456038": {
+   "group": "random",
+   "dets": [
+    true,
+    false
+   ],
+   "missed": [
+    {
+     "x": 0.22294651856834646,
+     "y": 0.59225592719184,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Rolled curbs here"
+  },
+  "885216811089050": {
+   "group": "random",
+   "dets": [
+    true,
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "910811384822291": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [
+    {
+     "x": 0.48460647058539474,
+     "y": 0.5376331595079427
+    },
+    {
+     "x": 0.6153535785097064,
+     "y": 0.6882828776041666
+    }
+   ],
+   "no_missed": false
+  },
+  "1241760707916309": {
+   "group": "random",
+   "dets": [
+    true,
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.11621888594180554,
+     "y": 0.5423187580993091,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Unsure is too far in distance to tell"
+  },
+  "932094389159976": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.6568696310669128,
+     "y": 0.5842239571180595,
+     "unsure": true
+    },
+    {
+     "x": 0.8694949433297822,
+     "y": 0.5848484848484848,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Sloped curbs"
+  },
+  "831970206524817": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  },
+  "2666951553680335": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [
+    {
+     "x": 0.8653940016426778,
+     "y": 0.6309804250571251,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "SLoped curb"
+  },
+  "1869081520638531": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.5869303797979287,
+     "y": 0.5408279172014434
+    }
+   ],
+   "no_missed": false,
+   "note": "Sloped curb but these actually are grooved curb ramps put into that design"
+  },
+  "1499007594914082": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.18758954288468235,
+     "y": 0.5667859429095607
+    }
+   ],
+   "no_missed": false
+  },
+  "2128919147909778": {
+   "group": "empty",
+   "dets": [],
+   "missed": [
+    {
+     "x": 0.047272745768229166,
+     "y": 0.5581818551728219
+    }
+   ],
+   "no_missed": false
+  },
+  "786111104523465": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  },
+  "2323458221484641": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [
+    {
+     "x": 0.6149252000802293,
+     "y": 0.5871025227590575,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Sloped curbs"
+  },
+  "940331418327547": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "1310097811152489": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  },
+  "3230295063798724": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  },
+  "1934163787207431": {
+   "group": "top",
+   "dets": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "1257435682980057": {
+   "group": "random",
+   "dets": [
+    true,
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.07085092256001957,
+     "y": 0.5561654469836919
+    }
+   ],
+   "no_missed": false
+  },
+  "1838953066756080": {
+   "group": "random",
+   "dets": [
+    true,
+    true,
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.9667676821621981,
+     "y": 0.5266376576136436,
+     "unsure": true
+    },
+    {
+     "x": 0.07269875543773924,
+     "y": 0.5238007565199831,
+     "unsure": true
+    },
+    {
+     "x": 0.09529852960404747,
+     "y": 0.5252945802483013,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Unsures are too far in distance"
+  },
+  "892699663123706": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.6100214891758384,
+     "y": 0.5490736559748813
+    }
+   ],
+   "no_missed": false
+  },
+  "2457299978063437": {
+   "group": "random",
+   "dets": [
+    true,
+    false
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "1415823772753965": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [
+    {
+     "x": 0.07540685515969246,
+     "y": 0.5502168387997539,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Sloped curbs"
+  },
+  "1596343314899593": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.45207173144412177,
+     "y": 0.5459599381315786
+    }
+   ],
+   "no_missed": false
+  },
+  "925237646713156": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.5417821741063601,
+     "y": 0.5307037904340104,
+     "unsure": true
+    },
+    {
+     "x": 0.44066413742404037,
+     "y": 0.5323983270180594,
+     "unsure": true
+    },
+    {
+     "x": 0.601506395156177,
+     "y": 0.6072647382891151,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Rolled curbs and too far to tell if they slope down with grooves"
+  },
+  "1962201938024255": {
+   "group": "random",
+   "dets": [
+    true,
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.964136466582727,
+     "y": 0.5399463200881003,
+     "unsure": true
+    },
+    {
+     "x": 0.10746546501901101,
+     "y": 0.5329433846675319,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Unsures are too far in distance"
+  },
+  "779661511817779": {
+   "group": "random",
+   "dets": [
+    true,
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.23606329019187747,
+     "y": 0.5345615175855944,
+     "unsure": true
+    },
+    {
+     "x": 0.7426263057824337,
+     "y": 0.5759595836292614
+    },
+    {
+     "x": 0.9247169594442879,
+     "y": 0.5270001937773817,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Unsures are too far in distance"
+  },
+  "1670916487228193": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.4359003309393021,
+     "y": 0.5310398770382492,
+     "unsure": true
+    },
+    {
+     "x": 0.5336929574313839,
+     "y": 0.5179985324719127,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Rolled curbs neighborhood and unsures are too far in distance to tell"
+  },
+  "893156676944884": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "1222141373200940": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "924790360163776": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  },
+  "1836839383637782": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [
+    {
+     "x": 0.6314213791326448,
+     "y": 0.6154159230104076,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Sloped curbs"
+  },
+  "914398287705116": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "1196443245806631": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.9771927987991996,
+     "y": 0.5433076415090045
+    }
+   ],
+   "no_missed": false
+  },
+  "1554196045864662": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "1284738850138438": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  },
+  "2122538535165798": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "875365118441280": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.4304805789313716,
+     "y": 0.5350536411871343,
+     "unsure": true
+    },
+    {
+     "x": 0.9510902430346495,
+     "y": 0.5530627252233291,
+     "unsure": true
+    },
+    {
+     "x": 0.10962962346446234,
+     "y": 0.5435914873836016,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Unsures are too far in the distance to tell"
+  },
+  "884262907912999": {
+   "group": "random",
+   "dets": [
+    true,
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.5483024923451009,
+     "y": 0.5116244161780661,
+     "unsure": true
+    },
+    {
+     "x": 0.4433579096268406,
+     "y": 0.5159082438380613
+    }
+   ],
+   "no_missed": false
+  },
+  "26079717525016218": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.22063007075284682,
+     "y": 0.5816726340491183
+    },
+    {
+     "x": 0.4368751047475731,
+     "y": 0.5459790744545753,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Unsure is too far in distance to tell for sure"
+  },
+  "1402525731553956": {
+   "group": "top",
+   "dets": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.32317784226990787,
+     "y": 0.5403033124429665
+    },
+    {
+     "x": 0.6424242609197444,
+     "y": 0.5848484848484848
+    },
+    {
+     "x": 0.6743434281782671,
+     "y": 0.5525252278645834
+    },
+    {
+     "x": 0.3247049572950821,
+     "y": 0.5552246585789643
+    },
+    {
+     "x": 0.9143513399635186,
+     "y": 0.5452939113760129
+    },
+    {
+     "x": 0.12989898681640621,
+     "y": 0.5478282859108665
+    },
+    {
+     "x": 0.10360809622537555,
+     "y": 0.5511883334754365
+    }
+   ],
+   "no_missed": false
+  },
+  "25785636981074945": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "1958637982203885": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [
+    {
+     "x": 0.6965656997218277,
+     "y": 0.6098990145596591,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Sloped curbs"
+  },
+  "1907236139883712": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  },
+  "2177846196387493": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.22510360688755288,
+     "y": 0.5464984279089785
+    },
+    {
+     "x": 0.3840504703203834,
+     "y": 0.5302530766703517
+    },
+    {
+     "x": 0.4195066304267699,
+     "y": 0.5247313206424202,
+     "unsure": true
+    },
+    {
+     "x": 0.5606785493129939,
+     "y": 0.530570967356534
+    },
+    {
+     "x": 0.5450555745353859,
+     "y": 0.5143540283369311,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Unsures are too far in distance"
+  },
+  "863649376671754": {
+   "group": "random",
+   "dets": [
+    true,
+    false
+   ],
+   "missed": [
+    {
+     "x": 0.31754618358818637,
+     "y": 0.6211430526934744
+    }
+   ],
+   "no_missed": false
+  },
+  "25972349619064578": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  },
+  "1569479497689509": {
+   "group": "random",
+   "dets": [
+    true,
+    true,
+    false
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "777997988695119": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.10342923264585957,
+     "y": 0.5739504087260624,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Could be just a rolled curb"
+  },
+  "3144511375731847": {
+   "group": "random",
+   "dets": [
+    true,
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "1622033825655328": {
+   "group": "top",
+   "dets": [
+    true,
+    false,
+    true,
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.40336373310799406,
+     "y": 0.5389292582474607
+    }
+   ],
+   "no_missed": false,
+   "note": "The false positive is one of those new concrete patches where they put in a light, I think"
+  },
+  "713296165070757": {
+   "group": "random",
+   "dets": [
+    true,
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "25132560449751154": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.4448550133659926,
+     "y": 0.5256267566367029
+    }
+   ],
+   "no_missed": false
+  },
+  "2311648149345264": {
+   "group": "random",
+   "dets": [
+    true,
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "1559769865259156": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [
+    {
+     "x": 0.5923212390516325,
+     "y": 0.5432780101021757
+    },
+    {
+     "x": 0.5209483807027689,
+     "y": 0.5313678641883582
+    },
+    {
+     "x": 0.5079543037206232,
+     "y": 0.5228541447482017
+    },
+    {
+     "x": 0.48715788350674344,
+     "y": 0.5284859891835106
+    },
+    {
+     "x": 0.5175346797592599,
+     "y": 0.5005644216691014,
+     "unsure": true
+    },
+    {
+     "x": 0.30975691829417246,
+     "y": 0.527756825430904
+    }
+   ],
+   "no_missed": false,
+   "note": "Unsure is too far in distance"
+  },
+  "1213667447386363": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.6884774380298693,
+     "y": 0.5537504553090219
+    },
+    {
+     "x": 0.5820463568766762,
+     "y": 0.5302511677280369
+    },
+    {
+     "x": 0.5487010539050702,
+     "y": 0.5304259493376915
+    },
+    {
+     "x": 0.19468845978433688,
+     "y": 0.5357623912052455
+    },
+    {
+     "x": 0.22680667058024798,
+     "y": 0.5332446864168024,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Unsure is too far in distance"
+  },
+  "1633357684824987": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.43761430134754553,
+     "y": 0.5269672245341133
+    }
+   ],
+   "no_missed": false
+  },
+  "2793813900952922": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [],
+   "no_missed": true,
+   "note": "Sloped curb"
+  },
+  "2357301648083893": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  },
+  "902827369060090": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.3546659486233926,
+     "y": 0.5352305838417202
+    }
+   ],
+   "no_missed": false
+  },
+  "1267826795267022": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [
+    {
+     "x": 0.9236363821318655,
+     "y": 0.585656553326231,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Sloped curb"
+  },
+  "1664393231386539": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  },
+  "1745140213537711": {
+   "group": "random",
+   "dets": [
+    false
+   ],
+   "missed": [
+    {
+     "x": 0.9718099466669586,
+     "y": 0.5336447035302192,
+     "unsure": true
+    },
+    {
+     "x": 0.08836049574375346,
+     "y": 0.5358455155960412,
+     "unsure": true
+    },
+    {
+     "x": 0.9444250630815063,
+     "y": 0.5390579773724498,
+     "unsure": true
+    }
+   ],
+   "no_missed": false,
+   "note": "Unsure is too far in distance"
+  },
+  "1609193943733487": {
+   "group": "random",
+   "dets": [
+    true
+   ],
+   "missed": [],
+   "no_missed": true
+  },
+  "2769858410031906": {
+   "group": "random",
+   "dets": [
+    true,
+    true
+   ],
+   "missed": [
+    {
+     "x": 0.6323232754794034,
+     "y": 0.5460606430516098
+    }
+   ],
+   "no_missed": false
+  },
+  "920282417034376": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  },
+  "1328536452364197": {
+   "group": "random",
+   "dets": [
+    true,
+    "unsure"
+   ],
+   "missed": [],
+   "no_missed": true,
+   "note": "Rolled curb + too far in distance"
+  },
+  "866559096357473": {
+   "group": "empty",
+   "dets": [],
+   "missed": [],
+   "no_missed": true
+  }
+ },
+ "review_notes": {
+  "reviewer": "jonf",
+  "reviewed_at": "2026-12-07",
+  "confidence": "medium",
+  "summary": "Rio Linda, CA (125 panos, Mapillary; one contributor's Labpano Pilot One, a rig no other split uses). Rio Linda's residential streets use rolled curbs (Sacramento County Type 1A). Reviewer-rated confidence: MEDIUM, because this was the reviewer's first time judging rolled curbs.",
+  "caveats": [
+   "Rolled-curb ruling applied after the review (benchmark/RUBRICS.md section 1, Jon Froehlich 2026-12-07): a rolled curb is not a curb ramp. 20 detections the reviewer had marked unsure, on 17 panos whose notes give a rolled or sloped curb as the reason, were set to false by Claude on 2026-12-07 at the reviewer's direction: 1190433036505365[0], 1267826795267022[0], 1408697707119700[1], 1408697707119700[3], 1408697707119700[4], 1415823772753965[0], 1564215844816362[0], 1638061204212604[0], 1642861157068441[0], 1642861157068441[1], 1836839383637782[0], 1958637982203885[0], 2143733846456038[1], 2323458221484641[0], 2666951553680335[0], 2793813900952922[0], 3384112168407664[0], 715517981498684[0], 740930258875176[0], 923686263500023[0]. The unbiased precision moved from 0.863 to 0.739; recall is unchanged.",
+   "Unsure missed marks on rolled corners were left in place (they abstain either way). Rolled corners were only partly marked during the review, so the marks do not count rolled corners.",
+   "1328536452364197: a rolled curb too far away to tell whether the section was lowered into a real ramp; left unsure by the reviewer's decision.",
+   "1444864300380976: the sidewalk dips on both sides of a driveway to meet it (a parallel ramped driveway crossing, FHWA Designing Sidewalks and Trails for Access Part II section 5.5); left unsure, as whether a detection there counts has not been ruled on.",
+   "Far-field intersections: many unsure marks are too far from the camera to judge at model resolution, as in Juneau."
+  ]
+ }
+}

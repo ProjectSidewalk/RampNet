@@ -1,0 +1,49 @@
+{
+  "split": "rio_linda",
+  "status": "staged 2026-12-06; reviewed 2026-12-07 (verdicts.json, reviewer jonf, single rater, confidence medium), with the rolled-curb ruling (benchmark/RUBRICS.md section 1) applied to 20 unsure detections; not registered (not in export_benchmark.BENCHMARK_SPLITS, low_floor_sweep.ALL_SPLITS or rampnet.eval's PINNED_SPLITS / POOLED_SPLITS), but rampnet.bundles.scored_splits() already counts it because verdicts.json exists; see docs/rio_linda_split_309.md",
+  "imagery": {
+    "source": "mapillary",
+    "rig": "Labpano Pilot One, all 125 panos (and all 16,462 in the run); a rig no other split uses",
+    "native_sizes": {
+      "7680x3840": 125
+    },
+    "capture_dates": [
+      "2026-01",
+      "2026-02"
+    ],
+    "credit": "(c) marker_geo1 via Mapillary, CC BY-SA 4.0; per pano in the copyright and license fields of records.jsonl."
+  },
+  "run": {
+    "repo": "ProjectSidewalk/sidewalk-auto-labeler",
+    "branch": "add-rio-linda-area (area and run records in 27cf122)",
+    "detection_commit": "406a2c9 (main) plus the area geojson committed in 27cf122",
+    "command": "python main.py example_geojson/rio_linda_2026-12.geojson --name rio_linda --source mapillary",
+    "host": "Hyak klone, gpu-l40s, 1x L40S (job 43901827), 2026-12-07T00:28:42Z..02:25:12Z, 1:56:30",
+    "model": "projectsidewalk/rampnet-model@606a11956743f7eb328d9207769034752f6191f4",
+    "thin_spacing_m": 5,
+    "panos_before_thinning": 20251,
+    "results_jsonl": "runs/rio_linda/results.jsonl",
+    "results_jsonl_sha256": "bfb226f2b162a1e1034fa4f787c0ea36b4de0f3932966995e62fe3e1c91d96cf",
+    "results_record_count": 16462,
+    "geometry": "union of the 3 PS regions of rio-linda-ca (Airport, Downtown, Westside), ~14 km2, from /v3/api/regions on 2026-12-06",
+    "archive": "makelab2:/projects/makeabilitylab/sidewalk-auto-labeler/runs/rio_linda/ (results.jsonl and results.check.jsonl, manifest, area, scan, position check, klone/ job log and sbatch) and its benchmark_bundle_309/ (records.jsonl, sample.json, index.csv, imagery_manifest.json, nadir_band.json, this file, and panos/ with all 125 native panos). Copied 2026-12-06 via recycle, verified with sha256sum -c ../../rio_linda_stage_2026-12-06.SHA256SUMS (145 files). Only the sampled panos are archived; the other 16,337 re-fetch from Mapillary by id. The PS pano store had no rio-linda-ca directory on 2026-12-06."
+  },
+  "export": {
+    "command": "python scripts/export_benchmark.py runs/rio_linda/results.jsonl --bundle runs/rio_linda/benchmark_bundle --sample 100 --empty-sample 25",
+    "exporter": "sidewalk-auto-labeler 406a2c9, scripts/export_benchmark.py unchanged",
+    "written": "2026-12-06",
+    "strata": "top 5 / random 95 / empty 25; seed 0, min_confidence 0.55, min_spacing 30 m",
+    "reconcile": "125/125, OK 1:1 (125 fetched, 0 failed, 0 missing)"
+  },
+  "staged": {
+    "date": "2026-12-06",
+    "from": "sidewalk-auto-labeler runs/rio_linda/benchmark_bundle/ (copied, not moved)",
+    "files": [
+      "records.jsonl",
+      "sample.json",
+      "imagery_manifest.json (committed pin, digest b1aaa9c488521a84)",
+      "index.csv and panos/ (git-ignored, travel with the imagery)"
+    ],
+    "verified": "python scripts/analysis/imagery_manifest.py --verify --cities rio_linda --panos-root <main checkout>: every pano matches"
+  }
+}
