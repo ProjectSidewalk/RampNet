@@ -421,12 +421,13 @@ def test_the_crop_script_writes_the_same_files_as_before(monkeypatch, tmp_path, 
     assert run_crops(new, monkeypatch, tmp_path / "v1") == old
     said = capsys.readouterr().out
     assert "label version" not in said
+    assert "Skipped 1 of 3 labels" in said
     monkeypatch.setenv(sl.LABELS_ENV, "2")
     v2 = run_crops(new, monkeypatch, tmp_path / "v2")
     assert v2.pop("dataset_1/label_version") == b"2\n"
     assert set(v2) == set(old)
     said = capsys.readouterr().out
-    assert "Stage 1 label version: 2" in said
+    assert "Stage 1 label version: 2" in said and "Skipped 1 of 3 labels" in said
 
 
 def test_the_zoom_is_what_the_caller_asked_for(tile_server, monkeypatch):  # noqa: F811
