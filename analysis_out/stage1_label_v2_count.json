@@ -1,0 +1,13 @@
+{
+  "repo": "projectsidewalk/rampnet-dataset",
+  "revision": "ee882e3f3c779dc13182f307bca616e50d9b8c5c",
+  "files": 384,
+  "limit_px": 15.0,
+  "label_column_bytes": 6999659,
+  "panoramas": 214385,
+  "labels": 849904,
+  "pairs_under_limit": 6312,
+  "labels_dropped": 6188,
+  "panoramas_changed": 6172,
+  "labels_dropped_in_reverse_order": 6272
+}

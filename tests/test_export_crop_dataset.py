@@ -7,7 +7,7 @@ Two load-bearing rules:
    real column. If `parse_name` silently drops a keypoint, the published dataset is quietly wrong
    in a way no byte-level check would catch -- the image bytes still round-trip perfectly.
 
-   The leading token is an opaque 8-char string from `random.choices` (download_data.py:285), NOT
+   The leading token is an opaque 8-char string from `random.choices` (download_data.py:289), NOT
    a panorama id. An earlier draft of this export published it as `pano_id`, which would have
    invited users to join it against rampnet-dataset panorama ids and get nothing back.
 
@@ -34,7 +34,7 @@ def test_parses_the_uid_and_a_single_keypoint():
 
 
 def test_the_opaque_token_is_never_published_as_a_panorama_id():
-    # download_data.py:285 builds it with random.choices(alphabet, k=8); the source panorama is
+    # download_data.py:289 builds it with random.choices(alphabet, k=8); the source panorama is
     # not recoverable. Calling it pano_id would invite a join that silently returns nothing.
     assert "crop_uid" in SCHEMA.names and "crop_uid" in FEATURES
     assert "pano_id" not in SCHEMA.names and "pano_id" not in FEATURES

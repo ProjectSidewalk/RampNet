@@ -92,7 +92,7 @@ real column.
 ### `crop_uid` is not a panorama id, and the panorama is not recoverable
 
 The leading token looks like an id you could join on. It is not one.
-[`download_data.py:285`](https://github.com/ProjectSidewalk/RampNet/blob/main/stage_one/crop_model/ps_model/data/download_data.py)
+[`download_data.py:289`](https://github.com/ProjectSidewalk/RampNet/blob/main/stage_one/crop_model/ps_model/data/download_data.py)
 builds each filename with `random.choices(alphabet, k=8)`, so the token is freshly random per crop
 and the Project Sidewalk panorama it was cut from is **not stored anywhere in this artifact**.
 Every one of the {n_crops} crops has a distinct token, so nothing collided — but that is a property

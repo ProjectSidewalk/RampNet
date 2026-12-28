@@ -15,7 +15,7 @@ and how to re-derive every number here from a clean clone.
 
 | defect | scale | where | status |
 | :--- | :--- | :--- | :--- |
-| Stage 1 double-labels ramps on the seam | 8,361 label pairs, ~1% of the published training set | `stage_one/dataset_generation/download_dataset.py` | **fixed behind a switch**, off by default (section 3); the published 1.0 data is unchanged |
+| Stage 1 double-labels ramps on the seam | 8,361 label pairs, ~1% of the published training set | `stage_one/dataset_generation/download_dataset.py` | **fixed behind a switch**, off by default (section 3), for the 6,312 pairs under 15 px; the other 2,049 are left on purpose; the published 1.0 data is unchanged |
 | Ground truth double-marks ramps on the seam | **10** confirmed duplicate pairs in `manual_gold` | `manual_labels/*.txt` | adjudicated; merge not yet applied |
 | Cached detections dropped near the seam | a 3.5° blind strip in every committed `op_cache` | `scripts/analysis/threshold_sweep.py` | **fixed** (`f4c71c8`); caches need regenerating |
 
@@ -149,10 +149,26 @@ that are close anywhere else are left alone. All 14 adjudicated pairs come out r
 switch the generator writes the same bytes as before (`tests/test_stage1_labels.py`). A record made with
 the switch says so: `"label_version": 2`. The threshold is provisional, for the reasons in section 7.
 
+On the published 1.0 labels the rule covers **6,312** of the 8,361 pairs and would drop **6,188 of
+849,904 labels** (.73%), on 6,172 of 214,385 panoramas (`scripts/analysis/stage1_label_v2_count.py`,
+`analysis_out/stage1_label_v2_count.json`, dataset revision `ee882e3f`). A pair is not always one
+dropped label, because a label can be in two pairs. **The count depends on order:** the rule keeps the
+first label of a pair, and this takes the stored order to be strongest first, as the generator writes
+it; nobody has checked that on the published files. In reverse order it drops 6,272. New data would
+not match either number exactly, because version 2's other repairs move the points.
+
 The same switch repairs two other Stage 1 faults (#113): marks on training crops are scaled with the
 crop instead of halved (`rampnet/crop_dataset.py`), and `download_data.py` returns no panorama when a
 tile is lost instead of pasting a black square. Nothing has been trained or generated with version 2
 yet, and its labels are only fully repaired when the crop model was trained with it too.
+
+**Which version made what.** The switch must be set for four separate runs, so version 2 leaves a
+one-line version file: `dataset_1/label_version` with the crops, and `best_model.pth.label_version`
+beside each crop model. **Copy the second one together with its model** (round 1's becomes
+`ps_model.pth.label_version`). Under version 2 the generator refuses to start unless the round 2 crop
+model has one, and writes `"crop_model_label_version": 2` in each record; both `train.py` only warn.
+Version 1 writes no such file and does not look for one, so a version 1 run with a version 2 crop
+model goes unnoticed.
 
 ### RampNet 1.0 is not being corrected
 
@@ -289,6 +305,10 @@ pytest -q tests/test_geometry.py
 #    columns via parquet column projection, NOT the 463 GB of images)
 python scripts/analysis/stage1_seam_scan.py
 #    -> analysis_out/stage1_seam_scan.json
+
+# 2b. What label version 2's edge rule would do to those labels (network; ~7 MB)
+python scripts/analysis/stage1_label_v2_count.py
+#    -> analysis_out/stage1_label_v2_count.json
 
 # 3. Rebuild the adjudication deck and re-judge it
 python scripts/analysis/seam_review.py --panos-root benchmark --rater <you> --blind

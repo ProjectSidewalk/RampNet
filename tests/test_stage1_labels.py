@@ -90,6 +90,15 @@ def test_the_14_judged_pairs_come_out_right():
         assert got[0] == (round(v["a"][0] * 4096) % 4096 / 4096, round(v["a"][1] * 2048) / 2048)  # stronger
 
 
+def test_the_committed_count_agrees_with_the_seam_scan():
+    """docs/seam.md section 3's 6,312 pairs, from two separate scans of the published labels."""
+    count, scan = (json.loads((REPO / "analysis_out" / f).read_text("utf-8"))
+                   for f in ("stage1_label_v2_count.json", "stage1_seam_scan.json"))
+    assert (count["labels"], count["panoramas"]) == (scan["labels"], scan["panos"])
+    assert count["limit_px"] == sl.SEAM_MERGE_PX
+    assert count["pairs_under_limit"] == sum(d < sl.SEAM_MERGE_PX for d in scan["seam_pair_separations_px"])
+
+
 def test_only_pairs_across_the_edge_are_merged():
     inside = bumps([(.500, .6, .9), (.512, .6, .8)])            # 12 matching px apart, mid-photo
     assert len(sl.heatmap_points(inside, 1)) == len(sl.heatmap_points(inside, 2)) == 2

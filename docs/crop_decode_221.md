@@ -274,7 +274,7 @@ for the labels). `RAMPNET_STAGE1_LABELS=2` scales the labels with the image (`do
 3); it is off by default, and no model has been trained with it.
 
 **Both rounds train with horizontal flips.** Round 1 sets `apply_horizontal_flip=True` at
-`stage_one/crop_model/ps_model/model/train.py` L37; round 2 sets it in
+`stage_one/crop_model/ps_model/model/train.py` L38; round 2 sets it in
 `ps_and_manual_model/train.py`. The mirrored target sits at `351 - 0.5x` input px. Averaged over
 the two views, both rounds predict the same learned bias:
 
@@ -471,7 +471,7 @@ above; the numbers re-derive from the same committed extracts, with no new GPU e
   not explained; it is now measured directly (section 5). On val it has the opposite sign in the
   single pass.
 - **Round 1 was said to train without flips.** It trains with flips (`ps_model/model/train.py`
-  L37). Both rounds predict the same geometry.
+  L38). Both rounds predict the same geometry.
 - **The document said the repo held no earlier crop-model metric.** The 0.6753 PNG from the
   initial commit is now cited (section 4.5).
 - **Round-1 detection rows and per-peak TP flips were missing.** Both are added; the change can

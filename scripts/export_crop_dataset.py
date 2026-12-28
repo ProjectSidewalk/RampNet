@@ -15,7 +15,7 @@ have been legal -- this is a recommendation, not a wall.)
 **Labels are in the filenames**, and this export makes them a real column. A crop named
 `007mz25c_-_118_596_-_478_611.jpg` carries keypoints (118, 596) and (478, 611).
 
-The leading token is **not a panorama id** -- `download_data.py:285` builds it with
+The leading token is **not a panorama id** -- `download_data.py:289` builds it with
 `random.choices(alphabet, k=8)`, so it is an opaque per-crop token and the source panorama is not
 recoverable from this artifact. The column is named `crop_uid` accordingly. (Measured: 27,704
 distinct tokens for 27,704 crops, so no collision happened to occur.)
