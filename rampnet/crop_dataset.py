@@ -22,7 +22,7 @@ from rampnet.stage1_labels import rescale_point
 
 def generate_heatmap(keypoint, heatmap_size, image_target_dims, sigma=12, label_version=1):
     """A Gaussian at ``keypoint`` (x, y in model-input px). Sizes are ``(height, width)``."""
-    if label_version == 2:
+    if resolve_label_version(label_version) == 2:
         x, y = rescale_point(keypoint, image_target_dims[::-1], heatmap_size[::-1])
     else:
         scale_x = heatmap_size[1] / image_target_dims[1]

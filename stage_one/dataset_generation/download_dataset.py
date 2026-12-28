@@ -2,6 +2,7 @@ import json
 import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 import cv2
+import skimage.feature  # noqa: F401  (used by heatmap_points: fail here, not once per panorama)
 from pyproj import Geod
 from search_panos import search_panoramas, get_pano_heading
 from inference_isolator import infer_image

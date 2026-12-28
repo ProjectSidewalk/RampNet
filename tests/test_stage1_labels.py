@@ -86,7 +86,7 @@ def test_the_14_judged_pairs_come_out_right():
         assert len(sl.heatmap_points(hm, 1)) == 2, v["pano"]
         got = sl.heatmap_points(hm, 2)
         assert len(got) == (1 if v["verdict"] == "one" else 2), v["pano"]
-        assert got[0] == (round(v["a"][0] * 4096) / 4096, round(v["a"][1] * 2048) / 2048)  # stronger
+        assert got[0] == (round(v["a"][0] * 4096) % 4096 / 4096, round(v["a"][1] * 2048) / 2048)  # stronger
 
 
 def test_only_pairs_across_the_edge_are_merged():
@@ -104,10 +104,31 @@ def test_the_limit_is_15_matching_pixels(gap_px, labels):
     assert len(sl.heatmap_points(hm, 2)) == labels
 
 
-def test_height_counts_towards_the_distance():
+@pytest.mark.parametrize("gap_px, down_px, labels", [
+    (11, 70, 2),        # (2.75, 17.5) matching px: too far
+    (44, 40, 1),        # (11, 10): 14.9, and 22.8 if height were counted on a 1024-high grid
+])
+def test_height_counts_towards_the_distance(gap_px, down_px, labels):
     hm = np.zeros((2048, 4096), np.uint8)
-    hm[1200, 5], hm[1200 + 70, 4090] = 200, 180
-    assert len(sl.heatmap_points(hm, 2)) == 2
+    hm[1200, 5], hm[1200 + down_px, 4096 + 5 - gap_px] = 200, 180
+    assert len(sl.heatmap_points(hm, 2)) == labels
+
+
+def test_a_version_given_as_text_or_none_is_resolved_not_ignored(monkeypatch):
+    hm = np.zeros((2048, 4096), np.uint8)
+    hm[1200, 10], hm[1200, 4090] = 200, 180
+    monkeypatch.setenv(sl.LABELS_ENV, "2")
+    assert [len(sl.heatmap_points(hm, v)) for v in (1, "1", 2, "2", None)] == [2, 2, 1, 1, 1]
+    with pytest.raises(ValueError):
+        sl.heatmap_points(hm, 3)
+    a, b = (crop_dataset.generate_heatmap((100, 100), (256, 88), (1024, 352), 12, v) for v in (2, "2"))
+    assert torch.equal(a, b)
+
+
+def test_the_documented_examples_are_true():
+    import doctest
+    result = doctest.testmod(sl)
+    assert result.attempted and not result.failed
 
 
 def load_generator(source, monkeypatch, tmp_path, name):
@@ -227,17 +248,40 @@ def test_version_2_marks_land_on_a_drawn_dot(tmp_path, monkeypatch, width, flipp
     dot, mark, small, target = example(2)
     assert np.abs(np.subtract(dot, mark)).max() < .25           # a wrong crop width would show
     assert np.abs(np.subtract(small, centre_of(target))).max() < .25
-    if x == 660 and not flipped:                                # the fault: up to 10.5 px at the far side
+    if x == 660 and not flipped:                                # the fault: 10 px here, on the 352-wide picture
         dot, mark, small, target = example(1)
         assert 9 < dot[0] - mark[0] < 11
         assert 2 < small[0] - centre_of(target)[0] < 3
 
 
-def test_both_training_scripts_use_the_shared_dataset():
-    for path in TRAIN:
-        src = (REPO / path).read_text("utf-8")
-        assert "from rampnet.crop_dataset import KeypointDataset" in src
-        assert "class KeypointDataset" not in src and "def generate_heatmap" not in src
+def test_the_environment_variable_reaches_the_training_dataset(crop_dir, monkeypatch):
+    assert crop_dataset.KeypointDataset(str(crop_dir)).label_version == 1
+    monkeypatch.setenv(sl.LABELS_ENV, "2")
+    assert crop_dataset.KeypointDataset(str(crop_dir)).label_version == 2
+
+
+@pytest.mark.parametrize("path", TRAIN)
+def test_the_training_scripts_changed_only_where_listed_here(path):
+    """Seed, sigma, flip, sizes, epochs: anything else that differs from the old script fails."""
+    source = old_source(path)
+    model = "from rampnet.model import KeypointModel\n"
+    loader = "train_loader = DataLoader("
+    for old, new in [
+        ("import numpy as np\n", ""),
+        ("import Dataset, DataLoader", "import DataLoader"),
+        ("from torchvision.transforms import functional as F\n", ""),
+        (model, "from rampnet.crop_dataset import KeypointDataset\n" + model),
+        (loader, 'print(f"Stage 1 label version: {train_dataset.label_version}")\n' + loader),
+    ]:
+        assert source.count(old) == 1, old
+        source = source.replace(old, new)
+    expected = ast.parse(source)
+    moved = [n for n in expected.body if getattr(n, "name", None) in ("generate_heatmap", "KeypointDataset")]
+    assert len(moved) == 2
+    expected.body = [n for n in expected.body if n not in moved]
+    assert ast.dump(ast.parse((REPO / path).read_text("utf-8"))) == ast.dump(expected)
+
+
 
 
 # --------------------------------------------------------------------------- the crops' photos
@@ -252,6 +296,7 @@ def crop_fetcher(source):
 
 
 def test_version_1_keeps_the_old_fetch_word_for_word():
+    pytest.importorskip("pandas")
     def fetch(source):
         return next(ast.dump(n) for n in ast.parse(source).body
                     if isinstance(n, ast.FunctionDef) and n.name == "fetch_panorama")
@@ -270,6 +315,18 @@ def test_version_2_returns_no_photo_when_a_tile_is_lost(tile_server, monkeypatch
     assert whole.shape == (4096, 8192, 3) and (whole.sum(axis=2) > 0).all()
     tile_server.update({xy: 99 for xy in lost})
     assert fetch("P") is None
+
+
+def test_version_2_asks_for_zoom_4_and_probes_the_old_first_tile(tile_server, monkeypatch):  # noqa: F811
+    pytest.importorskip("pandas")
+    urls = []
+    session = sys.modules["requests"].Session
+    real = session.get
+    monkeypatch.setattr(session, "get", lambda self, url, **kw: urls.append(url) or real(self, url, **kw))
+    monkeypatch.setenv(sl.LABELS_ENV, "2")
+    crop_fetcher((REPO / CROPS).read_text("utf-8"))("P")
+    assert urls[0].endswith("x=5&y=2&zoom=4")
+    assert all(u.endswith("zoom=4") for u in urls)
 
 
 def test_the_zoom_is_what_the_caller_asked_for(tile_server, monkeypatch):  # noqa: F811

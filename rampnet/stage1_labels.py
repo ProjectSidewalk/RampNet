@@ -8,11 +8,12 @@ for data generated from now on. Choose it with an environment variable, for ever
 
 | | version 1 | version 2 |
 |---|---|---|
-| a ramp on the panorama's left/right edge | one label per edge (8,361 pairs in 1.0) | one label |
+| a ramp on the panorama's left/right edge | one label per edge | one label, if they are under 15 px apart |
 | a mark on a training crop | x and y halved, though a 683-px crop is resized to 352 (x .515) | scaled with the crop |
 | a map tile that cannot be fetched (``download_data.py``) | a black square, or a stretched photo | no photo |
 
-The merge distance is docs/seam.md section 3's: 15 px on the 1024 x 512 matching grid (60 px here),
+The published 1.0 data holds 8,361 such pairs within 22.5 px. Version 2 merges the 6,312 under 15 px and
+leaves the rest on purpose: many of those are two real ramps. The merge distance is docs/seam.md section 3's: 15 px on the 1024 x 512 matching grid (60 px here),
 the middle of the gap between the pairs judged one ramp (up to 12.81) and two (from 17.28).
 Fourteen pairs and one rater set it, so it is provisional.
 
@@ -46,9 +47,10 @@ def label_version(value=None):
 
 def heatmap_points(combined_heatmap, version):
     """Normalized ``[(x, y), ...]`` of the ramps in one panorama's combined uint8 heatmap, strongest
-    first. Version 2 drops the weaker of two peaks that face each other across the edge; peaks that
+    first. ``version`` is as in ``label_version``. Version 2 drops the weaker of two peaks that face each other across the edge; peaks that
     are close together anywhere else are left alone, because they are mostly real neighbours."""
     from skimage.feature import peak_local_max
+    version = label_version(version)
     peaks = peak_local_max(combined_heatmap, min_distance=PEAK_MIN_DISTANCE,
                            threshold_abs=PEAK_THRESHOLD, exclude_border=False)
     height, width = combined_heatmap.shape[:2]
@@ -63,7 +65,7 @@ def rescale_point(point, from_size, to_size):
 
     Pixel ``i`` covers ``[i, i + 1)``, which is how PIL, torchvision and ``cv2.resize`` all count.
 
-        >>> rescale_point((682, 0), (683, 2048), (352, 1024))[0] <= 351
+        >>> rescale_point((682, 0), (683, 2048), (352, 1024))[0] < 351.5     # inside the last pixel
         True
     """
     return tuple((p + 0.5) * t / f - 0.5 for p, f, t in zip(point, from_size, to_size))
