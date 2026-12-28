@@ -944,7 +944,7 @@ stale link would silently point at the wrong dataset.
 
 **Two things the export found that the card now states, because both would mislead a user:**
 
-- The token each filename starts with is **not a panorama id**. `download_data.py:277` builds it
+- The token each filename starts with is **not a panorama id**. `download_data.py:285` builds it
   with `random.choices(alphabet, k=8)`, so the source panorama is not recoverable from this
   artifact at all. Published as `crop_uid`; naming it `pano_id` would have invited a join against
   `rampnet-dataset` that silently returns nothing.

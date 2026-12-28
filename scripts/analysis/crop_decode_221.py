@@ -582,7 +582,7 @@ def _ols_boot(boot, x, y):
 
 #: What the training-target geometry predicts for dx = GT - det against the true column t
 #: at width 682. Both rounds train with ``apply_horizontal_flip=True`` (round 1:
-#: ``ps_model/model/train.py`` L118; round 2: ``ps_and_manual_model/train.py``), so both
+#: ``ps_model/model/train.py`` L38; round 2: ``ps_and_manual_model/train.py``), so both
 #: predict the flip average of ``X_FIXES``: dx = (1 - k) t - 87.75 (1 - k) / 2, k = 682/704.
 _K682 = 682 / 704
 PREDICTED_X_BIAS = {"slope": 1 - _K682, "intercept_px": -87.75 * (1 - _K682) / 2}

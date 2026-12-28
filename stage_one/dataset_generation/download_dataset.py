@@ -14,15 +14,17 @@ from rampnet.gsv import (
     equirectangular_to_perspective,
     perspective_to_equirectangular,
 )
+from rampnet.stage1_labels import heatmap_points, label_version
 import string
 import random
 from tqdm import tqdm
 import os
 import threading
 import time
-from skimage.feature import peak_local_max
 
 progress_lock = threading.Lock()
+
+LABEL_VERSION = label_version()   # RAMPNET_STAGE1_LABELS; 1 = the published dataset
 
 geod = Geod(ellps="WGS84")
 
@@ -58,22 +60,7 @@ def process_line(idx, line):
             heatmap = heatmap[..., 0].astype(np.uint8)
             combined_heatmap = np.maximum(combined_heatmap, heatmap)
         
-        min_peak_distance = 40
-        threshold_abs_value = 0.4 * 255
-
-        peak_coords_raw = peak_local_max(
-            combined_heatmap,
-            min_distance=min_peak_distance,
-            threshold_abs=threshold_abs_value, 
-            exclude_border=False,
-        )
-
-        centers = []
-        heatmap_h, heatmap_w = combined_heatmap.shape[:2]
-        for r, c in peak_coords_raw:
-            cx_normalized = c / heatmap_w
-            cy_normalized = r / heatmap_h
-            centers.append((cx_normalized, cy_normalized))
+        centers = heatmap_points(combined_heatmap, LABEL_VERSION)
 
         name = data["pano_id"]
         
@@ -89,6 +76,8 @@ def process_line(idx, line):
             "curb_ramp_coords": curb_ramp_coords,
             "pano_azimuth": pano_angle
         }
+        if LABEL_VERSION != 1:
+            json_result["label_version"] = LABEL_VERSION
 
         cv2.imwrite(equi_out, equi)
         with open(json_out, 'w') as f:

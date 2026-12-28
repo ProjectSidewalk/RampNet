@@ -1,6 +1,6 @@
 # The 360° seam
 
-**Issues:** [#130](https://github.com/ProjectSidewalk/RampNet/issues/130), [#132](https://github.com/ProjectSidewalk/RampNet/issues/132). **Status:** findings settled; two fixes landed, two still open.
+**Issues:** [#130](https://github.com/ProjectSidewalk/RampNet/issues/130), [#132](https://github.com/ProjectSidewalk/RampNet/issues/132). **Status:** findings settled; three fixes landed (Stage 1's behind a switch), one still open.
 
 A panorama wraps: normalized `x = 0` and `x = 1` address the same column of pixels. Several
 things in this codebase measured horizontal distance arithmetically instead, and each had
@@ -15,7 +15,7 @@ and how to re-derive every number here from a clean clone.
 
 | defect | scale | where | status |
 | :--- | :--- | :--- | :--- |
-| Stage 1 double-labels ramps on the seam | 8,361 label pairs, ~1% of the published training set | `stage_one/dataset_generation/download_dataset.py` | open — fix targeted at RampNet 2.0 |
+| Stage 1 double-labels ramps on the seam | 8,361 label pairs, ~1% of the published training set | `stage_one/dataset_generation/download_dataset.py` | **fixed behind a switch**, off by default (section 3); the published 1.0 data is unchanged |
 | Ground truth double-marks ramps on the seam | **10** confirmed duplicate pairs in `manual_gold` | `manual_labels/*.txt` | adjudicated; merge not yet applied |
 | Cached detections dropped near the seam | a 3.5° blind strip in every committed `op_cache` | `scripts/analysis/threshold_sweep.py` | **fixed** (`f4c71c8`); caches need regenerating |
 
@@ -140,6 +140,19 @@ of them and still merges none of the genuine pairs.
 Distribution of the 8,361 Stage 1 pairs against the adjudicated boundary: **65.4%** in the
 all-one-ramp zone (≤12.81 px), **20.1%** in the unevidenced gap, **14.5%** in the all-two-ramps zone.
 So roughly one in seven is likely a genuine adjacent pair that must not be merged.
+
+### The fix: label version 2, off by default
+
+`RAMPNET_STAGE1_LABELS=2` turns it on for every Stage 1 script (`rampnet/stage1_labels.py`). Of two
+peaks less than 15.0 matcher px apart **across the seam**, the generator then keeps the stronger. Peaks
+that are close anywhere else are left alone. All 14 adjudicated pairs come out right, and without the
+switch the generator writes the same bytes as before (`tests/test_stage1_labels.py`). A record made with
+the switch says so: `"label_version": 2`. The threshold is provisional, for the reasons in section 7.
+
+The same switch repairs two other Stage 1 faults (#113): marks on training crops are scaled with the
+crop instead of halved (`rampnet/crop_dataset.py`), and `download_data.py` returns no panorama when a
+tile is lost instead of pasting a black square. Nothing has been trained or generated with version 2
+yet, and its labels are only fully repaired when the crop model was trained with it too.
 
 ### RampNet 1.0 is not being corrected
 
@@ -314,7 +327,7 @@ rubric text and version travel in the file itself.
 - **Inference-side NMS across the seam** is now an opt-in option, `detect_peaks(..., wrap_nms=True)`
   (default off). Its measurement, and why scoring it needs the GT merge first, are in
   [`seam_nms_248.md`](seam_nms_248.md) ([#248](https://github.com/ProjectSidewalk/RampNet/issues/248)).
-- **Not done:** the GT merge itself; the Stage 1 generator fix; regenerating the `op_caches`; the
+- **Not done:** the GT merge itself; any dataset generated with the Stage 1 fix; regenerating the `op_caches`; the
   three remaining clamping viewers in §5; the 234 non-seam within-radius pairs, which have never
   been adjudicated and have no tool.
 - **§4a is small.** n = 25, and unstratified by how much of each ramp straddles the seam — the

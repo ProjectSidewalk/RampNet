@@ -295,6 +295,8 @@ The crop model is the model that takes in a crop that faces a curb ramp and loca
 
 In `stage_one/crop_model/ps_model`, we will initiate our first round of training. In `stage_one/crop_model/ps_and_manual_model`, we will follow up with a final round that trains on manual data.
 
+To make new data rather than reproduce the paper's, set `RAMPNET_STAGE1_LABELS=2` for every Stage 1 script. It repairs three label faults that the published data has (`docs/seam.md`, section 3). Without it, the scripts label exactly as the paper's did.
+
 In `stage_one/crop_model/ps_model/data`, run `download_data.py`. This will take a very long time. You should have a resulting directory called `dataset_1`. Run `./splititup.sh dataset_1` to split the dataset into its test, train, and val splits.
 
 In `stage_one/crop_model/ps_model/model`, run `train.py`. This will take a very long time. In the code, the number of epochs is set to 100 for comprehensiveness, but we suggest training for no more than 25 epochs. You should have a resulting file called `best_model.pth`.

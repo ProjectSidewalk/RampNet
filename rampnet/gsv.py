@@ -61,12 +61,16 @@ def heading_to_azimuth(heading_degrees):
     return azimuth
 
 
-def fetch_panorama(pano_id):
+def fetch_panorama(pano_id, zoom=3, size=(4096, 2048), first_tile=(4, 1)):
+    """The whole panorama as a BGR array of ``size`` (width, height), or None if any tile fails.
+
+    ``first_tile`` is where the probe for the panorama's size starts. The defaults are Stage 1's
+    dataset; ``download_data.py`` asks for zoom 4 at 8192 x 4096 under label version 2."""
     import cv2
     import requests
     from requests.adapters import HTTPAdapter
 
-    def _fetch_tile_once(x, y, zoom=3):
+    def _fetch_tile_once(x, y):
         url = f"https://streetviewpixels-pa.googleapis.com/v1/tile?cb_client=maps_sv.tactile&panoid={pano_id}&x={x}&y={y}&zoom={zoom}"
         try:
             s = requests.Session()
@@ -97,7 +101,7 @@ def fetch_panorama(pano_id):
 
     def _find_panorama_dimensions():
         tiles_cache = {}
-        x, y = 4, 1
+        x, y = first_tile
         is_first = True
         while True:
             tile_info = _fetch_tile(x, y)
@@ -177,7 +181,7 @@ def fetch_panorama(pano_id):
     max_width = height * 2
     cropped_panorama = cropped_panorama[:, :max_width]
 
-    resized = cv2.resize(cropped_panorama, (4096, 2048), interpolation=cv2.INTER_LINEAR)
+    resized = cv2.resize(cropped_panorama, size, interpolation=cv2.INTER_LINEAR)
     return cv2.cvtColor(resized, cv2.COLOR_RGB2BGR)
 
 

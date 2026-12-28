@@ -1,0 +1,69 @@
+"""How Stage 1 turns heatmaps and crop marks into labels, in two versions (#113, #130).
+
+**Version 1 is the default and is what made every published artifact** (the 1.0 dataset, both crop
+training sets, both crop models). It is kept bit for bit. **Version 2** repairs three faults and is
+for data generated from now on. Choose it with an environment variable, for every Stage 1 script::
+
+    RAMPNET_STAGE1_LABELS=2 python download_dataset.py
+
+| | version 1 | version 2 |
+|---|---|---|
+| a ramp on the panorama's left/right edge | one label per edge (8,361 pairs in 1.0) | one label |
+| a mark on a training crop | x and y halved, though a 683-px crop is resized to 352 (x .515) | scaled with the crop |
+| a map tile that cannot be fetched (``download_data.py``) | a black square, or a stretched photo | no photo |
+
+The merge distance is docs/seam.md section 3's: 15 px on the 1024 x 512 matching grid (60 px here),
+the middle of the gap between the pairs judged one ramp (up to 12.81) and two (from 17.28).
+Fourteen pairs and one rater set it, so it is provisional.
+
+A crop model trained under version 1 has learned version 1's marks: version 2's labels are only fully
+repaired when the crop model was trained under version 2 as well.
+"""
+import os
+
+from rampnet.geometry import merge_seam_duplicates
+
+LABELS_ENV = "RAMPNET_STAGE1_LABELS"
+
+PEAK_MIN_DISTANCE = 40          # px on the 4096 x 2048 composite
+PEAK_THRESHOLD = 0.4 * 255
+SEAM_MERGE_PX = 15.0            # matching-grid px, exclusive
+MATCH_GRID = (1024, 512)        # (width, height) of that grid
+
+
+def label_version(value=None):
+    """1 or 2: ``value``, else the environment variable, else 1. Anything else raises.
+
+        >>> label_version("2"), label_version(1)
+        (2, 1)
+    """
+    if value is None:
+        value = os.environ.get(LABELS_ENV) or 1
+    if str(value) not in ("1", "2"):
+        raise ValueError(f"{LABELS_ENV} must be 1 or 2, not {value!r}")
+    return int(value)
+
+
+def heatmap_points(combined_heatmap, version):
+    """Normalized ``[(x, y), ...]`` of the ramps in one panorama's combined uint8 heatmap, strongest
+    first. Version 2 drops the weaker of two peaks that face each other across the edge; peaks that
+    are close together anywhere else are left alone, because they are mostly real neighbours."""
+    from skimage.feature import peak_local_max
+    peaks = peak_local_max(combined_heatmap, min_distance=PEAK_MIN_DISTANCE,
+                           threshold_abs=PEAK_THRESHOLD, exclude_border=False)
+    height, width = combined_heatmap.shape[:2]
+    points = [(c / width, r / height) for r, c in peaks]
+    if version == 2:
+        points = merge_seam_duplicates(points, SEAM_MERGE_PX ** 2, *MATCH_GRID)
+    return points
+
+
+def rescale_point(point, from_size, to_size):
+    """Where a pixel index lands when an image is resized; sizes are ``(width, height)``.
+
+    Pixel ``i`` covers ``[i, i + 1)``, which is how PIL, torchvision and ``cv2.resize`` all count.
+
+        >>> rescale_point((682, 0), (683, 2048), (352, 1024))[0] <= 351
+        True
+    """
+    return tuple((p + 0.5) * t / f - 0.5 for p, f, t in zip(point, from_size, to_size))

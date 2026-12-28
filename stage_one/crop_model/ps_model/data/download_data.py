@@ -13,6 +13,9 @@ import time
 from datetime import timedelta
 import string
 
+from rampnet import gsv
+from rampnet.stage1_labels import label_version
+
 label_type = "CurbRamp"
 
 def fetch_panorama(pano_id):
@@ -121,6 +124,11 @@ def fetch_panorama(pano_id):
         return None
     cropped_panorama = _crop(assembled_panorama)
     return cv2.cvtColor(cv2.resize(cropped_panorama, (8192, 4096), interpolation=cv2.INTER_LINEAR), cv2.COLOR_RGB2BGR)
+
+if label_version() == 2:
+    def fetch_panorama(pano_id):
+        """The whole panorama at the same size, or None if any tile fails twice."""
+        return gsv.fetch_panorama(pano_id, zoom=4, size=(8192, 4096), first_tile=(5, 2))
 
 def equirectangular_to_perspective(equi_img, fov, theta, phi, height, width):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
