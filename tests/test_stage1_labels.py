@@ -282,3 +282,26 @@ def test_the_zoom_is_what_the_caller_asked_for(tile_server, monkeypatch):  # noq
     urls.clear()
     gsv.fetch_panorama("P", zoom=4, size=(8192, 4096), first_tile=(5, 2))
     assert urls[0].endswith("x=5&y=2&zoom=4") and all(u.endswith("zoom=4") for u in urls)
+
+
+# --------------------------------------------------------------------------- added in review
+def test_version_1_keeps_the_published_peak_settings_at_their_limits():
+    """Found in review: a peak threshold of 0.41 in place of 0.4 passed every test. The settings that
+    made the 1.0 data are written out here, and tried where one step either way changes the answer."""
+    from skimage.feature import peak_local_max
+    hm = np.zeros((2048, 4096), np.uint8)
+    hm[300, [1000, 1041]] = 200, 190            # 41 px apart: two peaks
+    hm[600, [2000, 2040]] = 200, 190            # 40 px apart: one
+    hm[900, [500, 900, 1300]] = 102, 103, 104   # 0.4 * 255 = 102: 103 is a peak, 102 is not
+    published = peak_local_max(hm, min_distance=40, threshold_abs=0.4 * 255, exclude_border=False)
+    assert sorted((c, r) for r, c in published) == [(900, 900), (1000, 300), (1041, 300), (1300, 900), (2000, 600)]
+    assert sl.heatmap_points(hm, 1) == [(c / 4096, r / 2048) for r, c in published]
+
+
+@pytest.mark.parametrize("path", TRAIN)
+def test_only_the_switch_chooses_the_training_scripts_label_version(path):
+    """A script that passed ``label_version=`` itself would train under it whatever the switch says."""
+    calls = [n for n in ast.walk(ast.parse((REPO / path).read_text("utf-8")))
+             if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "KeypointDataset"]
+    assert len(calls) == 2
+    assert not [k.arg for c in calls for k in c.keywords if k.arg == "label_version"]
