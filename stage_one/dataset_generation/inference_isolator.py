@@ -8,6 +8,8 @@ from rampnet.model import KeypointModel
 from rampnet.loading import load_checkpoint
 
 
+CROP_MODEL_PATH = "../crop_model/ps_and_manual_model/best_model.pth"
+
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
@@ -20,7 +22,7 @@ transform = transforms.Compose([
 
 
 model = KeypointModel(heatmap_size=(256, 88))
-load_checkpoint(model, "../crop_model/ps_and_manual_model/best_model.pth", map_location=device)
+load_checkpoint(model, CROP_MODEL_PATH, map_location=device)
 model.to(device)
 model.eval()
 

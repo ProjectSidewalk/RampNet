@@ -18,7 +18,9 @@ the middle of the gap between the pairs judged one ramp (up to 12.81) and two (f
 Fourteen pairs and one rater set it, so it is provisional.
 
 A crop model trained under version 1 has learned version 1's marks: version 2's labels are only fully
-repaired when the crop model was trained under version 2 as well.
+repaired when the crop model was trained under version 2 as well. So version 2 leaves a one-line version
+file with the crops (``dataset_1/label_version``) and beside each crop model
+(``best_model.pth.label_version``), and the generator refuses a crop model without one.
 """
 import os
 
@@ -69,3 +71,35 @@ def rescale_point(point, from_size, to_size):
         True
     """
     return tuple((p + 0.5) * t / f - 0.5 for p, f, t in zip(point, from_size, to_size))
+
+
+def mark_version(mark, version):
+    """Write the one-line version file ``mark``. Version 1 writes none, and removes the one an earlier
+    version 2 run left there, so that a model saved over it does not pass for version 2."""
+    if version == 2:
+        with open(mark, "w") as f:
+            f.write("2\n")
+    elif os.path.exists(mark):
+        os.remove(mark)
+
+
+def _is_marked(mark):
+    if not os.path.exists(mark):
+        return False
+    with open(mark) as f:
+        return f.read().strip() == "2"
+
+
+def warn_unless_marked(mark, version):
+    """Under version 2, say so when ``mark`` does not show that the input was made under it too."""
+    if version == 2 and not _is_marked(mark):
+        print(f"WARNING: label version 2, but {mark} is missing or does not say 2: "
+              "this input may have been made under version 1.")
+
+
+def require_marked(mark):
+    """Stop unless ``mark`` says 2."""
+    if not _is_marked(mark):
+        raise SystemExit(f"{LABELS_ENV}=2 needs a crop model trained under it, but {mark} is missing or "
+                         "does not say 2. Retrain the crop model under version 2, or copy its version "
+                         "file here together with it.")

@@ -8,6 +8,7 @@ import json
 import os
 import pathlib
 import random
+import shutil
 import subprocess
 import sys
 import types
@@ -144,7 +145,8 @@ def load_generator(source, monkeypatch, tmp_path, name):
     monkeypatch.chdir(work)
     fakes = {
         "search_panos": dict(search_panoramas=None, get_pano_heading=lambda p: 12.5),
-        "inference_isolator": dict(infer_image=lambda p: np.zeros((256, 88), np.float32)),
+        "inference_isolator": dict(infer_image=lambda p: np.zeros((256, 88), np.float32),
+                                   CROP_MODEL_PATH=str(tmp_path / "best_model.pth")),
         "cv2": dict(resize=lambda a, *k, **kw: a, copyMakeBorder=lambda a, *k, **kw: a,
                     INTER_CUBIC=0, BORDER_CONSTANT=0,
                     imwrite=lambda p, a: pathlib.Path(p).write_bytes(a.tobytes())),
@@ -167,16 +169,22 @@ def load_generator(source, monkeypatch, tmp_path, name):
                                              work / "progress.txt"]}
 
 
-def test_the_generator_writes_the_same_bytes_as_before(monkeypatch, tmp_path):
+def test_the_generator_writes_the_same_bytes_as_before(monkeypatch, tmp_path, capsys):
     new = (REPO / GENERATOR).read_text("utf-8")
     old = load_generator(old_source(GENERATOR), monkeypatch, tmp_path, "old")
     assert set(old) == {"P.jpg", "P.json", "progress.txt"}
     assert len(json.loads(old["P.json"])["curb_ramp_points_normalized"]) == 6
     assert load_generator(new, monkeypatch, tmp_path, "v1") == old
+    assert capsys.readouterr().out == ""                        # nor does it say anything new
     monkeypatch.setenv(sl.LABELS_ENV, "2")
+    with pytest.raises(SystemExit, match="best_model.pth.label_version"):
+        load_generator(new, monkeypatch, tmp_path, "unmarked")
+    assert not list((tmp_path / "unmarked" / "dataset").iterdir())
+    (tmp_path / "best_model.pth.label_version").write_text("2\n")
     v2 = json.loads(load_generator(new, monkeypatch, tmp_path, "v2")["P.json"])
+    assert "Stage 1 label version: 2" in capsys.readouterr().out
     assert len(v2["curb_ramp_points_normalized"]) == 5
-    assert v2["label_version"] == 2
+    assert v2["label_version"] == v2["crop_model_label_version"] == 2
 
 
 # --------------------------------------------------------------------------- the crop model's marks
@@ -260,18 +268,24 @@ def test_the_environment_variable_reaches_the_training_dataset(crop_dir, monkeyp
     assert crop_dataset.KeypointDataset(str(crop_dir)).label_version == 2
 
 
-@pytest.mark.parametrize("path", TRAIN)
-def test_the_training_scripts_changed_only_where_listed_here(path):
+@pytest.mark.parametrize("path, trained_on", [
+    (TRAIN[0], "../data/dataset_1/label_version"), (TRAIN[1], "ps_model.pth.label_version")])
+def test_the_training_scripts_changed_only_where_listed_here(path, trained_on):
     """Seed, sigma, flip, sizes, epochs: anything else that differs from the old script fails."""
     source = old_source(path)
     model = "from rampnet.model import KeypointModel\n"
     loader = "train_loader = DataLoader("
+    save = '        torch.save(model.state_dict(), "best_model.pth")\n'
     for old, new in [
         ("import numpy as np\n", ""),
         ("import Dataset, DataLoader", "import DataLoader"),
         ("from torchvision.transforms import functional as F\n", ""),
         (model, "from rampnet.crop_dataset import KeypointDataset\n" + model),
-        (loader, 'print(f"Stage 1 label version: {train_dataset.label_version}")\n' + loader),
+        ("\ntorch.manual_seed(42)\n", "from rampnet.stage1_labels import mark_version, warn_unless_marked\n"
+                                      "torch.manual_seed(42)\n"),
+        (loader, 'print(f"Stage 1 label version: {train_dataset.label_version}")\n'
+                 f'warn_unless_marked("{trained_on}", train_dataset.label_version)\n' + loader),
+        (save, save + '        mark_version("best_model.pth.label_version", train_dataset.label_version)\n'),
     ]:
         assert source.count(old) == 1, old
         source = source.replace(old, new)
@@ -282,6 +296,44 @@ def test_the_training_scripts_changed_only_where_listed_here(path):
     assert ast.dump(ast.parse((REPO / path).read_text("utf-8"))) == ast.dump(expected)
 
 
+# --------------------------------------------------------------------------- which version made it
+def test_version_files(tmp_path, capsys):
+    mark = str(tmp_path / "best_model.pth.label_version")
+    sl.mark_version(mark, 1)
+    assert not os.path.exists(mark)                             # version 1 writes nothing
+    sl.warn_unless_marked(mark, 1)
+    assert capsys.readouterr().out == ""
+    sl.warn_unless_marked(mark, 2)
+    assert "WARNING" in capsys.readouterr().out
+    sl.mark_version(mark, 2)
+    assert pathlib.Path(mark).read_text() == "2\n"
+    sl.require_marked(mark)
+    sl.warn_unless_marked(mark, 2)
+    assert capsys.readouterr().out == ""
+    sl.mark_version(mark, 1)                                    # a version 1 model saved over it
+    with pytest.raises(SystemExit, match="label_version"):
+        sl.require_marked(mark)
+    pathlib.Path(mark).write_text("1\n")
+    with pytest.raises(SystemExit, match="label_version"):
+        sl.require_marked(mark)
+
+
+def test_the_version_file_stays_out_of_the_crop_split(tmp_path):
+    if not shutil.which("shuf"):
+        pytest.skip("splititup.sh needs GNU shuf")
+    (tmp_path / "dataset_1").mkdir()
+    for i in range(20):
+        (tmp_path / "dataset_1" / f"crop{i}.jpg").write_text("x")
+    script = REPO / "stage_one/crop_model/ps_model/data/splititup.sh"
+
+    def split():
+        subprocess.run(["bash", str(script), "dataset_1"], cwd=tmp_path, check=True)
+        return sorted(str(p.relative_to(tmp_path)) for d in ("train", "val", "test")
+                      for p in (tmp_path / d).iterdir())
+    before = split()
+    assert len(before) == 20
+    sl.mark_version(str(tmp_path / "dataset_1" / "label_version"), 2)
+    assert split() == before
 
 
 # --------------------------------------------------------------------------- the crops' photos
@@ -327,6 +379,54 @@ def test_version_2_asks_for_zoom_4_and_probes_the_old_first_tile(tile_server, mo
     crop_fetcher((REPO / CROPS).read_text("utf-8"))("P")
     assert urls[0].endswith("x=5&y=2&zoom=4")
     assert all(u.endswith("zoom=4") for u in urls)
+
+
+def run_crops(source, monkeypatch, folder):
+    """All of download_data.py on three labels, one of whose photos is gone, with a fake tile server
+    and fake label lists. Returns the bytes of every file it wrote."""
+    import io
+    pd = pytest.importorskip("pandas")
+    requests = pytest.importorskip("requests")
+    labels = pd.DataFrame({
+        "Panorama ID": ["A", "A", "GONE"], "Label ID": [1, 2, 3], "Label Type": "CurbRamp",
+        "Panorama X": [4000, 4300, 900], "Panorama Y": [2500, 2600, 2500],
+        "Panorama Width": 8192, "Panorama Height": 4096, "Agree Count": 3, "Disagree Count": 0})
+    cities = iter([labels] + [labels.iloc[:0]] * 11)
+
+    def get(url, **kw):
+        if "panoid=" not in url:
+            return types.SimpleNamespace(text="")
+        q = dict(kv.split("=") for kv in url.split("?")[1].split("&"))
+        x, y, buf = int(q["x"]), int(q["y"]), io.BytesIO()
+        color = (14 * x + 20, 25 * y + 40, 200) if x < 16 and y < 8 else (0, 0, 0)
+        Image.new("RGB", (32, 32), color).save(buf, format="PNG")
+        return types.SimpleNamespace(status_code=404 if q["panoid"] == "GONE" else 200,
+                                     content=buf.getvalue())
+    monkeypatch.setattr(pd, "read_csv", lambda *a, **kw: next(cities))
+    monkeypatch.setattr(requests, "get", get)
+    monkeypatch.setattr(requests.Session, "get", lambda self, url, **kw: get(url))
+    monkeypatch.setattr(gsv, "time", types.SimpleNamespace(sleep=lambda s: None))
+    folder.mkdir()
+    monkeypatch.chdir(folder)
+    random.seed(0)                                              # the script names its crops at random
+    exec(compile(source, CROPS, "exec"), {"__name__": "__main__"})
+    return {str(p.relative_to(folder)): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
+
+
+def test_the_crop_script_writes_the_same_files_as_before(monkeypatch, tmp_path, capsys):
+    new = (REPO / CROPS).read_text("utf-8")
+    old = run_crops(old_source(CROPS), monkeypatch, tmp_path / "old")
+    assert len(old) == 2 and all(f.endswith(".jpg") for f in old)
+    capsys.readouterr()
+    assert run_crops(new, monkeypatch, tmp_path / "v1") == old
+    said = capsys.readouterr().out
+    assert "label version" not in said
+    monkeypatch.setenv(sl.LABELS_ENV, "2")
+    v2 = run_crops(new, monkeypatch, tmp_path / "v2")
+    assert v2.pop("dataset_1/label_version") == b"2\n"
+    assert set(v2) == set(old)
+    said = capsys.readouterr().out
+    assert "Stage 1 label version: 2" in said
 
 
 def test_the_zoom_is_what_the_caller_asked_for(tile_server, monkeypatch):  # noqa: F811

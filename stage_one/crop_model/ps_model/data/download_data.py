@@ -14,7 +14,7 @@ from datetime import timedelta
 import string
 
 from rampnet import gsv
-from rampnet.stage1_labels import label_version
+from rampnet.stage1_labels import label_version, mark_version
 
 label_type = "CurbRamp"
 
@@ -257,6 +257,9 @@ start_time = time.time()
 processed_count = 0
 
 os.makedirs(f"dataset_1", exist_ok=False)
+if label_version() == 2:
+    print("Stage 1 label version: 2")
+    mark_version("dataset_1/label_version", 2)
 
 alphabet = string.ascii_lowercase + string.digits
 

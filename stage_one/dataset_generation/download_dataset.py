@@ -5,7 +5,7 @@ import cv2
 import skimage.feature  # noqa: F401  (used by heatmap_points: fail here, not once per panorama)
 from pyproj import Geod
 from search_panos import search_panoramas, get_pano_heading
-from inference_isolator import infer_image
+from inference_isolator import CROP_MODEL_PATH, infer_image
 # The GSV fetch and both projections live in the rampnet package so that
 # analysis tooling (#103) renders with the exact production path. One
 # definition each — edit them there, not here.
@@ -15,7 +15,7 @@ from rampnet.gsv import (
     equirectangular_to_perspective,
     perspective_to_equirectangular,
 )
-from rampnet.stage1_labels import heatmap_points, label_version
+from rampnet.stage1_labels import heatmap_points, label_version, require_marked
 import string
 import random
 from tqdm import tqdm
@@ -26,6 +26,9 @@ import time
 progress_lock = threading.Lock()
 
 LABEL_VERSION = label_version()   # RAMPNET_STAGE1_LABELS; 1 = the published dataset
+if LABEL_VERSION == 2:
+    print("Stage 1 label version: 2")
+    require_marked(f"{CROP_MODEL_PATH}.label_version")
 
 geod = Geod(ellps="WGS84")
 
@@ -79,6 +82,7 @@ def process_line(idx, line):
         }
         if LABEL_VERSION != 1:
             json_result["label_version"] = LABEL_VERSION
+            json_result["crop_model_label_version"] = 2   # require_marked checked it
 
         cv2.imwrite(equi_out, equi)
         with open(json_out, 'w') as f:

@@ -14,6 +14,7 @@ from tqdm import tqdm
 from rampnet.crop_dataset import KeypointDataset
 from rampnet.model import KeypointModel
 from rampnet.loading import load_checkpoint
+from rampnet.stage1_labels import mark_version, warn_unless_marked
 
 torch.manual_seed(42)
 random.seed(42)
@@ -47,6 +48,7 @@ val_dataset = KeypointDataset(
 )
 
 print(f"Stage 1 label version: {train_dataset.label_version}")
+warn_unless_marked("ps_model.pth.label_version", train_dataset.label_version)
 
 train_loader = DataLoader(train_dataset, batch_size=16, shuffle=True, num_workers=4)
 val_loader = DataLoader(val_dataset, batch_size=16, shuffle=False, num_workers=4)
@@ -105,6 +107,7 @@ for epoch in range(num_epochs):
     if val_loss < best_val_loss:
         best_val_loss = val_loss
         torch.save(model.state_dict(), "best_model.pth")
+        mark_version("best_model.pth.label_version", train_dataset.label_version)
         print("Best model saved!")
     
     model.eval()
