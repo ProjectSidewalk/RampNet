@@ -95,7 +95,7 @@ CITIES = {
 
 # --- the crop model's unit chain (train.py / evaluate.py constants) ---------------------------------
 
-RENDER_TO_INPUT = 0.5        # train.py: adj = orig * 0.5, both axes
+RENDER_TO_INPUT = 0.5        # rampnet/crop_dataset.py, label version 1: adj = orig * 0.5, both axes
 INPUT_TO_HEATMAP = 0.25      # (1024, 352) input -> (256, 88) heatmap
 HM_SCALE = RENDER_TO_INPUT * INPUT_TO_HEATMAP
 SIGMA_HM = 12.0              # train.py generate_heatmap sigma, heatmap px
