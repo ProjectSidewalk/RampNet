@@ -14,8 +14,8 @@ TEST_FOLDER="test"
 # Create train, val, and test directories
 mkdir -p "$TRAIN_FOLDER" "$VAL_FOLDER" "$TEST_FOLDER"
 
-# Get a list of all files in the source folder
-FILES=($(find "$SOURCE_FOLDER" -type f))
+# Get a list of all files in the source folder, except the version file (rampnet/stage1_labels.py)
+FILES=($(find "$SOURCE_FOLDER" -type f ! -name label_version))
 TOTAL_FILES=${#FILES[@]}
 
 # Calculate split sizes

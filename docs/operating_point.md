@@ -801,7 +801,7 @@ benchmark — so the same reasoning should be applied before anyone proposes fli
   measure — it is a separate, untested design.)
 - **The model was already trained to be flip-invariant.** `stage_two/train.py:202-207` applies
   random horizontal flip at p = 0.5, relabelling `x → 1 − x`; the crop models do the same
-  (`stage_one/crop_model/*/train.py:71`). Test-time flipping can therefore only exploit the
+  (`rampnet/crop_dataset.py`). Test-time flipping can therefore only exploit the
   asymmetry that training-time flipping failed to remove — a **small gain is the expected
   outcome, not an anomaly**. Read the other way, the marginal TTA gain measures how much the
   two views still disagree in a way that matters at the operating point, and at ≤1.3 recall

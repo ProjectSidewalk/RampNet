@@ -13,6 +13,9 @@ import time
 from datetime import timedelta
 import string
 
+from rampnet import gsv
+from rampnet.stage1_labels import label_version, mark_version
+
 label_type = "CurbRamp"
 
 def fetch_panorama(pano_id):
@@ -121,6 +124,11 @@ def fetch_panorama(pano_id):
         return None
     cropped_panorama = _crop(assembled_panorama)
     return cv2.cvtColor(cv2.resize(cropped_panorama, (8192, 4096), interpolation=cv2.INTER_LINEAR), cv2.COLOR_RGB2BGR)
+
+if label_version() == 2:
+    def fetch_panorama(pano_id):
+        """The whole panorama at the same size, or None if any tile fails twice."""
+        return gsv.fetch_panorama(pano_id, zoom=4, size=(8192, 4096), first_tile=(5, 2))
 
 def equirectangular_to_perspective(equi_img, fov, theta, phi, height, width):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -247,8 +255,12 @@ all_cities = [x for _, x in all_cities.sample(frac=1, random_state=42).reset_ind
 
 start_time = time.time()
 processed_count = 0
+skipped_count = 0
 
 os.makedirs(f"dataset_1", exist_ok=False)
+if label_version() == 2:
+    print("Stage 1 label version: 2")
+    mark_version("dataset_1/label_version", 2)
 
 alphabet = string.ascii_lowercase + string.digits
 
@@ -300,9 +312,12 @@ for group in all_cities:
                         f"Time Left: {estimated_remaining_time}")
             else:
                 processed_count += 1
+                skipped_count += 1
                 print(f"Processed {processed_count}/{total_images} images. Could not fetch panorama for label ID {row['Label ID']}")
         except Exception as e:
             processed_count += 1
+            skipped_count += 1
             print(f"Processed {processed_count}/{total_images} images. Error processing label ID {row['Label ID']}: {e}")
 
+print(f"Skipped {skipped_count} of {total_images} labels: no panorama, or an error (see the lines above).")
 print("Processing complete.")

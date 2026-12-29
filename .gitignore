@@ -88,6 +88,7 @@ analysis_out/cascade_confirm_35/*
 # write them (stage1_seam_scan.py, seam_response.py, seam_roll_diagnostic.py) but never
 # carved out, so a regenerated copy was silently refused by `git add` (#251)
 !analysis_out/stage1_seam_scan.json
+!analysis_out/stage1_label_v2_count.json
 !analysis_out/seam_response.json
 !analysis_out/seam_roll_diagnostic.json
 !analysis_out/seam_roll_diagnostic_centre.json

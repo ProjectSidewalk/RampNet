@@ -270,10 +270,11 @@ may be a coincidence.
 **The mismatch.** Both crop `train.py` files scale label coordinates by 0.5, but the image is
 resized from 682 to 352 px wide (x 0.516). On the 88-px heatmap a point at true column t
 therefore gets its target at k·t, with k = 682/704 = 0.969 (`docs/replication.md` describes this
-for the labels).
+for the labels). `RAMPNET_STAGE1_LABELS=2` scales the labels with the image (`docs/seam.md` section
+3); it is off by default, and no model has been trained with it.
 
 **Both rounds train with horizontal flips.** Round 1 sets `apply_horizontal_flip=True` at
-`stage_one/crop_model/ps_model/model/train.py` L118; round 2 sets it in
+`stage_one/crop_model/ps_model/model/train.py` L38; round 2 sets it in
 `ps_and_manual_model/train.py`. The mirrored target sits at `351 - 0.5x` input px. Averaged over
 the two views, both rounds predict the same learned bias:
 
@@ -353,7 +354,7 @@ What the corrected regression shows:
 ## 6. What this means for Stage 1
 
 Stage 1 placement never peak-picks the crop heatmap. `stage_one/dataset_generation/
-download_dataset.py::process_line` (L34-76) does the following for each government ramp location:
+download_dataset.py::process_line` does the following for each government ramp location:
 
 1. Renders a 1024x1024 perspective at -30 degrees pitch and takes the middle 341 columns.
 2. Runs `infer_image` (single pass, no TTA) and resizes the 256x88 output to 341x1024 with
@@ -470,7 +471,7 @@ above; the numbers re-derive from the same committed extracts, with no new GPU e
   not explained; it is now measured directly (section 5). On val it has the opposite sign in the
   single pass.
 - **Round 1 was said to train without flips.** It trains with flips (`ps_model/model/train.py`
-  L118). Both rounds predict the same geometry.
+  L38). Both rounds predict the same geometry.
 - **The document said the repo held no earlier crop-model metric.** The 0.6753 PNG from the
   initial commit is now cited (section 4.5).
 - **Round-1 detection rows and per-peak TP flips were missing.** Both are added; the change can

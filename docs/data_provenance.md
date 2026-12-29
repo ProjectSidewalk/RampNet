@@ -88,6 +88,10 @@ drift instead of silently producing garbage.
   `stage_one/crop_model/ps_model/data/download_data.py` (zoom 4, 8192x4096 target). Panorama
   dimensions are discovered heuristically by probing for all-black tiles; non-standard panoramas
   can be misdetected.
+- `download_data.py`'s own fetch pastes a black square for a tile it cannot get, and sends no
+  User-Agent, which the endpoint has refused since 2026-08. `RAMPNET_STAGE1_LABELS=2` makes it use
+  `rampnet/gsv.py`'s fetch, which returns nothing unless every tile arrived. That has been tested
+  against a fake tile server only, not at zoom 4 against Google.
 
 ## 3. Open-government source data
 
