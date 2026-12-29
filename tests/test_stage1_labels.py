@@ -178,6 +178,13 @@ def load_generator(source, monkeypatch, tmp_path, name):
                                              work / "progress.txt"]}
 
 
+def test_the_checked_version_file_belongs_to_the_crop_model_that_is_loaded():
+    """The generator is tested below with this module faked, so its one path is pinned here."""
+    src = (REPO / "stage_one/dataset_generation/inference_isolator.py").read_text("utf-8")
+    assert 'CROP_MODEL_PATH = "../crop_model/ps_and_manual_model/best_model.pth"' in src
+    assert src.count("best_model.pth") == 1 and "load_checkpoint(model, CROP_MODEL_PATH," in src
+
+
 def test_the_generator_writes_the_same_bytes_as_before(monkeypatch, tmp_path, capsys):
     new = (REPO / GENERATOR).read_text("utf-8")
     old = load_generator(old_source(GENERATOR), monkeypatch, tmp_path, "old")

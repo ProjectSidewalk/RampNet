@@ -167,8 +167,8 @@ one-line version file: `dataset_1/label_version` with the crops, and `best_model
 beside each crop model. **Copy the second one together with its model** (round 1's becomes
 `ps_model.pth.label_version`). Under version 2 the generator refuses to start unless the round 2 crop
 model has one, and writes `"crop_model_label_version": 2` in each record; both `train.py` only warn.
-Version 1 writes no such file and does not look for one, so a version 1 run with a version 2 crop
-model goes unnoticed.
+Version 1 writes no such file; it only removes a stale one when it saves a model over a version 2 one.
+Nothing warns when a version 1 run uses a version 2 crop model.
 
 ### RampNet 1.0 is not being corrected
 
