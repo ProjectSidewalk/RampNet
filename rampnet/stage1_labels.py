@@ -27,6 +27,7 @@ file with the crops (``dataset_1/label_version``) and beside each crop model
 import os
 
 from rampnet.geometry import merge_seam_duplicates
+from rampnet.tag_review import sha256_file
 
 LABELS_ENV = "RAMPNET_STAGE1_LABELS"
 
@@ -76,33 +77,46 @@ def rescale_point(point, from_size, to_size):
     return tuple((p + 0.5) * t / f - 0.5 for p, f, t in zip(point, from_size, to_size))
 
 
+def _mark_text(mark):
+    """What the version file ``mark`` must hold: ``2``, and for ``<model>.label_version`` also the
+    sha256 of that model, so that the file cannot vouch for another model put in its place."""
+    model, suffix = os.path.splitext(mark)
+    return f"2 {sha256_file(model)}\n" if suffix == ".label_version" else "2\n"
+
+
 def mark_version(mark, version):
-    """Write the one-line version file ``mark``. Version 1 writes none, and removes the one an earlier
-    version 2 run left there, so that a model saved over it does not pass for version 2."""
-    if version == 2:
-        with open(mark, "w") as f:
-            f.write("2\n")
+    """Write the one-line version file ``mark``, after the model it describes. Version 1 writes none,
+    and removes the one an earlier version 2 run left there. It records this run only, not what the
+    run's own inputs were made with."""
+    if label_version(version) == 2:
+        text = _mark_text(mark)
+        with open(mark, "w", newline="\n") as f:
+            f.write(text)
     elif os.path.exists(mark):
         os.remove(mark)
 
 
-def _is_marked(mark):
-    if not os.path.exists(mark):
+def _unproven(mark, version):
+    """Whether ``version`` is 2 and ``mark`` does not show it. A file that cannot be read shows nothing."""
+    if label_version(version) != 2:
         return False
-    with open(mark) as f:
-        return f.read().strip() == "2"
+    try:
+        with open(mark, encoding="utf-8") as f:
+            return f.read().strip() != _mark_text(mark).strip()
+    except (OSError, UnicodeDecodeError):
+        return True
 
 
 def warn_unless_marked(mark, version):
     """Under version 2, say so when ``mark`` does not show that the input was made under it too."""
-    if version == 2 and not _is_marked(mark):
-        print(f"WARNING: label version 2, but {mark} is missing or does not say 2: "
-              "this input may have been made under version 1.")
+    if _unproven(mark, version):
+        print(f"WARNING: label version 2, but {mark} is missing, does not say 2 or belongs to another "
+              "file: this input may have been made under version 1.")
 
 
 def require_marked(mark):
-    """Stop unless ``mark`` says 2."""
-    if not _is_marked(mark):
-        raise SystemExit(f"{LABELS_ENV}=2 needs a crop model trained under it, but {mark} is missing or "
-                         "does not say 2. Retrain the crop model under version 2, or copy its version "
-                         "file here together with it.")
+    """Stop unless ``mark`` shows version 2."""
+    if _unproven(mark, 2):
+        raise SystemExit(f"{LABELS_ENV}=2 needs a crop model trained under it, but {mark} is missing, does "
+                         "not say 2 or belongs to another model. Retrain the crop model under version 2, or "
+                         "copy its version file here together with it.")

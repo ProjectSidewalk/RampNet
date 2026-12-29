@@ -4,6 +4,7 @@ The old code is read from git at ``BEFORE``, the last commit without the switch,
 new code on the same inputs. Nothing here uses the network, a GPU or a checkpoint.
 """
 import ast
+import hashlib
 import json
 import os
 import pathlib
@@ -196,7 +197,8 @@ def test_the_generator_writes_the_same_bytes_as_before(monkeypatch, tmp_path, ca
     with pytest.raises(SystemExit, match="best_model.pth.label_version"):
         load_generator(new, monkeypatch, tmp_path, "unmarked")
     assert not list((tmp_path / "unmarked" / "dataset").iterdir())
-    (tmp_path / "best_model.pth.label_version").write_text("2\n")
+    (tmp_path / "best_model.pth").write_bytes(b"weights")
+    sl.mark_version(str(tmp_path / "best_model.pth.label_version"), 2)
     v2 = json.loads(load_generator(new, monkeypatch, tmp_path, "v2")["P.json"])
     assert "Stage 1 label version: 2" in capsys.readouterr().out
     assert len(v2["curb_ramp_points_normalized"]) == 5
@@ -314,6 +316,7 @@ def test_the_training_scripts_changed_only_where_listed_here(path, trained_on):
 
 # --------------------------------------------------------------------------- which version made it
 def test_version_files(tmp_path, capsys):
+    (tmp_path / "best_model.pth").write_bytes(b"weights")
     mark = str(tmp_path / "best_model.pth.label_version")
     sl.mark_version(mark, 1)
     assert not os.path.exists(mark)                             # version 1 writes nothing
@@ -322,16 +325,65 @@ def test_version_files(tmp_path, capsys):
     sl.warn_unless_marked(mark, 2)
     assert "WARNING" in capsys.readouterr().out
     sl.mark_version(mark, 2)
-    assert pathlib.Path(mark).read_text() == "2\n"
+    digest = hashlib.sha256(b"weights").hexdigest()
+    assert pathlib.Path(mark).read_bytes() == f"2 {digest}\n".encode()
     sl.require_marked(mark)
     sl.warn_unless_marked(mark, 2)
     assert capsys.readouterr().out == ""
     sl.mark_version(mark, 1)                                    # a version 1 model saved over it
     with pytest.raises(SystemExit, match="label_version"):
         sl.require_marked(mark)
-    pathlib.Path(mark).write_text("1\n")
-    with pytest.raises(SystemExit, match="label_version"):
+
+
+def accepted(mark, capsys):
+    """Whether ``mark`` passes, by the refusal and the warning, which must agree."""
+    capsys.readouterr()
+    sl.warn_unless_marked(mark, "2")
+    warned = "WARNING" in capsys.readouterr().out
+    try:
         sl.require_marked(mark)
+    except SystemExit:
+        assert warned
+        return False
+    assert not warned
+    return True
+
+
+def test_a_version_file_vouches_only_for_its_own_model(tmp_path, capsys):
+    model, mark = tmp_path / "best_model.pth", tmp_path / "best_model.pth.label_version"
+    model.write_bytes(b"weights")
+    sl.mark_version(str(mark), "2")
+    good = mark.read_bytes()
+    assert accepted(str(mark), capsys)
+    shutil.copy(model, tmp_path / "ps_model.pth")               # copied under round 2's name, with its file
+    shutil.copy(mark, tmp_path / "ps_model.pth.label_version")
+    assert accepted(str(tmp_path / "ps_model.pth.label_version"), capsys)
+    model.write_bytes(b"another model")                         # replaced, and the old file left behind
+    assert not accepted(str(mark), capsys)
+    model.unlink()
+    assert not accepted(str(mark), capsys)
+    model.write_bytes(b"weights")
+    for bad in (b"", b"1\n", b"2\n", good[:20], good.replace(b"2 ", b"1 ", 1), b"\x80\x02\xff"):
+        mark.write_bytes(bad)
+        assert not accepted(str(mark), capsys), bad
+    mark.unlink()
+    mark.mkdir()
+    assert not accepted(str(mark), capsys)
+
+
+def test_the_crop_folder_version_file_is_a_plain_2(tmp_path, capsys):
+    mark = tmp_path / "label_version"
+    sl.mark_version(str(mark), 2)
+    assert mark.read_bytes() == b"2\n"
+    assert accepted(str(mark), capsys)
+
+
+def test_an_unknown_version_does_not_remove_a_version_file(tmp_path):
+    mark = tmp_path / "label_version"
+    sl.mark_version(str(mark), 2)
+    with pytest.raises(ValueError):
+        sl.mark_version(str(mark), 3)
+    assert mark.exists()
 
 
 def test_the_version_file_stays_out_of_the_crop_split(tmp_path):
