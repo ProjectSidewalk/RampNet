@@ -398,14 +398,14 @@ def test_version_2_asks_for_zoom_4_and_probes_the_old_first_tile(tile_server, mo
 
 
 def run_crops(source, monkeypatch, folder):
-    """All of download_data.py on three labels, one of whose photos is gone, with a fake tile server
-    and fake label lists. Returns the bytes of every file it wrote."""
+    """All of download_data.py on four labels, one whose photo is gone and one that raises, with a
+    fake tile server and fake label lists. Returns the bytes of every file it wrote."""
     import io
     pd = pytest.importorskip("pandas")
     requests = pytest.importorskip("requests")
     labels = pd.DataFrame({
-        "Panorama ID": ["A", "A", "GONE"], "Label ID": [1, 2, 3], "Label Type": "CurbRamp",
-        "Panorama X": [4000, 4300, 900], "Panorama Y": [2500, 2600, 2500],
+        "Panorama ID": ["A", "A", "GONE", "B"], "Label ID": [1, 2, 3, 4], "Label Type": "CurbRamp",
+        "Panorama X": [4000, 4300, 900, float("nan")], "Panorama Y": [2500, 2600, 2500, 2500],
         "Panorama Width": 8192, "Panorama Height": 4096, "Agree Count": 3, "Disagree Count": 0})
     cities = iter([labels] + [labels.iloc[:0]] * 11)
 
@@ -437,13 +437,13 @@ def test_the_crop_script_writes_the_same_files_as_before(monkeypatch, tmp_path, 
     assert run_crops(new, monkeypatch, tmp_path / "v1") == old
     said = capsys.readouterr().out
     assert "label version" not in said
-    assert "Skipped 1 of 3 labels" in said
+    assert "Skipped 2 of 4 labels" in said
     monkeypatch.setenv(sl.LABELS_ENV, "2")
     v2 = run_crops(new, monkeypatch, tmp_path / "v2")
     assert v2.pop("dataset_1/label_version") == b"2\n"
     assert set(v2) == set(old)
     said = capsys.readouterr().out
-    assert "Stage 1 label version: 2" in said and "Skipped 1 of 3 labels" in said
+    assert "Stage 1 label version: 2" in said and "Skipped 2 of 4 labels" in said
 
 
 def test_the_zoom_is_what_the_caller_asked_for(tile_server, monkeypatch):  # noqa: F811
