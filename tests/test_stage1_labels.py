@@ -98,6 +98,9 @@ def test_the_committed_count_agrees_with_the_seam_scan():
     assert (count["labels"], count["panoramas"]) == (scan["labels"], scan["panos"])
     assert count["limit_px"] == sl.SEAM_MERGE_PX
     assert count["pairs_under_limit"] == sum(d < sl.SEAM_MERGE_PX for d in scan["seam_pair_separations_px"])
+    doc = (REPO / "docs/seam.md").read_text("utf-8")
+    for key in ("pairs_under_limit", "labels_dropped", "labels_dropped_in_reverse_order"):
+        assert f"{count[key]:,}" in doc, key
 
 
 def test_only_pairs_across_the_edge_are_merged():
@@ -197,6 +200,7 @@ def test_the_generator_writes_the_same_bytes_as_before(monkeypatch, tmp_path, ca
     with pytest.raises(SystemExit, match="best_model.pth.label_version"):
         load_generator(new, monkeypatch, tmp_path, "unmarked")
     assert not list((tmp_path / "unmarked" / "dataset").iterdir())
+    capsys.readouterr()                                         # so the refused run's line cannot count below
     (tmp_path / "best_model.pth").write_bytes(b"weights")
     sl.mark_version(str(tmp_path / "best_model.pth.label_version"), 2)
     v2 = json.loads(load_generator(new, monkeypatch, tmp_path, "v2")["P.json"])
