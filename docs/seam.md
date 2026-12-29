@@ -164,11 +164,16 @@ yet, and its labels are only fully repaired when the crop model was trained with
 
 **Which version made what.** The switch must be set for four separate runs, so version 2 leaves a
 one-line version file: `dataset_1/label_version` with the crops, and `best_model.pth.label_version`
-beside each crop model. **Copy the second one together with its model** (round 1's becomes
+beside each crop model. It holds a `2`, and beside a model also that model's sha256, so it does not
+vouch for another model put in its place. **Copy it together with its model** (round 1's becomes
 `ps_model.pth.label_version`). Under version 2 the generator refuses to start unless the round 2 crop
 model has one, and writes `"crop_model_label_version": 2` in each record; both `train.py` only warn.
-Version 1 writes no such file; it only removes a stale one when it saves a model over a version 2 one.
-Nothing warns when a version 1 run uses a version 2 crop model.
+
+**A version file records the last training run only, not what came before it.** Round 2 under version 2
+marks its model `2` even if round 1 ran under version 1; the warning at the start of round 2 is the only
+sign. Version 1 writes no version file; it only removes a stale one when it saves a model over a version
+2 one. Nothing warns when a version 1 run uses a version 2 crop model, or when a generator run is resumed
+under the other version.
 
 ### RampNet 1.0 is not being corrected
 
